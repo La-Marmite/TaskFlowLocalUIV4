@@ -1,0 +1,260 @@
+🎡 WHEEL SPIN DEBUG - Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 Active items (sorted):
+  [0] iuyhgyu (ID: 832c1981...)
+  [1] jyhyfuf (ID: 5a511afb...)
+  [2] kjhbjkh (ID: be292197...)
+
+🎰 Multiplier: x1
+   Boost percentage: 20%
+   Boost factor: 1.00
+
+📈 Final percentages (normalized):
+  [0] iuyhgyu: 33.33% (base: 10% → adjusted: 10.00%)
+  [1] jyhyfuf: 33.33% (base: 10% → adjusted: 10.00%)
+  [2] kjhbjkh: 33.33% (base: 10% → adjusted: 10.00%)
+
+🎲 Random number: 64.03
+🔄 Selection process:
+     iuyhgyu: 0.00% - 33.33%
+  ✅ jyhyfuf: 33.33% - 66.67% ← SELECTED
+
+🏆 Result:
+   Item: jyhyfuf
+   Index: 1
+   ID: 5a511afb-0a75-4980-9f0e-ef5b568beda5
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6:04:25 PM [express] POST /api/wheel/spins 200 in 389ms :: {"id":"13f70a23-df89-43b6-8f36-6f91b2db19…
+6:04:25 PM [express] GET /api/wallet/balance 200 in 73ms :: {"ticketBalance":22,"coinBalance":0}
+6:04:25 PM [express] GET /api/wheel-items 304 in 76ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+6:04:32 PM [express] PATCH /api/wheel/spins/13f70a23-df89-43b6-8f36-6f91b2db198a/consume 200 in 542m…
+6:04:32 PM [express] GET /api/wheel/metrics 200 in 73ms :: {"count":27}
+6:04:32 PM [express] GET /api/wallet/balance 304 in 75ms :: {"ticketBalance":22,"coinBalance":0}
+6:04:32 PM [express] GET /api/wheel/spins 304 in 78ms :: [{"id":"ee4a30a5-0c83-444d-95f7-fb66a1277b6…
+6:04:32 PM [express] GET /api/xp/stats 200 in 521ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94",…
+6:04:32 PM [express] GET /api/wheel-items 304 in 74ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎡 WHEEL SPIN DEBUG - Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 Active items (sorted):
+  [0] iuyhgyu (ID: 832c1981...)
+  [1] jyhyfuf (ID: 5a511afb...)
+  [2] kjhbjkh (ID: be292197...)
+
+🎰 Multiplier: x1
+   Boost percentage: 20%
+   Boost factor: 1.00
+
+📈 Final percentages (normalized):
+  [0] iuyhgyu: 33.33% (base: 10% → adjusted: 10.00%)
+  [1] jyhyfuf: 33.33% (base: 10% → adjusted: 10.00%)
+  [2] kjhbjkh: 33.33% (base: 10% → adjusted: 10.00%)
+
+🎲 Random number: 98.75
+🔄 Selection process:
+     iuyhgyu: 0.00% - 33.33%
+     jyhyfuf: 33.33% - 66.67%
+  ✅ kjhbjkh: 66.67% - 100.00% ← SELECTED
+
+🏆 Result:
+   Item: kjhbjkh
+   Index: 2
+   ID: be292197-5976-4844-8981-ea325e372370
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6:04:33 PM [express] POST /api/wheel/spins 200 in 374ms :: {"id":"c234a200-8e62-4532-843a-c28e05887f…
+6:04:33 PM [express] GET /api/wallet/balance 200 in 74ms :: {"ticketBalance":21,"coinBalance":0}
+6:04:33 PM [express] GET /api/wheel-items 304 in 78ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+6:04:39 PM [express] PATCH /api/wheel/spins/c234a200-8e62-4532-843a-c28e05887f42/consume 200 in 534m…
+6:04:40 PM [express] GET /api/wheel/metrics 200 in 72ms :: {"count":28}
+6:04:40 PM [express] GET /api/wallet/balance 304 in 72ms :: {"ticketBalance":21,"coinBalance":0}
+6:04:40 PM [express] GET /api/xp/stats 200 in 71ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94","…
+6:04:40 PM [express] GET /api/wheel/spins 304 in 80ms :: [{"id":"ee4a30a5-0c83-444d-95f7-fb66a1277b6…
+6:04:40 PM [express] GET /api/wheel-items 304 in 76ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎡 WHEEL SPIN DEBUG - Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 Active items (sorted):
+  [0] iuyhgyu (ID: 832c1981...)
+  [1] jyhyfuf (ID: 5a511afb...)
+  [2] kjhbjkh (ID: be292197...)
+
+🎰 Multiplier: x1
+   Boost percentage: 20%
+   Boost factor: 1.00
+
+📈 Final percentages (normalized):
+  [0] iuyhgyu: 33.33% (base: 10% → adjusted: 10.00%)
+  [1] jyhyfuf: 33.33% (base: 10% → adjusted: 10.00%)
+  [2] kjhbjkh: 33.33% (base: 10% → adjusted: 10.00%)
+
+🎲 Random number: 79.98
+🔄 Selection process:
+     iuyhgyu: 0.00% - 33.33%
+     jyhyfuf: 33.33% - 66.67%
+  ✅ kjhbjkh: 66.67% - 100.00% ← SELECTED
+
+🏆 Result:
+   Item: kjhbjkh
+   Index: 2
+   ID: be292197-5976-4844-8981-ea325e372370
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6:04:41 PM [express] POST /api/wheel/spins 200 in 378ms :: {"id":"930554f8-f4a9-496d-b2c2-b14d19ba84…
+6:04:41 PM [express] GET /api/wheel-items 304 in 74ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+6:04:41 PM [express] GET /api/wallet/balance 200 in 77ms :: {"ticketBalance":20,"coinBalance":0}
+6:04:47 PM [express] PATCH /api/wheel/spins/930554f8-f4a9-496d-b2c2-b14d19ba84a3/consume 200 in 526m…
+6:04:47 PM [express] GET /api/wheel/metrics 200 in 72ms :: {"count":29}
+6:04:47 PM [express] GET /api/wheel/spins 304 in 76ms :: [{"id":"ee4a30a5-0c83-444d-95f7-fb66a1277b6…
+6:04:47 PM [express] GET /api/wallet/balance 304 in 73ms :: {"ticketBalance":20,"coinBalance":0}
+6:04:47 PM [express] GET /api/xp/stats 200 in 73ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94","…
+6:05:19 PM [express] GET /api/wheel-items 304 in 529ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea7…
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎡 WHEEL SPIN DEBUG - Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 Active items (sorted):
+  [0] iuyhgyu (ID: 832c1981...)
+  [1] jyhyfuf (ID: 5a511afb...)
+  [2] kjhbjkh (ID: be292197...)
+
+🎰 Multiplier: x1
+   Boost percentage: 20%
+   Boost factor: 1.00
+
+📈 Final percentages (normalized):
+  [0] iuyhgyu: 33.33% (base: 10% → adjusted: 10.00%)
+  [1] jyhyfuf: 33.33% (base: 10% → adjusted: 10.00%)
+  [2] kjhbjkh: 33.33% (base: 10% → adjusted: 10.00%)
+
+🎲 Random number: 54.87
+🔄 Selection process:
+     iuyhgyu: 0.00% - 33.33%
+  ✅ jyhyfuf: 33.33% - 66.67% ← SELECTED
+
+🏆 Result:
+   Item: jyhyfuf
+   Index: 1
+   ID: 5a511afb-0a75-4980-9f0e-ef5b568beda5
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6:05:19 PM [express] POST /api/wheel/spins 200 in 383ms :: {"id":"ca0aa44b-0035-4dee-ae4f-e22e9839c9…
+6:05:20 PM [express] GET /api/wallet/balance 200 in 76ms :: {"ticketBalance":19,"coinBalance":0}
+6:05:20 PM [express] GET /api/wheel-items 304 in 523ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea7…
+6:05:25 PM [express] PATCH /api/wheel/spins/ca0aa44b-0035-4dee-ae4f-e22e9839c9d3/consume 200 in 532m…
+6:05:26 PM [express] GET /api/wheel/spins 304 in 75ms :: [{"id":"ee4a30a5-0c83-444d-95f7-fb66a1277b6…
+6:05:26 PM [express] GET /api/wheel/metrics 200 in 75ms :: {"count":30}
+6:05:26 PM [express] GET /api/wallet/balance 304 in 513ms :: {"ticketBalance":19,"coinBalance":0}
+6:05:26 PM [express] GET /api/xp/stats 200 in 523ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94",…
+6:05:27 PM [express] GET /api/wheel-items 304 in 75ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎡 WHEEL SPIN DEBUG - Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 Active items (sorted):
+  [0] iuyhgyu (ID: 832c1981...)
+  [1] jyhyfuf (ID: 5a511afb...)
+  [2] kjhbjkh (ID: be292197...)
+
+🎰 Multiplier: x1
+   Boost percentage: 20%
+   Boost factor: 1.00
+
+📈 Final percentages (normalized):
+  [0] iuyhgyu: 33.33% (base: 10% → adjusted: 10.00%)
+  [1] jyhyfuf: 33.33% (base: 10% → adjusted: 10.00%)
+  [2] kjhbjkh: 33.33% (base: 10% → adjusted: 10.00%)
+
+🎲 Random number: 76.14
+🔄 Selection process:
+     iuyhgyu: 0.00% - 33.33%
+     jyhyfuf: 33.33% - 66.67%
+  ✅ kjhbjkh: 66.67% - 100.00% ← SELECTED
+
+🏆 Result:
+   Item: kjhbjkh
+   Index: 2
+   ID: be292197-5976-4844-8981-ea325e372370
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6:05:27 PM [express] POST /api/wheel/spins 200 in 382ms :: {"id":"c8782e91-a425-4219-8d48-224c5494a4…
+6:05:27 PM [express] GET /api/wallet/balance 200 in 74ms :: {"ticketBalance":18,"coinBalance":0}
+6:05:27 PM [express] GET /api/wheel-items 304 in 72ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+6:05:34 PM [express] PATCH /api/wheel/spins/c8782e91-a425-4219-8d48-224c5494a4bb/consume 200 in 514m…
+6:05:35 PM [express] GET /api/wheel/spins 304 in 74ms :: [{"id":"ee4a30a5-0c83-444d-95f7-fb66a1277b6…
+6:05:35 PM [express] GET /api/wheel/metrics 200 in 74ms :: {"count":31}
+6:05:35 PM [express] GET /api/wallet/balance 304 in 74ms :: {"ticketBalance":18,"coinBalance":0}
+6:05:35 PM [express] GET /api/xp/stats 200 in 73ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94","…
+6:05:35 PM [express] GET /api/wheel-items 304 in 74ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎡 WHEEL SPIN DEBUG - Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 Active items (sorted):
+  [0] iuyhgyu (ID: 832c1981...)
+  [1] jyhyfuf (ID: 5a511afb...)
+  [2] kjhbjkh (ID: be292197...)
+
+🎰 Multiplier: x1
+   Boost percentage: 20%
+   Boost factor: 1.00
+
+📈 Final percentages (normalized):
+  [0] iuyhgyu: 33.33% (base: 10% → adjusted: 10.00%)
+  [1] jyhyfuf: 33.33% (base: 10% → adjusted: 10.00%)
+  [2] kjhbjkh: 33.33% (base: 10% → adjusted: 10.00%)
+
+🎲 Random number: 97.52
+🔄 Selection process:
+     iuyhgyu: 0.00% - 33.33%
+     jyhyfuf: 33.33% - 66.67%
+  ✅ kjhbjkh: 66.67% - 100.00% ← SELECTED
+
+🏆 Result:
+   Item: kjhbjkh
+   Index: 2
+   ID: be292197-5976-4844-8981-ea325e372370
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6:05:35 PM [express] POST /api/wheel/spins 200 in 373ms :: {"id":"ecea6bfd-d732-4593-a62c-49a7344198…
+6:05:36 PM [express] GET /api/wheel-items 304 in 79ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+6:05:36 PM [express] GET /api/wallet/balance 200 in 76ms :: {"ticketBalance":17,"coinBalance":0}
+6:05:41 PM [express] PATCH /api/wheel/spins/ecea6bfd-d732-4593-a62c-49a73441989b/consume 200 in 517m…
+6:05:41 PM [express] GET /api/wheel/metrics 200 in 74ms :: {"count":32}
+6:05:41 PM [express] GET /api/wheel/spins 304 in 74ms :: [{"id":"ee4a30a5-0c83-444d-95f7-fb66a1277b6…
+6:05:41 PM [express] GET /api/xp/stats 200 in 73ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94","…
+6:05:41 PM [express] GET /api/wallet/balance 304 in 73ms :: {"ticketBalance":17,"coinBalance":0}
+6:05:42 PM [express] GET /api/wheel-items 304 in 73ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎡 WHEEL SPIN DEBUG - Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 Active items (sorted):
+  [0] iuyhgyu (ID: 832c1981...)
+  [1] jyhyfuf (ID: 5a511afb...)
+  [2] kjhbjkh (ID: be292197...)
+
+🎰 Multiplier: x2
+   Boost percentage: 20%
+   Boost factor: 1.20
+
+📈 Final percentages (normalized):
+  [0] iuyhgyu: 33.33% (base: 10% → adjusted: 12.00%)
+  [1] jyhyfuf: 33.33% (base: 10% → adjusted: 12.00%)
+  [2] kjhbjkh: 33.33% (base: 10% → adjusted: 12.00%)
+
+🎲 Random number: 31.69
+🔄 Selection process:
+  ✅ iuyhgyu: 0.00% - 33.33% ← SELECTED
+
+🏆 Result:
+   Item: iuyhgyu
+   Index: 0
+   ID: 832c1981-8646-4b94-86e8-5b3be8eea717
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+6:05:43 PM [express] POST /api/wheel/spins 200 in 372ms :: {"id":"f6605a05-3f51-4911-b7e6-bfb0fba227…
+6:05:43 PM [express] GET /api/wallet/balance 200 in 73ms :: {"ticketBalance":15,"coinBalance":0}
+6:05:43 PM [express] GET /api/wheel-items 304 in 73ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+6:05:49 PM [express] PATCH /api/wheel/spins/f6605a05-3f51-4911-b7e6-bfb0fba2270b/consume 200 in 518m…
+6:05:49 PM [express] GET /api/wheel/spins 304 in 74ms :: [{"id":"ee4a30a5-0c83-444d-95f7-fb66a1277b6…
+6:05:49 PM [express] GET /api/wheel/metrics 200 in 73ms :: {"count":33}
+6:05:49 PM [express] GET /api/wallet/balance 304 in 74ms :: {"ticketBalance":15,"coinBalance":0}
+6:05:49 PM [express] GET /api/xp/stats 200 in 73ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94","…

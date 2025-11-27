@@ -1,0 +1,953 @@
+================================================================================
+TASKFLOW - RAPPORT COMPLET DES CLÉS DE BASE DE DONNÉES
+================================================================================
+Date d'export: 20 Octobre 2025
+Source: database_complete_dump.sql
+Nombre total de tables: 27
+Nombre total de clés primaires: 27
+Nombre total de clés étrangères: 23
+================================================================================
+
+TABLE DES MATIÈRES:
+  1. Clés Primaires (Primary Keys) - Toutes les tables
+  2. Clés Étrangères (Foreign Keys) - Relations entre tables
+  3. Contraintes d'Unicité (Unique Constraints)
+  4. Index et Contraintes
+  5. Résumé par Table
+
+================================================================================
+SECTION 1: CLÉS PRIMAIRES (PRIMARY KEYS)
+================================================================================
+
+Chaque table possède une clé primaire de type VARCHAR avec UUID auto-généré:
+
+     1	ADD CONSTRAINT active_rewards_pkey PRIMARY KEY (id);
+     2	ADD CONSTRAINT app_sections_pkey PRIMARY KEY (id);
+     3	ADD CONSTRAINT backups_pkey PRIMARY KEY (id);
+     4	ADD CONSTRAINT calendar_events_pkey PRIMARY KEY (id);
+     5	ADD CONSTRAINT categories_pkey PRIMARY KEY (id);
+     6	ADD CONSTRAINT debt_payments_pkey PRIMARY KEY (id);
+     7	ADD CONSTRAINT debts_pkey PRIMARY KEY (id);
+     8	ADD CONSTRAINT dose_options_pkey PRIMARY KEY (id);
+     9	ADD CONSTRAINT evolution_stages_pkey PRIMARY KEY (id);
+    10	ADD CONSTRAINT medication_type_doses_pkey PRIMARY KEY (id);
+    11	ADD CONSTRAINT medication_types_pkey PRIMARY KEY (id);
+    12	ADD CONSTRAINT medications_pkey PRIMARY KEY (id);
+    13	ADD CONSTRAINT note_chats_pkey PRIMARY KEY (id);
+    14	ADD CONSTRAINT notes_pkey PRIMARY KEY (id);
+    15	ADD CONSTRAINT rewards_pkey PRIMARY KEY (id);
+    16	ADD CONSTRAINT saved_task_subtasks_pkey PRIMARY KEY (id);
+    17	ADD CONSTRAINT saved_tasks_pkey PRIMARY KEY (id);
+    18	ADD CONSTRAINT settings_pkey PRIMARY KEY (id);
+    19	ADD CONSTRAINT sleep_sessions_pkey PRIMARY KEY (id);
+    20	ADD CONSTRAINT subcategories_pkey PRIMARY KEY (id);
+    21	ADD CONSTRAINT subtask_notes_pkey PRIMARY KEY (id);
+    22	ADD CONSTRAINT subtasks_pkey PRIMARY KEY (id);
+    23	ADD CONSTRAINT tasks_pkey PRIMARY KEY (id);
+    24	ADD CONSTRAINT wallet_transactions_pkey PRIMARY KEY (id);
+    25	ADD CONSTRAINT wheel_items_pkey PRIMARY KEY (id);
+    26	ADD CONSTRAINT wheel_spins_pkey PRIMARY KEY (id);
+    27	ADD CONSTRAINT xp_stats_pkey PRIMARY KEY (id);
+
+
+================================================================================
+SECTION 2: CLÉS ÉTRANGÈRES (FOREIGN KEYS) - 23 Relations
+================================================================================
+
+Relations entre les tables pour maintenir l'intégrité référentielle:
+
+     1	ADD CONSTRAINT active_rewards_spin_id_wheel_spins_id_fk FOREIGN KEY (spin_id) REFERENCES public.wheel_spins(id) ON DELETE CASCADE;
+     2	ADD CONSTRAINT calendar_events_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+     3	ADD CONSTRAINT calendar_events_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+     4	ADD CONSTRAINT debt_payments_debt_id_debts_id_fk FOREIGN KEY (debt_id) REFERENCES public.debts(id) ON DELETE CASCADE;
+     5	ADD CONSTRAINT medication_type_doses_dose_option_id_dose_options_id_fk FOREIGN KEY (dose_option_id) REFERENCES public.dose_options(id) ON DELETE CASCADE;
+     6	ADD CONSTRAINT medication_type_doses_medication_type_id_medication_types_id_fk FOREIGN KEY (medication_type_id) REFERENCES public.medication_types(id) ON DELETE CASCADE;
+     7	ADD CONSTRAINT notes_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE SET NULL;
+     8	ADD CONSTRAINT notes_chat_id_note_chats_id_fk FOREIGN KEY (chat_id) REFERENCES public.note_chats(id) ON DELETE SET NULL;
+     9	ADD CONSTRAINT notes_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    10	ADD CONSTRAINT saved_task_subtasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    11	ADD CONSTRAINT saved_task_subtasks_saved_task_id_saved_tasks_id_fk FOREIGN KEY (saved_task_id) REFERENCES public.saved_tasks(id) ON DELETE CASCADE;
+    12	ADD CONSTRAINT saved_task_subtasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    13	ADD CONSTRAINT saved_tasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    14	ADD CONSTRAINT saved_tasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    15	ADD CONSTRAINT subcategories_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    16	ADD CONSTRAINT subtask_notes_subtask_id_subtasks_id_fk FOREIGN KEY (subtask_id) REFERENCES public.subtasks(id) ON DELETE CASCADE;
+    17	ADD CONSTRAINT subtasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    18	ADD CONSTRAINT subtasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    19	ADD CONSTRAINT tasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    20	ADD CONSTRAINT tasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    21	ADD CONSTRAINT wallet_transactions_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE SET NULL;
+    22	ADD CONSTRAINT wallet_transactions_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    23	ADD CONSTRAINT wheel_spins_wheel_item_id_wheel_items_id_fk FOREIGN KEY (wheel_item_id) REFERENCES public.wheel_items(id) ON DELETE CASCADE;
+
+
+================================================================================
+SECTION 3: CONTRAINTES D'UNICITÉ (UNIQUE CONSTRAINTS)
+================================================================================
+
+ADD CONSTRAINT app_sections_key_unique UNIQUE (key);
+ADD CONSTRAINT medication_type_doses_medication_type_id_dose_option_id_unique UNIQUE (medication_type_id, dose_option_id);
+ADD CONSTRAINT settings_key_unique UNIQUE (key);
+
+
+================================================================================
+SECTION 4: DÉTAIL COMPLET PAR TABLE (27 Tables)
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: active_rewards
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.active_rewards (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        spin_id character varying NOT NULL,
+        reward_label text NOT NULL,
+        reward_emoji text,
+        reward_image_url text,
+        reward_effect text,
+        activated_at timestamp without time zone DEFAULT now() NOT NULL,
+        expires_at timestamp without time zone,
+        is_expired boolean DEFAULT false NOT NULL,
+        display_priority integer DEFAULT 0 NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: active_rewards active_rewards_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT active_rewards_pkey PRIMARY KEY (id);
+    -- Name: app_sections app_sections_key_unique; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: active_rewards active_rewards_spin_id_wheel_spins_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT active_rewards_spin_id_wheel_spins_id_fk FOREIGN KEY (spin_id) REFERENCES public.wheel_spins(id) ON DELETE CASCADE;
+    -- Name: calendar_events calendar_events_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: app_sections
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.app_sections (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        key text NOT NULL,
+        title text NOT NULL,
+        url text NOT NULL,
+        icon text NOT NULL,
+        custom_icon_url text,
+        is_visible boolean DEFAULT true NOT NULL,
+        display_order integer NOT NULL,
+        can_hide boolean DEFAULT true NOT NULL,
+        has_separator_after boolean DEFAULT false NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: app_sections app_sections_key_unique; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT app_sections_key_unique UNIQUE (key);
+    -- Name: app_sections app_sections_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT app_sections_pkey PRIMARY KEY (id);
+    -- Name: backups backups_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: backups
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.backups (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        name text NOT NULL,
+        csv_content text NOT NULL,
+        file_size integer NOT NULL,
+        is_auto_backup boolean DEFAULT false NOT NULL,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: backups backups_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT backups_pkey PRIMARY KEY (id);
+    -- Name: calendar_events calendar_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: calendar_events
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.calendar_events (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        title text NOT NULL,
+        date timestamp without time zone NOT NULL,
+        "time" text NOT NULL,
+        category_id character varying,
+        subcategory_id character varying,
+        point_type text NOT NULL,
+        points integer DEFAULT 1 NOT NULL,
+        xp real DEFAULT 10 NOT NULL,
+        completed boolean DEFAULT false NOT NULL,
+        timer_status text DEFAULT 'idle'::text NOT NULL,
+        timer_elapsed_seconds integer DEFAULT 0 NOT NULL,
+        timer_started_at timestamp without time zone,
+        created_at timestamp without time zone DEFAULT now() NOT NULL,
+        completed_at timestamp without time zone
+    );
+
+  CONTRAINTES:
+    -- Name: calendar_events calendar_events_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT calendar_events_pkey PRIMARY KEY (id);
+    -- Name: categories categories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: calendar_events calendar_events_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT calendar_events_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: calendar_events calendar_events_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT calendar_events_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: debt_payments debt_payments_debt_id_debts_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: categories
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.categories (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        name text NOT NULL,
+        emoji text,
+        image_url text,
+        color text NOT NULL,
+        default_xp real DEFAULT 10 NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: categories categories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT categories_pkey PRIMARY KEY (id);
+    -- Name: debt_payments debt_payments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: subcategories subcategories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subcategories_pkey PRIMARY KEY (id);
+    -- Name: subtask_notes subtask_notes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: calendar_events calendar_events_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT calendar_events_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: calendar_events calendar_events_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT calendar_events_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: debt_payments debt_payments_debt_id_debts_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: notes notes_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT notes_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE SET NULL;
+    -- Name: notes notes_chat_id_note_chats_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: notes notes_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT notes_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: saved_task_subtasks saved_task_subtasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: saved_task_subtasks saved_task_subtasks_saved_task_id_saved_tasks_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: saved_task_subtasks saved_task_subtasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: saved_tasks saved_tasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_tasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: saved_tasks saved_tasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_tasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: subcategories subcategories_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subcategories_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: subtask_notes subtask_notes_subtask_id_subtasks_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: subtasks subtasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: subtasks subtasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: tasks tasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT tasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: tasks tasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT tasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: wallet_transactions wallet_transactions_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT wallet_transactions_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE SET NULL;
+    -- Name: wallet_transactions wallet_transactions_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT wallet_transactions_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: wheel_spins wheel_spins_wheel_item_id_wheel_items_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: debt_payments
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.debt_payments (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        debt_id character varying NOT NULL,
+        amount real NOT NULL,
+        payment_date timestamp without time zone NOT NULL,
+        note text,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: debt_payments debt_payments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT debt_payments_pkey PRIMARY KEY (id);
+    -- Name: debts debts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: debt_payments debt_payments_debt_id_debts_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT debt_payments_debt_id_debts_id_fk FOREIGN KEY (debt_id) REFERENCES public.debts(id) ON DELETE CASCADE;
+    -- Name: medication_type_doses medication_type_doses_dose_option_id_dose_options_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: debts
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.debts (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        name text NOT NULL,
+        amount real NOT NULL,
+        object text NOT NULL,
+        date timestamp without time zone NOT NULL,
+        total_paid real DEFAULT 0 NOT NULL,
+        status text DEFAULT 'pending'::text NOT NULL,
+        currency text DEFAULT '€'::text NOT NULL,
+        type text DEFAULT 'owed'::text NOT NULL,
+        progress_color_start text DEFAULT '#10b981'::text NOT NULL,
+        progress_color_end text DEFAULT '#3b82f6'::text NOT NULL,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: debts debts_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT debts_pkey PRIMARY KEY (id);
+    -- Name: dose_options dose_options_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: debt_payments debt_payments_debt_id_debts_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT debt_payments_debt_id_debts_id_fk FOREIGN KEY (debt_id) REFERENCES public.debts(id) ON DELETE CASCADE;
+    -- Name: medication_type_doses medication_type_doses_dose_option_id_dose_options_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: dose_options
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.dose_options (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        name text NOT NULL,
+        display_order integer DEFAULT 0 NOT NULL,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: dose_options dose_options_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT dose_options_pkey PRIMARY KEY (id);
+    -- Name: evolution_stages evolution_stages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: medication_type_doses medication_type_doses_dose_option_id_dose_options_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT medication_type_doses_dose_option_id_dose_options_id_fk FOREIGN KEY (dose_option_id) REFERENCES public.dose_options(id) ON DELETE CASCADE;
+    -- Name: medication_type_doses medication_type_doses_medication_type_id_medication_types_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: evolution_stages
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.evolution_stages (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        name text NOT NULL,
+        image_url text,
+        portrait_url text,
+        emoji text,
+        xp_threshold real NOT NULL,
+        "order" integer NOT NULL,
+        custom_font_url text,
+        gradient_color1 text DEFAULT '#9333ea'::text,
+        gradient_color2 text DEFAULT '#06b6d4'::text,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: evolution_stages evolution_stages_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT evolution_stages_pkey PRIMARY KEY (id);
+    -- Name: medication_type_doses medication_type_doses_medication_type_id_dose_option_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: medication_type_doses
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.medication_type_doses (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        medication_type_id character varying NOT NULL,
+        dose_option_id character varying NOT NULL,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: medication_type_doses medication_type_doses_medication_type_id_dose_option_id_unique; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT medication_type_doses_medication_type_id_dose_option_id_unique UNIQUE (medication_type_id, dose_option_id);
+    -- Name: medication_type_doses medication_type_doses_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT medication_type_doses_pkey PRIMARY KEY (id);
+    -- Name: medication_types medication_types_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: medication_type_doses medication_type_doses_dose_option_id_dose_options_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT medication_type_doses_dose_option_id_dose_options_id_fk FOREIGN KEY (dose_option_id) REFERENCES public.dose_options(id) ON DELETE CASCADE;
+    -- Name: medication_type_doses medication_type_doses_medication_type_id_medication_types_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT medication_type_doses_medication_type_id_medication_types_id_fk FOREIGN KEY (medication_type_id) REFERENCES public.medication_types(id) ON DELETE CASCADE;
+    -- Name: notes notes_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: medication_types
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.medication_types (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        name text NOT NULL,
+        image_url text,
+        color text DEFAULT '#10b981'::text,
+        composition text,
+        prescription text,
+        reference_doses text,
+        intake_tracking text,
+        additional_details text,
+        display_order integer DEFAULT 0 NOT NULL,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: medication_types medication_types_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT medication_types_pkey PRIMARY KEY (id);
+    -- Name: medications medications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: medication_type_doses medication_type_doses_medication_type_id_medication_types_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT medication_type_doses_medication_type_id_medication_types_id_fk FOREIGN KEY (medication_type_id) REFERENCES public.medication_types(id) ON DELETE CASCADE;
+    -- Name: notes notes_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: medications
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.medications (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        medication_date timestamp without time zone NOT NULL,
+        medication_type_id character varying NOT NULL,
+        dose text NOT NULL,
+        notes text,
+        point_type text DEFAULT 'ticket'::text NOT NULL,
+        points integer DEFAULT 1 NOT NULL,
+        xp real DEFAULT 5 NOT NULL,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: medications medications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT medications_pkey PRIMARY KEY (id);
+    -- Name: note_chats note_chats_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: note_chats
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.note_chats (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        name text NOT NULL,
+        type text DEFAULT 'note'::text NOT NULL,
+        emoji text,
+        image_url text,
+        color text,
+        display_order integer DEFAULT 0 NOT NULL,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: note_chats note_chats_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT note_chats_pkey PRIMARY KEY (id);
+    -- Name: notes notes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: notes notes_chat_id_note_chats_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT notes_chat_id_note_chats_id_fk FOREIGN KEY (chat_id) REFERENCES public.note_chats(id) ON DELETE SET NULL;
+    -- Name: notes notes_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: notes
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.notes (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        title text NOT NULL,
+        content text NOT NULL,
+        type text DEFAULT 'note'::text NOT NULL,
+        chat_id character varying,
+        category_id character varying,
+        subcategory_id character varying,
+        xp real,
+        due_date timestamp without time zone,
+        priority text DEFAULT 'medium'::text,
+        created_at timestamp without time zone DEFAULT now() NOT NULL,
+        updated_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: notes notes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT notes_pkey PRIMARY KEY (id);
+    -- Name: rewards rewards_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: subtask_notes subtask_notes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtask_notes_pkey PRIMARY KEY (id);
+    -- Name: subtasks subtasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: notes notes_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT notes_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE SET NULL;
+    -- Name: notes notes_chat_id_note_chats_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT notes_chat_id_note_chats_id_fk FOREIGN KEY (chat_id) REFERENCES public.note_chats(id) ON DELETE SET NULL;
+    -- Name: notes notes_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT notes_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: saved_task_subtasks saved_task_subtasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: subtask_notes subtask_notes_subtask_id_subtasks_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtask_notes_subtask_id_subtasks_id_fk FOREIGN KEY (subtask_id) REFERENCES public.subtasks(id) ON DELETE CASCADE;
+    -- Name: subtasks subtasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: rewards
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.rewards (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        emoji text,
+        image_url text,
+        name text NOT NULL,
+        cost integer NOT NULL,
+        point_type text NOT NULL,
+        color text NOT NULL,
+        xp real DEFAULT 5 NOT NULL,
+        is_infinite boolean DEFAULT false NOT NULL,
+        max_quantity integer,
+        current_quantity integer,
+        progress integer DEFAULT 0 NOT NULL,
+        is_active boolean DEFAULT true NOT NULL,
+        is_progression_enabled boolean DEFAULT false NOT NULL,
+        progression_current integer DEFAULT 0 NOT NULL,
+        progression_goal integer,
+        progression_color_1 text DEFAULT '#3b82f6'::text,
+        progression_color_2 text DEFAULT '#8b5cf6'::text,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: active_rewards active_rewards_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT active_rewards_pkey PRIMARY KEY (id);
+    -- Name: app_sections app_sections_key_unique; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: rewards rewards_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT rewards_pkey PRIMARY KEY (id);
+    -- Name: saved_task_subtasks saved_task_subtasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: active_rewards active_rewards_spin_id_wheel_spins_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT active_rewards_spin_id_wheel_spins_id_fk FOREIGN KEY (spin_id) REFERENCES public.wheel_spins(id) ON DELETE CASCADE;
+    -- Name: calendar_events calendar_events_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: saved_task_subtasks
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.saved_task_subtasks (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        saved_task_id character varying NOT NULL,
+        title text NOT NULL,
+        category_id character varying,
+        subcategory_id character varying,
+        point_type text NOT NULL,
+        points integer DEFAULT 1 NOT NULL,
+        xp real DEFAULT 10 NOT NULL,
+        display_order integer DEFAULT 0 NOT NULL,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: saved_task_subtasks saved_task_subtasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_pkey PRIMARY KEY (id);
+    -- Name: saved_tasks saved_tasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: saved_task_subtasks saved_task_subtasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: saved_task_subtasks saved_task_subtasks_saved_task_id_saved_tasks_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_saved_task_id_saved_tasks_id_fk FOREIGN KEY (saved_task_id) REFERENCES public.saved_tasks(id) ON DELETE CASCADE;
+    -- Name: saved_task_subtasks saved_task_subtasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: saved_tasks saved_tasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: saved_tasks
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.saved_tasks (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        title text NOT NULL,
+        category_id character varying,
+        subcategory_id character varying,
+        point_type text NOT NULL,
+        points integer DEFAULT 1 NOT NULL,
+        xp real DEFAULT 10 NOT NULL,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: saved_tasks saved_tasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_tasks_pkey PRIMARY KEY (id);
+    -- Name: settings settings_key_unique; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: saved_task_subtasks saved_task_subtasks_saved_task_id_saved_tasks_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_saved_task_id_saved_tasks_id_fk FOREIGN KEY (saved_task_id) REFERENCES public.saved_tasks(id) ON DELETE CASCADE;
+    -- Name: saved_task_subtasks saved_task_subtasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: saved_tasks saved_tasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_tasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: saved_tasks saved_tasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_tasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: subcategories subcategories_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: settings
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.settings (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        key text NOT NULL,
+        value jsonb NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: settings settings_key_unique; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT settings_key_unique UNIQUE (key);
+    -- Name: settings settings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT settings_pkey PRIMARY KEY (id);
+    -- Name: sleep_sessions sleep_sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: sleep_sessions
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.sleep_sessions (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        sleep_date timestamp without time zone NOT NULL,
+        start_time text NOT NULL,
+        end_time text NOT NULL,
+        sleep_quality integer NOT NULL,
+        wake_quality integer NOT NULL,
+        day_energy integer NOT NULL,
+        time_to_fall_asleep integer,
+        time_to_wake_up integer,
+        drowsiness_level integer,
+        notes text,
+        point_type text DEFAULT 'ticket'::text NOT NULL,
+        points integer DEFAULT 1 NOT NULL,
+        xp real DEFAULT 5 NOT NULL,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: sleep_sessions sleep_sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT sleep_sessions_pkey PRIMARY KEY (id);
+    -- Name: subcategories subcategories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: subcategories
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.subcategories (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        name text NOT NULL,
+        category_id character varying NOT NULL,
+        emoji text,
+        image_url text,
+        color text NOT NULL,
+        default_xp real DEFAULT 10 NOT NULL,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: subcategories subcategories_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subcategories_pkey PRIMARY KEY (id);
+    -- Name: subtask_notes subtask_notes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: calendar_events calendar_events_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT calendar_events_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: debt_payments debt_payments_debt_id_debts_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: notes notes_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT notes_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: saved_task_subtasks saved_task_subtasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: saved_task_subtasks saved_task_subtasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: saved_tasks saved_tasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: saved_tasks saved_tasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_tasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: subcategories subcategories_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subcategories_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: subtask_notes subtask_notes_subtask_id_subtasks_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: subtasks subtasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: tasks tasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: tasks tasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT tasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: wallet_transactions wallet_transactions_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: wallet_transactions wallet_transactions_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT wallet_transactions_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: wheel_spins wheel_spins_wheel_item_id_wheel_items_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: subtask_notes
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.subtask_notes (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        subtask_id character varying NOT NULL,
+        content text NOT NULL,
+        created_at timestamp without time zone DEFAULT now() NOT NULL,
+        updated_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: subtask_notes subtask_notes_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtask_notes_pkey PRIMARY KEY (id);
+    -- Name: subtasks subtasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: subtask_notes subtask_notes_subtask_id_subtasks_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtask_notes_subtask_id_subtasks_id_fk FOREIGN KEY (subtask_id) REFERENCES public.subtasks(id) ON DELETE CASCADE;
+    -- Name: subtasks subtasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: subtasks
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.subtasks (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        parent_task_id character varying NOT NULL,
+        title text NOT NULL,
+        category_id character varying,
+        subcategory_id character varying,
+        point_type text NOT NULL,
+        points integer DEFAULT 1 NOT NULL,
+        xp real DEFAULT 10 NOT NULL,
+        status text DEFAULT 'pending'::text NOT NULL,
+        timer_status text DEFAULT 'idle'::text NOT NULL,
+        timer_elapsed_seconds integer DEFAULT 0 NOT NULL,
+        timer_started_at timestamp without time zone,
+        created_at timestamp without time zone DEFAULT now() NOT NULL,
+        completed_at timestamp without time zone,
+        display_order integer DEFAULT 0 NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: saved_task_subtasks saved_task_subtasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_pkey PRIMARY KEY (id);
+    -- Name: saved_tasks saved_tasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: subtasks subtasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtasks_pkey PRIMARY KEY (id);
+    -- Name: tasks tasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: saved_task_subtasks saved_task_subtasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: saved_task_subtasks saved_task_subtasks_saved_task_id_saved_tasks_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_saved_task_id_saved_tasks_id_fk FOREIGN KEY (saved_task_id) REFERENCES public.saved_tasks(id) ON DELETE CASCADE;
+    -- Name: saved_task_subtasks saved_task_subtasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: saved_tasks saved_tasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: subtask_notes subtask_notes_subtask_id_subtasks_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtask_notes_subtask_id_subtasks_id_fk FOREIGN KEY (subtask_id) REFERENCES public.subtasks(id) ON DELETE CASCADE;
+    -- Name: subtasks subtasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: subtasks subtasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: tasks tasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: tasks
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.tasks (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        title text NOT NULL,
+        category_id character varying,
+        subcategory_id character varying,
+        point_type text NOT NULL,
+        points integer DEFAULT 1 NOT NULL,
+        xp real DEFAULT 10 NOT NULL,
+        status text DEFAULT 'pending'::text NOT NULL,
+        timer_status text DEFAULT 'idle'::text NOT NULL,
+        timer_elapsed_seconds integer DEFAULT 0 NOT NULL,
+        timer_started_at timestamp without time zone,
+        created_at timestamp without time zone DEFAULT now() NOT NULL,
+        completed_at timestamp without time zone
+    );
+
+  CONTRAINTES:
+    -- Name: saved_task_subtasks saved_task_subtasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_pkey PRIMARY KEY (id);
+    -- Name: saved_tasks saved_tasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_tasks_pkey PRIMARY KEY (id);
+    -- Name: settings settings_key_unique; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: subtasks subtasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtasks_pkey PRIMARY KEY (id);
+    -- Name: tasks tasks_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT tasks_pkey PRIMARY KEY (id);
+    -- Name: wallet_transactions wallet_transactions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: saved_task_subtasks saved_task_subtasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: saved_task_subtasks saved_task_subtasks_saved_task_id_saved_tasks_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_saved_task_id_saved_tasks_id_fk FOREIGN KEY (saved_task_id) REFERENCES public.saved_tasks(id) ON DELETE CASCADE;
+    -- Name: saved_task_subtasks saved_task_subtasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_task_subtasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: saved_tasks saved_tasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_tasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: saved_tasks saved_tasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT saved_tasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: subcategories subcategories_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: subtask_notes subtask_notes_subtask_id_subtasks_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtask_notes_subtask_id_subtasks_id_fk FOREIGN KEY (subtask_id) REFERENCES public.subtasks(id) ON DELETE CASCADE;
+    -- Name: subtasks subtasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: subtasks subtasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT subtasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: tasks tasks_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT tasks_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE CASCADE;
+    -- Name: tasks tasks_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT tasks_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: wallet_transactions wallet_transactions_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: wallet_transactions
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.wallet_transactions (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        type text NOT NULL,
+        point_type text NOT NULL,
+        amount integer NOT NULL,
+        source text NOT NULL,
+        source_id character varying,
+        category_id character varying,
+        subcategory_id character varying,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: wallet_transactions wallet_transactions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT wallet_transactions_pkey PRIMARY KEY (id);
+    -- Name: wheel_items wheel_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: wallet_transactions wallet_transactions_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT wallet_transactions_category_id_categories_id_fk FOREIGN KEY (category_id) REFERENCES public.categories(id) ON DELETE SET NULL;
+    -- Name: wallet_transactions wallet_transactions_subcategory_id_subcategories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT wallet_transactions_subcategory_id_subcategories_id_fk FOREIGN KEY (subcategory_id) REFERENCES public.subcategories(id) ON DELETE SET NULL;
+    -- Name: wheel_spins wheel_spins_wheel_item_id_wheel_items_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: wheel_items
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.wheel_items (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        name text NOT NULL,
+        emoji text,
+        image_url text,
+        color text NOT NULL,
+        effect text,
+        xp real DEFAULT 3 NOT NULL,
+        rarity_name text,
+        percentage real DEFAULT 10 NOT NULL,
+        is_active boolean DEFAULT true NOT NULL,
+        created_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: wheel_items wheel_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT wheel_items_pkey PRIMARY KEY (id);
+    -- Name: wheel_spins wheel_spins_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: wheel_spins wheel_spins_wheel_item_id_wheel_items_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT wheel_spins_wheel_item_id_wheel_items_id_fk FOREIGN KEY (wheel_item_id) REFERENCES public.wheel_items(id) ON DELETE CASCADE;
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: wheel_spins
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.wheel_spins (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        wheel_item_id character varying NOT NULL,
+        outcome_label text NOT NULL,
+        outcome_emoji text,
+        outcome_image_url text,
+        outcome_color text NOT NULL,
+        outcome_rarity text DEFAULT 'common'::text NOT NULL,
+        multiplier integer DEFAULT 1 NOT NULL,
+        status text DEFAULT 'pending'::text NOT NULL,
+        created_at timestamp without time zone DEFAULT now() NOT NULL,
+        stored_at timestamp without time zone,
+        consumed_at timestamp without time zone,
+        metadata jsonb
+    );
+
+  CONTRAINTES:
+    -- Name: wheel_spins wheel_spins_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT wheel_spins_pkey PRIMARY KEY (id);
+    -- Name: xp_stats xp_stats_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+    -- Name: active_rewards active_rewards_spin_id_wheel_spins_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT active_rewards_spin_id_wheel_spins_id_fk FOREIGN KEY (spin_id) REFERENCES public.wheel_spins(id) ON DELETE CASCADE;
+    -- Name: calendar_events calendar_events_category_id_categories_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+    -- Name: wheel_spins wheel_spins_wheel_item_id_wheel_items_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT wheel_spins_wheel_item_id_wheel_items_id_fk FOREIGN KEY (wheel_item_id) REFERENCES public.wheel_items(id) ON DELETE CASCADE;
+
+
+┌─────────────────────────────────────────────────────────────────────────
+│ TABLE: xp_stats
+└─────────────────────────────────────────────────────────────────────────
+
+  STRUCTURE:
+    CREATE TABLE public.xp_stats (
+        id character varying DEFAULT gen_random_uuid() NOT NULL,
+        total_xp real DEFAULT 0 NOT NULL,
+        current_level integer DEFAULT 0 NOT NULL,
+        current_stage_id character varying,
+        updated_at timestamp without time zone DEFAULT now() NOT NULL
+    );
+
+  CONTRAINTES:
+    -- Name: xp_stats xp_stats_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+        ADD CONSTRAINT xp_stats_pkey PRIMARY KEY (id);
+    -- Name: active_rewards active_rewards_spin_id_wheel_spins_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+
+
+================================================================================
+SECTION 5: STATISTIQUES ET RÉSUMÉ
+================================================================================
+
+TYPES DE CLÉS:
+  - PRIMARY KEYS: 27 (une par table)
+  - FOREIGN KEYS: 23 (relations entre tables)
+  - UNIQUE CONSTRAINTS: Voir section 3
+  - NOT NULL: Appliqué sur champs critiques
+
+STRATÉGIE D'IDENTIFICATION:
+  - Toutes les clés primaires utilisent VARCHAR avec gen_random_uuid()
+  - Format UUID: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+  - Avantages: Distribution uniforme, pas de séquences
+
+ACTIONS ON DELETE:
+  - CASCADE: Suppression en cascade des enregistrements liés
+  - SET NULL: Mise à NULL des références lors de la suppression
+  
+RELATIONS PRINCIPALES:
+  - categories ← subcategories, tasks, notes, calendar_events
+  - tasks → subtasks
+  - calendar_events → subtasks
+  - wheel_items ← wheel_spins ← active_rewards
+  - debts ← debt_payments
+  - medication_types ← medication_type_doses → dose_options
+
+================================================================================
+FIN DU RAPPORT - Toutes les clés de la base de données TaskFlow
+================================================================================

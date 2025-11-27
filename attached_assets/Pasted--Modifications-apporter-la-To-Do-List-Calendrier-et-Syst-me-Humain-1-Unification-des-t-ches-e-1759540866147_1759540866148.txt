@@ -1,0 +1,86 @@
+✅ Modifications à apporter à la To-Do List, Calendrier et Système Humain
+1. Unification des tâches et événements
+
+Modifier l’embed "Create Tasks" pour intégrer :
+
+Un champ Date & Heure (comme dans "Add Event").
+
+Si une date est renseignée → la tâche se place automatiquement dans le calendrier.
+
+Si aucune date → la tâche reste dans la To-Do List.
+
+Supprimer l’embed "Add Event" du calendrier (inutile d’avoir deux embeds identiques).
+
+2. Système d’XP
+
+Chaque tâche accomplie rapporte de l’XP.
+
+Chaque récompense obtenue rapporte de l’XP.
+
+Chaque objet consommé (issu de Ticket Wheel) rapporte aussi de l’XP.
+
+Lors de la création d’une tâche ou d’un événement, possibilité de définir :
+
+Le montant d’XP attribué.
+
+3. Nouvelle catégorie Humain (placée en haut de toutes les catégories)
+
+Dans cette catégorie, afficher :
+
+Image de l’humain avec statut affiché au-dessus.
+
+Statistiques à gauche de l’image :
+
+Nombre de jours restants à vivre
+
+Nombre de mois restants
+
+Nombre d’années restantes
+
+Nombre de coins
+
+Nombre de tickets
+
+Nombre de récompenses
+
+Nombre de tâches accomplies
+
+➡️ Pour le calcul du temps restant à vivre :
+
+Ajouter une section dans Settings où tu entres :
+
+Ton âge actuel
+
+L’âge de décès estimé
+
+Le système calcule automatiquement les jours / mois / années restants.
+
+4. Nouvelle section dans les paramètres : Évolution
+
+Ajouter une catégorie Évolution dans les réglages.
+
+Fonctionnement :
+
+Chaque fois que tu gagnes de l’XP, l’image de ton humain évolue.
+
+Son statut change également.
+
+Possibilité de créer des stades personnalisés avec :
+
+Un nom de statut (ex : Gnome, Guerrier, Sage, etc.)
+
+Une image correspondante
+
+Un seuil d’XP nécessaire pour passer au niveau suivant.
+
+🧩 Résumé
+
+Un seul embed "Create Tasks" (tâches + événements selon présence d’une date).
+
+Suppression d’"Add Event" du calendrier.
+
+Système d’XP généralisé (tâches, récompenses, objets consommés).
+
+Nouvelle catégorie Humain affichant avatar + statut + stats (vie restante, coins, tickets, récompenses, tâches accomplies).
+
+Évolution de l’humain via XP → images et statuts paramétrables dans Settings > Évolution.

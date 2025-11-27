@@ -1,0 +1,155 @@
+(b) SPAGHETTI EMBED — SUPPRESSION DE LA TIMEFRAME “D” (Daily)
+
+Objectif :
+Simplifier la navigation temporelle et alléger le menu de sélection dans le graphique Spaghetti.
+
+Comportement attendu :
+
+Supprimer la timeframe “D” (Daily) du menu du Spaghetti Embed.
+
+Conserver uniquement les timeframes suivantes :
+
+W (Weekly)
+
+M (Monthly)
+
+Y (Yearly)
+
+A (All Time)
+
+Le système de filtrage et de mise à jour des données s’ajuste automatiquement à cette configuration.
+
+Résultat attendu :
+
+Interface plus claire et plus cohérente avec les besoins d’analyse réels.
+
+Suppression de la granularité journalière inutile.
+
+Performance de chargement optimisée.
+
+(c) SPAGHETTI & CAMEMBERT — SUPPRESSION DES DONNÉES XP
+
+Objectif :
+Retirer complètement la variable “XP” des graphiques Spaghetti et Camembert afin d’alléger la visualisation.
+
+Problème actuel :
+
+Les graphiques intègrent encore une courbe ou portion “XP” non souhaitée, redondante avec d’autres indicateurs.
+
+Comportement attendu :
+
+Dans le Spaghetti Embed :
+
+Supprimer totalement la courbe XP.
+
+Ne conserver que :
+
+Coins
+
+Tickets
+
+Dans le Camembert Embed :
+
+Supprimer également la portion XP.
+
+Le graphique doit se baser uniquement sur :
+
+Coins
+
+Tickets
+
+(et éventuellement un “Total 2” combiné).
+
+Résultat attendu :
+
+Graphiques allégés, lisibles et cohérents entre eux.
+
+Suppression totale de la donnée XP dans ces deux embeds.
+
+(d) SETTINGS — CRÉATION DE CATÉGORIE AVEC 0 XP
+
+Objectif :
+Permettre la création d’une catégorie sans gain d’expérience par défaut.
+
+Problème actuel :
+
+Impossible de définir une valeur “0 XP” lors de la création d’une catégorie (valeur minimale imposée supérieure à 0).
+
+Comportement attendu :
+
+Dans Settings > Catégories :
+
+Autoriser la saisie de la valeur “0” dans le champ “XP par défaut”.
+
+La valeur doit être enregistrée et appliquée sans erreur.
+
+Les tâches associées à une catégorie “0 XP” doivent afficher “0 XP” correctement.
+
+Résultat attendu :
+
+Le champ XP accepte “0” comme valeur valide.
+
+Le comportement reste stable et cohérent dans To-Do, Calendar et Notes.
+
+(e) FEAR & GREED INDEX — AJOUT DU MENU ET RÉGLAGE DE L’ÉCHELLE (CORRIGÉ AVEC MOIS RÉELS)
+
+Objectif :
+Rendre le graphique Fear & Greed Index interactif et conforme aux périodes réelles du calendrier.
+
+Problème actuel :
+
+Pas de menu de timeframes.
+
+Mauvaise gestion du nombre de jours dans les mois et années particulières (28, 30, 31 jours, année bissextile).
+
+Comportement attendu :
+
+1️⃣ Menu contextuel
+
+Ajouter un menu “...” en haut à droite du graphique.
+
+Ce menu permet de sélectionner la timeframe :
+
+D (Daily)
+
+W (Weekly)
+
+M (Monthly)
+
+Y (Yearly)
+
+Changement de timeframe = mise à jour automatique du graphique.
+
+2️⃣ Échelle dynamique réelle
+
+Basée sur le nombre exact de jours du calendrier :
+
+Daily → max 30 tâches
+
+Weekly → max = 30 × 7 = 210 tâches
+
+Monthly → max = 30 × (nombre réel de jours du mois courant : 28, 29, 30, 31)
+
+Yearly → max = 30 × (365 ou 366 selon l’année bissextile)
+
+La source du calendrier système (ou du Calendar Embed) doit être utilisée pour calculer automatiquement le nombre de jours du mois/année en cours.
+
+3️⃣ Représentation graphique
+
+L’aiguille indique le taux de réalisation des tâches :
+
+Rouge → faible motivation
+
+Vert → motivation maximale
+
+Transitions d’aiguille et de couleur fluides.
+
+Style du menu et position cohérents avec les autres embeds.
+
+Résultat attendu :
+
+Graphique interactif et synchronisé avec les données réelles du calendrier.
+
+Valeurs précises et cohérentes selon les périodes.
+
+Interface homogène avec le reste du dashboard.

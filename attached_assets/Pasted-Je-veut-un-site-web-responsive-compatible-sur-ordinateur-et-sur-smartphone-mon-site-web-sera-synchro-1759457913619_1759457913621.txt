@@ -1,0 +1,49 @@
+Je veut un site web responsive compatible sur ordinateur et sur smartphone mon site web sera synchroniser avec google drive pour se synchroniser en temps reel, les datas ajouter et suprimer seront automatiquement synchnoniser, il va y avoir plusieurs sections, To do list, Calendar, Wallet, Recompense. Une application apk android sera fonctionnel et synchnonier via googledrive, a chaque modification aporter la web app et l'app doivent se synchroniser. Ajoute un system de sauvegarde local et de restauration de sauvegarde. 
+
+La fonction calendar fonctionera comme un calendrier on va pouvoir ajouter des taches, choisir le jour, l'heure, la cathegorie et sous cathegorie, et les points gagner il se materialiseron sous forme de 🎫 ou de coin jaune, une fois la tache valider, un nombre de points gagner ainsi que son type de points (🎫ou coin jaune )  ira s'ajouter a la sections wallet, si elle es deselectioner les points sont enlever et la tache es reintegrer dans le calendrier. 
+
+La fonction Wallet comptabilise tous les points gagner et depenser, sous forme de dash board, je veut un dashboard avec des graphiques en, Graphique en Bougie japonaise, Graphiques linéaires avec catégories, Diagrammes en secteurs, Cartes thermiques, Diagrammes en barres empilées,  Diagrammes en barres groupées, ils seront tous personalisable, je veut pouvoir modifier la time frame, en jours, en semaine, en mois, modifier les couleur, ajouter ou exclure des cathegories et sous cathegories, le type de points (🎫 ou Coin jaune ). je veut dans wallet, les types de points avec avec le nombre obtennu actuelle en dessous. je veut pour chaque graphiques qu'ils soit interactif en passant la souris dessu, ainsi que deplacable, et je veut pouvoir modifier la taille pour le splacer comme je le souhaite. 
+
+La fonction To do list, va me permetter d'ajouter des taches, leurs nombre et type de points, leurs cathegorie et sous cathegorie, et deux boutons un qui me permet de l'ajouter au calendrier en ajoutant les donnees manquante comme, la date et l'heure, et un autre bouton qui me permt valider la taches, si la tache es valider elle ira s'ajouter au calendrier a la date du jours ainsi qu'au wallet et a ces multiples dashboard, evidament si elle es deselectioner les points sont enlever et la tache es reintegrer dans to do list, 
+
+La fonction recompense va permettre de depensser les 🎫 et les coin jaune etant donner que c'est de type de points ils auront leurs propre synstem de depensse le Coin Jaune es le plus classique pour lui je vais pouvoir cree des recompense avec Smiley, couleur de l'embed, nom de la recompense, cout de la recompense a chaque fois que clique sur le boutons BUY ca me preleve directemment le montant de la recompense, dans mon wallet et le dashboard s'actualise en consequence. Concernant les 🎫, la recompense es pseudo aleatoire a un prix fix de 5 🎫, elle fonctionne de sorte que, il y a plusieuirs cathegorie de bubblegum, dans ces cathegories (ex: bubblebum bleu) chaque bubblebum aura des effets differents (bubblegum cathegorie bleu effet X2 points) tous les bubblegum ont des effet different les cathegories permettent de les classer, ces effets vont influenser le system, si exemple, je viens d'avoir un bubblegum jaune qui me donne x3 points pour toutes taches acomplie dans les 30 minuttes, je vais avoir ou la possiblibiter de stoquer mon bubblegum dans mon wallet ou de le consomer maintennent, si je choisi de le consomer maintennent, je vais avoir une banderole de la couleur du bubblegum, sur le site m'indiquand qu'un bubblegum es actif ca couleur et son nom ( ex: nom: Super Boost [effet:  x3 points pour toutes taches acomplie dans les 30 minuttes] ). Ajoute une machine a bubblegum dans le style de la, Ford gumball machine metaliser sur pied noir, quand je clique sur acheter un bubblegum sort de la machine, ensuite j'ai l'image le nom et l'effet du bubblegum.  
+
+Ajoute une section chatbot qui fonctionne api de mistral ia il me sufira d'ecrire ou de dicter en apuyant sur  l'icon micro, une fois avoir ecris dans la section chatbot, il va ajouter les taches (exemple: cree moi une tache mardi prochain dans la cathegorie hygiene pour que je n'oublie pas d'aller chez le coifeur a 14h et il va me creer la tache, si il lui manque des elements il va me demander si je veut ajouter la tache sans ou si je veut completer les elements qui sont: *elements*)
+
+Il va faloir que tu cree une section reglages dans la quelle il y aura pleins de sous section:
+
+Reglage / Widget: je veut plusieurs widgets dans mon application android elles sera automatiquement synchroniser avec la webapp via googledrive en temps reel. 
+
+Application android: je veut cree une apk, synchnonier en temps reel grace a google drive, elle aura exactement les meme features, mias avec une feature en plus,  la possibliliter d'ajouter des widget fonctionnel sur l'ecran de mon android, pour tous les widget je veut pouvoir les rafraichir manuellememnt avec une petite roulette en bas a droite du widget discrete. je veut que les widget soit en plus interactif et a chaque foi squi sont utiliser synchroniser avec google drive en temps reel. Je vais te faire la lite et leurs descriptions:
+
+ -  Avec le widget to do list: on peut voir les taches de la section to do list, en glisant mon doigt sur le widget de haut en bas ou de bas en haut, je peut  defiler les taches de maniere fluide directemment sur le widget
+ 
+ -  Avec le widget Calendar: je voit en haut du widget en petit, la date du jours et du mois, puis en dessous les Evenements du jour, il y a une petite case qui me permet de cocher les evenement directemment sur le widget, en apuyant sur la date du jours du widget je peut la changer, les evenement du jours correspondant a la date du jours s'affiche.en glisant mon doigt sur le widget de haut en bas ou de bas en haut je peut defiler les taches.
+ 
+ -  Avec le widget recompense 1: en glisant mon doigt sur le widget de haut en bas ou de bas en haut, je vais voir toutes les recompensse, et je vais pouvoir cliquer sur acheter directemmetn sur le widget.
+ 
+ -  Avec le widget recompense 2: je vais pouvoir, tourner la roulette des ticket et voir le bubblegum que j'ai obtennu. 
+ 
+ -  Avec le widget wallet je vais pouvoir choisir le type de points __ ou __ ou les deux ainsi que le type de grapfique desirer.
+
+Reglages: 
+
+- Je veut que tu cree un mode nuit ajoute une section dans les reglages, en cliquant dessu tous le site passe en mode nuit.
+
+- Je veut une fonction pour cree les cathegories et leurs ajouter une couleur, ainsi qu'un emoji, un nom, et une sous cathegorie si nessesaire.
+
+- Mode mute pour couper le son du site
+
+Autres: 
+
+- La couleur de l'embed es definie par rapport a la cathegorie, au mommnet de cree la cathegorie je choisis une couluer via roulette de couleur hyper detailler, la couluer se sauvegarde automatiquement dans mes couleur par deffault. 
+
+- Le nombre par deffault des points es de 1 a chaque creation de taches
+
+- Je veut un petit icon dans les recompense qui me permet de commencer a payer une recompense une fois qu'elle sera remplie elle sera debloquer. 
+
+- au momment de cree une recompense certaines recompensses seront infini a chaque fois qu'elles sont rermplie elle reaparaissent dans recompense et au'autres qui sont temporaire quand elle sont acheter elles disparaisse. je veut un system de bare de progressionpour les recompense 
+
+ - Posibiliter de modifier les sound effect de: Achat de recompense, Spin de roulette, validation de taches, creation d'evenement, ils seront sauvegarder directemment dans la base de donees et m odifiable a tous momment. 
+ 
+ - Ajouter les emoji des cathegories au graphiques des dashboard, possibiliter de modifier les graphiques pour aprecevoire que les cathegories ou bien les sous cathegories, incorporer des filtres par graphiques et des filtres globaux, possibiliter de sauvegarder des configuration du dashboard. 

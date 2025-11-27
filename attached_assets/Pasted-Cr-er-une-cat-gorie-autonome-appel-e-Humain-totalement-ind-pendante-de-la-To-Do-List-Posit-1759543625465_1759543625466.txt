@@ -1,0 +1,93 @@
+Créer une catégorie autonome appelée "Humain", totalement indépendante de la To-Do List.
+
+📍 Position :
+
+Cette section doit être affichée tout en haut de l’interface.
+
+Elle doit être au-dessus de la To-Do List et de toutes les autres catégories.
+
+2. 🧍‍♂️ Contenu visuel de la section "Humain"
+✅ Éléments à afficher :
+
+Image de l’utilisateur (Avatar fourni : Avatar 1)
+
+Statut de l’utilisateur affiché au-dessus de l’image
+
+À droite de l’image : une liste de statistiques, affichées dans un style simple et minimaliste (selon l’exemple : explication.png)
+
+Statistiques à afficher avec leurs emoji corresponant sur le site :
+
+⚰ Nombre de ___ restants à vivre
+
+ Nombre de coins
+
+ Nombre de tickets
+
+🏆 Nombre de récompenses
+
+✅ Nombre de tâches accomplies
+
+3. ⏳ Calcul automatique du temps à vivre
+🔧 Dans les paramètres (Settings), ajouter une section :
+
+L'utilisateur peut :
+
+ Entrer son âge actuel
+
+ Entrer son âge estimé de décès
+
+ L'application doit :
+
+Calculer automatiquement :
+
+ Jours restants
+
+ Mois restants
+
+ Années restantes
+
+Ces données doivent être affichées dynamiquement dans la section "Humain" et se mettre à jour automatiquement avec le temps.
+
+4. ✏️ Modification manuelle du temps à vivre (Timeframe)
+
+L'utilisateur doit pouvoir cliquer sur le bloc "Temps à vivre" dans la section "Humain".
+
+Une interface s’ouvre pour :
+
+Choisir la timeframe affichée (jours, mois, années)
+
+5. ⚙️ Modifications à apporter dans Settings > Evolution
+ À supprimer :
+
+Supprimer la case "Emoji"
+
+Supprimer le champ "URL d’image"
+
+✅ À ajouter :
+
+Ajouter un champ : "Uploader une image"
+
+Permet de téléverser une image depuis l’appareil
+
+L’image doit être enregistrée en mémoire (persistante)
+
+Afficher une prévisualisation (preview) dans l’interface après upload
+
+6.  Comportement des stades d'évolution (Embed)
+
+Une fois un stade d'évolution créé, il doit apparaître dans un embed dans setting - evolution.
+
+Sur chaque embed :
+
+Un menu (3 petits points en haut à gauche) doit permettre de :
+
+ Modifier le stade d’évolution
+
+Supprimer le stade d’évolution
+
+📎 Fichiers à utiliser
+
+Avatar humain : Avatar 1
+
+Référence design : explication.png
+dans settings, evolution enleve la case emoji, enleve l'url d'immage, a la place ajoute Uploader une et garde la en memoire et aplique une preview, sur l'embed une fois cree un stade d'evolution es modifiable et effacable avec les trois petit point en haut a gauche de l'embed, 

@@ -1,0 +1,100 @@
+🧱 [19] AMÉLIORATIONS GÉNÉRALES – SETTINGS, CALENDAR, DASHBOARD, NOTES, REWARDS
+1️⃣ SETTINGS > CATÉGORIES
+
+Objectif : Permettre la modification des catégories existantes.
+
+Comportement attendu :
+
+Supprimer la croix actuelle dans Existing Categories.
+
+Ajouter un menu “…” à côté de chaque catégorie :
+
+Modifier → permet d’éditer le nom, la couleur, le XP par défaut, etc.
+
+Supprimer → supprime la catégorie.
+
+Les changements sont immédiatement appliqués sur tout le site (To-Do List, Calendar, Notes, Dashboard).
+
+2️⃣ CALENDAR — MODE SEMAINE
+
+Objectif : Simplifier l’affichage des semaines.
+
+Comportement attendu :
+
+Afficher uniquement le numéro de la semaine :
+
+Exemple : “Semaine 41”
+
+Ne plus afficher la plage de dates (“6 au 12 octobre”).
+
+Extension :
+
+Dans les vues Jour, Semaine et Mois :
+
+Ajouter les trois petits points du menu à côté du logo du point sélectionné.
+
+Le menu permet de modifier ou supprimer la tâche ou note associée.
+
+3️⃣ DASHBOARD > EMBED HUMAIN
+
+Objectif : Corriger bugs visuels et animation de la barre XP.
+
+Comportement attendu :
+
+Barre de chargement XP :
+
+Animation fluide dès l’arrivée sur la page → remplissage de gauche à droite.
+
+Couleur : fond noir, remplissage blanc.
+
+Affichage du nombre d’XP restant pour le prochain niveau.
+
+Icônes à côté de l’humain :
+
+Doivent être responsive.
+
+Sur téléphone → proportion adaptée, pas de débordement.
+
+4️⃣ NOTES — STYLE CHAT
+
+Objectif : Transformer la section Notes en un chat interactif.
+
+Comportement attendu :
+
+Une seule interface d’embed pour écrire et publier une note.
+
+Chaque note affiche :
+
+Heure de rédaction
+
+Barre avec jour, mois, année
+
+Actions sur chaque note :
+
+Bouton + → convertir en tâche (même configuration que la création de tâche : titre, catégorie, sous-catégorie, date, type de point, XP, etc.)
+
+Bouton Supprimer → supprime la note si souhaité
+
+Navigation fluide dans le fil de discussion avec l’historique complet des dates.
+
+5️⃣ REWARDS > TICKET WHEEL
+
+Objectif : Nettoyer l’affichage et simplifier la présentation.
+
+Comportement attendu :
+
+Supprimer le texte “Récompense stockée”
+
+L’affichage des récompenses doit rester propre et clair, sans informations inutiles sur le nombre de récompenses.
+
+✅ Résultat attendu
+
+Les catégories peuvent être modifiées ou supprimées dans Settings.
+
+Calendar affiche uniquement le numéro de la semaine et les menus sont uniformisés.
+
+Embed Humain : barre XP animée et icônes responsive.
+
+Notes transformées en chat interactif, possibilité de convertir ou supprimer.
+
+Ticket Wheel : interface plus claire et épurée.

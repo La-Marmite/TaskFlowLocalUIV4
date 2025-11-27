@@ -1,0 +1,148 @@
+1️⃣ SETTINGS — CATÉGORIE, POINTS & SON
+
+Objectifs et correctifs :
+
+Autoriser 0 XP par défaut lors de la création d’une catégorie (actuellement impossible).
+
+Remplacer le mot “Points” par “LOGO” dans  Settings
+
+Supprimer le bouton “No points” dans la création de tâches (To-Do List, Calendar).
+
+Rendre le bouton “Activer le son” (dans Sound Effect) cliquable et fonctionnel.
+
+Doit pouvoir activer/désactiver réellement le son avec effet visuel (toggle).
+
+2️⃣ NOTE — CRÉATION DE TÂCHE COMPLÈTE
+
+Objectif :
+
+Rendre le bouton “+” de la section Notes aussi complet que l’embed “Create Task”.
+
+Comportement attendu :
+
+Lorsqu’on clique sur “+”, ouvrir un formulaire avec tous les champs disponibles :
+
+Nom, description, catégorie, XP, date, priorité, etc.
+
+3️⃣ TICKET WHEEL — COMPTEURS, MULTIPLES & RARETÉ
+
+Objectif :
+Améliorer la logique des tickets, des récompenses et de leur rareté.
+
+Comportement attendu :
+
+Le nombre de tickets se met à jour en temps réel (diminue lors d’un spin, augmente lors d’un gain).
+
+Les graphiques de dasboard dsoivent se mettre a jour, quand j'utilise des ticket c'est donc une perte de ticket.
+
+Lors de la création de récompenses :
+
+Ajouter un champ “Rareté / Probabilité d’obtention” :
+
+Commun (1/2), Rare (1/5), Épique (1/10), Légendaire (1/25).
+
+je peut modifier les valeur de Rareter dans Settings, Ticket Wheel
+
+A chaque fois que je cree une recompensse dnas ticket wheel je dois choisir un champ Rareté
+
+La rareté est exprimée en format fraction “1/x”.
+
+Le multiplicateur (X2, X3…) augmente les chances d’obtention proportionnellement.
+
+Ajustement visuel :
+
+Plus il y a d’items sur la roue, plus les cases et les logos sont réduits proportionnellement pour éviter le débordement.
+
+4️⃣ BAR CHART — DESIGN & LOGIQUE
+
+Objectif :
+Optimiser la lisibilité et les couleurs du graphique en bâton.
+
+Comportement attendu :
+
+XP → couleur #77BCFF (bleu).
+
+Total 3 → couleur #6256E5 (violet).
+
+En mode “Semaine”, afficher 7 jours glissants (pas forcément la semaine actuelle).
+
+Mise à jour fluide, transitions douces.
+
+5️⃣ SPAGHETTI CHART — INTERACTION
+
+Objectif :
+Améliorer la visualisation des données dans le graphique Spaghetti.
+
+Comportement attendu :
+
+Lors du survol avec la souris, afficher une bulle mobile (circle marker) qui suit les courbes rouge et jaune.
+
+Cette bulle se déplace fluidement le long des lignes, sans tracer de trait ni de curseur fixe.
+
+6️⃣ DASHBOARD — EMBED HUMAIN
+
+Objectif :
+Afficher plus d’informations et corriger les visuels.
+
+Comportement attendu :
+
+Ajouter le compteur XP total obtenu (exemple : “XP : 15.74”) avec le logo XP.
+
+Animation fluide au chargement : la barre de progression se remplit de gauche à droite.
+
+Les options choisies via les menus “…” dans le Dashboard sont persistantes (mémorisées localement).
+
+7️⃣ CALENDAR & TO-DO LIST
+
+Objectif :
+Simplifier et améliorer la logique de création et de sélection.
+
+Comportement attendu :
+
+Dans Calendar :
+
+Supprimer l’affichage violet du cadre “Date sélectionnée : …”.
+
+Permettre la création d’une tâche sans catégorie.
+
+Lorsqu’un jour est sélectionné et qu’on clique sur “Create Task” :
+
+Le champ “Date” est pré-rempli automatiquement avec la date sélectionnée.
+
+9️⃣ NOUVEAU JEU — MACHINE À SOUS
+
+Objectif :
+Ajouter un mini-jeu secondaire interactif dans Rewards.
+
+Comportement attendu :
+
+Jeu de machine à sous (slot machine) avec trois rouleaux.
+
+Lors du clic sur “Spin” :
+
+Les rouleaux tournent.
+
+Un second clic arrête le premier, puis le deuxième, puis le troisième.
+
+Intégration dans Rewards, avec un embed dédié et ses propres paramètres.
+
+Réglages disponibles dans Settings > Slot Machine :
+
+Taux de gain, design, bruitages, etc.
+
+Ajouter le meme sytem de rareter de Ticket Wheel et le meme system de multiplicateur aussi. 
+
+🔟 SETTINGS — RECOMPENSES
+
+Objectif :
+Améliorer la gestion et l’édition des récompenses.
+
+Comportement attendu :
+
+Afficher toutes les récompenses créées dans Settings > Récompenses.
+
+Chaque récompense a son menu “…” (en haut à droite de l’embed) permettant :
+
+Modifier (nom, image, coût, rareté, etc.)
+
+Supprimer instantanément (avec confirmation).

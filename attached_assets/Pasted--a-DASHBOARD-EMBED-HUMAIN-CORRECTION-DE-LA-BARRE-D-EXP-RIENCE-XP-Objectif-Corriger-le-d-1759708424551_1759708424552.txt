@@ -1,0 +1,115 @@
+(a) DASHBOARD > EMBED HUMAIN — CORRECTION DE LA BARRE D’EXPÉRIENCE (XP)
+
+Objectif :
+Corriger le dysfonctionnement de la barre d’expérience et améliorer sa lisibilité.
+
+Problème actuel :
+
+La barre de progression XP ne se met pas à jour correctement lors de la validation ou de la désélection d’une tâche.
+
+Le style visuel de la barre ne correspond pas à la direction de design souhaitée.
+
+Comportement attendu :
+
+1️⃣ Fonctionnement dynamique
+
+Lorsqu’une tâche avec XP est complétée, la barre doit augmenter en fonction des points gagnés.
+
+Lorsqu’une tâche est désélectionnée, la barre doit diminuer proportionnellement.
+
+Le calcul doit se baser sur le total d’XP requis pour le prochain niveau.
+
+2️⃣ Style visuel
+
+Couleur du fond de barre : noir (barre vide).
+
+Couleur du remplissage : blanc, se remplissant de gauche à droite.
+
+Animation fluide (progression continue, durée ~0,4s).
+
+La barre doit rester lisible, même en mode sombre ou clair.
+
+3️⃣ Texte informatif
+
+Sous la barre, afficher le texte dynamique suivant :
+
+“XP restant avant niveau suivant : [valeur actuelle] XP”
+
+La valeur se met à jour en temps réel à chaque modification de progression.
+
+En cas de passage de niveau, la barre se réinitialise et le compteur d’XP restant est recalculé automatiquement.
+
+Résultat attendu :
+
+Barre XP fonctionnelle, fluide et visuellement cohérente.
+
+Synchronisation parfaite entre validation/désélection de tâches et progression affichée.
+
+(b) DASHBOARD > EMBED HUMAIN —
+
+Objectif :
+Clarifier et simplifier l’affichage du temps restant dans l’embed Humain.
+
+Problème actuel :
+
+L’affichage des unités (D/W/M/Y/%) je ne veut plus le detail entrte parenthese mais juste les unitees
+
+Exemples d’affichage :
+
+“2566 D”
+
+“18 W”
+
+“78.19%”
+
+ajoute les .00 lors des pourcentage pour le calcul soir plus detailler.
+
+(c) DASHBOARD > CAMEMBERT — AJUSTEMENT DYNAMIQUE DE LA TAILLE DES ICONES
+
+Objectif :
+Rendre les icônes de catégories dans le graphique Camembert proportionnelles à leur importance visuelle.
+
+Problème actuel :
+
+Les icônes dans les portions du Camembert sont toutes de la même taille,
+ce qui réduit la lisibilité et ne reflète pas la part réelle de chaque catégorie.
+
+Comportement attendu :
+
+1️⃣ Taille proportionnelle
+
+Ajuster automatiquement la taille de chaque icône en fonction de la surface de la portion correspondante.
+
+Plus la portion est grande → plus l’icône est grande.
+
+Plus la portion est petite → icône réduite (mais toujours lisible).
+
+2️⃣ Règles de mise à l’échelle :
+
+Définir un facteur d’échelle basé sur le pourcentage de la portion.
+
+Portion ≥ 25% → icône grande (taille max).
+
+Portion 10–25% → icône moyenne.
+
+Portion < 10% → petite icône.
+
+Taille minimale : icône toujours visible (pas d’icône masquée).
+
+Taille maximale : ne pas dépasser la limite du segment (préserver la forme du Camembert).
+
+3️⃣ Position et rendu :
+
+Centrer l’icône dans chaque portion.
+
+Maintenir une opacité et une netteté constantes.
+
+L’icône s’adapte automatiquement à la redimension du graphique (responsive).
+
+Résultat attendu :
+
+Graphique Camembert visuellement équilibré et plus expressif.
+
+Les catégories dominantes sont immédiatement identifiables.
+
+Aucune surcharge visuelle, maintien de la lisibilité sur petits écrans.

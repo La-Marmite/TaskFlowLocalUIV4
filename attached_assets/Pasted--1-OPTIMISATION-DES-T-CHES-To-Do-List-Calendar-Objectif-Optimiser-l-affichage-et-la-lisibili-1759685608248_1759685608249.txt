@@ -1,0 +1,289 @@
+[1] OPTIMISATION DES TÂCHES — To-Do List & Calendar
+
+Objectif :
+Optimiser l’affichage et la lisibilité des tâches en fonction de leur nombre.
+
+Comportement attendu :
+
+Implémenter une formule dynamique de redimensionnement des tâches.
+
+Plus le nombre de tâches visibles augmente, plus leur taille diminue légèrement.
+
+La réduction de taille s’applique uniformément à toutes les tâches visibles.
+
+Limite : 3 niveaux de réduction maximum.
+
+Les textes doivent toujours rester lisibles (jamais minuscules).
+
+Catégorisation visuelle :
+
+Le rond de validation (checkbox) prend la couleur de la catégorie de la tâche.
+
+Si aucune catégorie n’est sélectionnée → utiliser une couleur gris neutre.
+
+Nouveau comportement lors de la création d’une tâche (To-Do List / Calendar / Note) :
+
+Ajouter un bouton “No Points” pour créer une tâche sans points attribués.
+
+Lors de la modification d’une tâche, utiliser le même embed que lors de la création, incluant :
+
+Titre de la tâche
+
+Catégorie / Sous-catégorie
+
+Date
+
+Type de points (No Points / Points / XP Reward)
+
+Menu “...” (3 points) pour supprimer la tâche.
+
+[2] DASHBOARD — EMBED HUMAIN
+
+Objectif :
+Simplifier l’interface et améliorer la gestion du temps et de la progression XP.
+
+Modifications à appliquer :
+
+Supprimer le bouton de sélection de la time frame.
+
+Ajouter un menu “...” (3 points) en haut à droite de l’embed humain.
+
+Menu “...” :
+
+Permet de changer la time frame :
+
+D (Daily), W (Week), M (Month), Y (Year), A (All)
+
+Les abréviations s’affichent à côté du nombre, pas en toutes lettres.
+
+Supprimer :
+
+La catégorie “Tâches à faire” du Dashboard.
+
+Barre d’expérience (XP) :
+
+Corriger le bug : la barre n’augmente pas lors de la validation de tâches avec XP.
+
+Comportements :
+
++XP quand tâche validée
+
+–XP quand tâche désélectionnée
+
+Sous la barre : afficher “XP restant avant niveau suivant : [valeur] XP”.
+
+Lorsqu’un niveau est atteint :
+
+Afficher un pop-up d’évolution :
+
+Icône du nouveau stade
+
+Nom du stade
+
+XP requis pour le suivant
+
+Barre visuelle : fond noir, remplissage blanc.
+
+[3] GRAPHIQUES DU DASHBOARD
+(a) Fear & Greed Index — Jauge de motivation
+
+Objectif : mesurer la motivation quotidienne.
+
+Mise à jour :
+
+Supprimer les anciens menus.
+
+Ajouter un menu “...” (3 points) avec options :
+
+Sélection de la time frame (D / W / M / Y / A)
+
+Sélection du type de points (XP / Coins / Tickets)
+
+Le graphique s’actualise automatiquement selon la sélection.
+
+Échelle :
+
+Min = 0 / Max = 30 tâches (ajuster selon time frame).
+
+Aiguille :
+
+Forme = flèche
+
+Couleur dynamique :
+
+Rouge → motivation basse
+
+Vert → motivation haute
+
+(b) Spaghetti — Évolution des points
+
+Renommer : “Évolution des points” → Spaghetti.
+
+Modifications :
+
+Supprimer les icônes devant les logos de points.
+
+Ajouter la data XP (en plus de Coins & Tickets).
+
+Ajouter un menu “...” (3 points) pour modifier la time frame.
+
+Mise à jour en temps réel à chaque changement de filtre.
+
+Axes du graphique :
+
+Axe vertical = nombre de points.
+
+Axe horizontal = time frame.
+
+Chaque type de points = couleur distincte.
+
+Au survol : afficher les valeurs exactes.
+
+(c) Camembert — Répartition par catégorie
+
+Renommer : “Répartition par catégorie” → Camembert.
+
+Modifications :
+
+Supprimer les parenthèses autour du pourcentage.
+
+Afficher le logo ou l’emoji de la catégorie à l’intérieur de chaque portion.
+
+Au survol :
+
+Afficher nombre de points gagnés + pourcentage.
+
+Menu “...” :
+
+Modifier la time frame.
+
+Exclure certaines catégories (tickets, XP, etc.).
+
+[4] REWARDS (RÉCOMPENSES)
+
+Objectif : améliorer la gestion et la personnalisation des récompenses.
+
+Modifications :
+
+Déplacer le bouton “Ajouter une récompense” vers les paramètres (Settings).
+
+Corriger le bug d’affichage des icônes personnalisées.
+
+Permettre l’upload d’une image personnalisée pour chaque récompense (utilisée comme emoji).
+
+[5] TICKET WHEEL (ROULETTE)
+
+Objectif : rendre la roue plus interactive et dynamique.
+
+Modifications :
+
+Supprimer le message “Récompense stockée”.
+
+Chaque récompense s’affiche dans son propre mini-embed carré.
+
+L’embed entier est cliquable → ouvre un pop-up avec :
+
+Logo
+
+Nom
+
+Effet de la récompense
+
+Supprimer le bouton “consommer”.
+
+Système de tickets :
+
+Ajouter un sélecteur de multiplicateur (x1, x2, x3, …).
+
+Coût en tickets = multiplicateur choisi.
+
+Plus le multiplicateur est élevé → plus de chances d’obtenir une récompense rare.
+
+Création de récompense (Settings > Ticket Wheel) :
+
+Ajouter champ Rareté : Commun / Rare / Épique / Légendaire.
+
+Ajouter champ Pourcentage de probabilité (format : 1/n).
+
+Nouvelle data :
+
+Lorsqu’une récompense est consommée → créer une data “Bubble Gum” affichable dans les graphiques du Dashboard.
+
+[6] SETTINGS (PARAMÈTRES)
+(a) Catégories
+
+Lors de la création d’une nouvelle catégorie :
+
+Ajouter champ XP par défaut.
+
+Lorsqu’une tâche est créée avec cette catégorie → le champ XP prend cette valeur (modifiable).
+
+(b) Évolution
+
+Corriger le bug : la modification d’un stade d’évolution ne s’actualise pas.
+
+Lors de la création d’un nouveau stade :
+
+Ajouter upload de police personnalisée.
+
+Appliquer cette police au nom du stade.
+
+Ajouter aperçu en direct de la typographie.
+
+(c) Organisation des sections
+
+Ajouter une nouvelle section dans Settings → “Ordre des sections”.
+
+Permet de changer l’ordre d’affichage des sections :
+
+To-Do List, Calendar, Dashboard, Rewards, Notes, Settings.
+
+Permet également de masquer certaines sections (sauf Settings).
+
+[7] NOTES — NOUVELLE INTERFACE
+
+Objectif : transformer les notes en mini-chat avec conversion en tâche.
+
+Comportement :
+
+La section Notes est composée d’un seul embed, au style “chat”.
+
+Lorsqu’une note est écrite :
+
+Ajouter un menu “+” pour convertir la note en tâche.
+
+L’embed de conversion utilise le même design que Create Task :
+
+Titre
+
+Catégorie / Sous-catégorie
+
+Date
+
+Type de points
+
+XP Reward
+
+Menu “...” pour supprimer
+
+✅ SYNTHÈSE GLOBALE DE LA VERSION
+
+Redimensionnement dynamique des tâches.
+
+Système de couleur par catégorie (gris si aucune).
+
+Barre d’expérience corrigée + pop-up d’évolution.
+
+Refonte complète des menus “...”.
+
+Ajout des données XP manquantes.
+
+Correction des icônes de récompenses et évolutions.
+
+Nouveau système Ticket Wheel (coût, rareté, probabilité, Bubble Gum).
+
+Paramètre XP par défaut par catégorie.
+
+Organisation flexible des sections via Settings.
+
+Section Notes convertissable en tâches.

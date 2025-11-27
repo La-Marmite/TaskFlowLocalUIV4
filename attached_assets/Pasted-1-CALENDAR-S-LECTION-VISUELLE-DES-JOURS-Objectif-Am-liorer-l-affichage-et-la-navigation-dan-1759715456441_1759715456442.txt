@@ -1,0 +1,95 @@
+1️⃣ CALENDAR — SÉLECTION VISUELLE DES JOURS
+
+Objectif : Améliorer l’affichage et la navigation dans le calendrier.
+
+Comportement attendu :
+
+Par défaut : le jour actuel a un carré violet avec chiffre blanc.
+
+Lorsque l’utilisateur sélectionne un autre jour :
+
+Le carré violet se déplace sur le jour sélectionné.
+
+L’ancien jour n'a plus de carrer autour,
+
+Interaction fluide, sans rechargement.
+
+2️⃣ NOTES & LIFE — CHAT INTERFACE RESPONSIVE
+
+Objectif : Rendre l’interface chat entièrement responsive et stable.
+
+Comportement attendu :
+
+Les embeds Notes et Life :
+
+Dimension fixe, ne grossissent plus avec l’ajout de messages.
+
+Défilement vertical fluide avec souris ou glissement tactile.
+
+Possibilité de naviguer dans l’historique des messages facilement.
+
+Notes : bouton + pour convertir en tâche toujours présent et complet.
+
+Life : pas de bouton “+”, seulement suppression de message possible.
+
+3️⃣ SETTINGS — ORDRE & VISIBILITÉ DES SECTIONS
+
+Objectif : Améliorer le contrôle sur l’ordre des sections du dashboard, settings.
+
+Enlever les fleches et recopier les points dans dasboard settings comme dans general, Ordre et visibilité des sections
+
+4️⃣ REWARDS — ACHAT & CONFIRMATION
+
+Objectif : Sécuriser l’achat et indiquer le statut visuel.
+
+Comportement attendu :
+
+Si l’utilisateur n’a pas assez de pièces :
+
+Bouton “Confirmer l’achat” devient rouge et aucune action ne se déclenche.
+
+Si assez de pièces : bouton reste vert et achat fonctionne.
+
+5️⃣ TICKET WHEEL — MULTIPLICATEUR & SPIN
+
+Objectif : Simplifier l’interface et sécuriser l’achat.
+
+Comportement attendu :
+
+Boutons multiplicateur → remplacer par un seul bouton X1 :
+
+Cliquer → X2 → X3 → … cycle.
+
+Bouton Speed / Spin :
+
+Supprimer la mention ticket, ne garder que “Spin”.
+
+Si tickets insuffisants → bouton devient rouge et ne déclenche rien.
+
+Embeds Ticket Wheel : afficher le nombre de tickets restant avec logo ticket + chiffre.
+
+Lorsqu’une récompense est stockée : embed prend la couleur définie dans les réglages Ticket Wheel.
+
+6️⃣ SOUND EFFECTS — PARAMÉTRAGE AUDIO
+
+Objectif : Ajouter des sons personnalisés pour toutes les actions importantes.
+
+Actions à couvrir :
+
+Validation d’une tâche
+
+Passage de niveau
+
+Achat d’une récompense
+
+Consommation d’une récompense / stockage immédiat
+
+Ajout d’un message dans Notes ou Life
+
+Comportement attendu :
+
+Chaque action peut être associée à un son personnalisé via Settings > Sound.
+
+Les sons se déclenchent immédiatement à l’action correspondante.
+
+je veut pouvoir ajouter un fichier .mp3

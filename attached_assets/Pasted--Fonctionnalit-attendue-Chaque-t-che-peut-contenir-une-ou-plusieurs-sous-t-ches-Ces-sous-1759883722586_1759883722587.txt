@@ -1,0 +1,98 @@
+🔽 Fonctionnalité attendue :
+
+Chaque tâche peut contenir une ou plusieurs sous-tâches.
+
+Ces sous-tâches doivent s’afficher dans un menu déroulant situé sous la tâche principale.
+
+Un petit bouton flèche (ex : 🔽) situé sur l’embed de la tâche principale permet de :
+
+Déplier pour voir les sous-tâches
+
+Replier pour masquer les sous-tâches
+
+⚙️ Comportement des sous-tâches :
+
+Les sous-tâches doivent avoir les mêmes fonctionnalités que les tâches normales :
+
+Titre, description, statut, etc.
+
+Bouton Play / Pause avec chronomètre individuel
+
+Menu à trois points proposant :
+
+Réinitialiser le chronomètre
+
+Supprimer la sous-tâche
+
+➕ Création dynamique de sous-tâches :
+
+Lors de la création d'une tâche, une section permet d'ajouter des sous-tâches en ligne.
+
+Si je remplis un champ de sous-tâche, un nouveau champ vide s’ajoute automatiquement en dessous.
+
+Je peux ajouter autant de sous-tâches que nécessaire, sans limite prédéfinie.
+
+Si je ne remplis pas de champ, aucune sous-tâche n’est créée.
+
+
+Siune tache a des sous taches elle le bouton  🔽 
+
+
+------------------------------------------------------------------------------
+
+
+🎯 Refonte du système de récompenses et de probabilités dans la roulette
+❌ Problèmes actuels :
+
+Le système actuel basé sur la chance et la rareté ne fonctionne pas correctement.
+
+Il arrive que des récompenses soient attribuées sans que la roulette ne tombe sur elles.
+
+Les pourcentages de rareté ne sont pas respectés.
+
+Le résultat est incohérent et nuit à l'expérience utilisateur.
+
+✅ Objectif : Nouveau système basé sur des pourcentages définis manuellement
+
+Je souhaite supprimer complètement le système actuel de rareté aléatoire, et le remplacer par un système plus clair, précis et contrôlable, défini lors de la création de chaque récompense.
+
+🛠️ Nouveau fonctionnement souhaité :
+🎁 Lors de la création d'une récompense :
+
+Je peux saisir manuellement le nom de la rareté (ex : "Rare", "Ultra Rare", "Commun", etc.) — ce champ est uniquement esthétique.
+
+Je peux définir manuellement le pourcentage exact de chance d'obtenir cette récompense (ex : 5%, 12.5%, 60%, etc.).
+
+Chaque récompense a donc son propre pourcentage, fixé individuellement.
+
+🎡 Lors d'un tirage de roulette :
+
+Le tirage prend en compte uniquement les pourcentages définis manuellement.
+
+Le système effectue un tirage aléatoire basé sur ces probabilités réelles et fixes.
+
+Le total des pourcentages n’a pas besoin de faire 100%, mais le système doit :
+
+Normaliser automatiquement les chances si besoin (ex : pondération)
+
+Ou rejeter les créations invalides si la somme est incorrecte (au choix)
+
+🔁 Effet de la case "Multiple" / Jetons supplémentaires :
+
+Si j'utilise la case Multiple dans la quelle j'augmente les jeton jouer en une fois,  mes chances augmentent progressivement pour chaque récompense.
+
+Exemple :
+
+Une récompense avec 10% de base peut passer à 15%, puis 20%, etc., à mesure que je mise plus.
+
+L'augmentation des chances doit être progressive et configurable (ex. : +2% par jeton supplémentaire ou autre formule définie).
+
+Cela permet de récompenser la prise de risque, tout en gardant un système équitable.
+
+✅ Résultat attendu :
+
+Le tirage devient 100% fiable et transparent.
+
+Chaque récompense a une chance bien définie et visible.
+
+L’effet du jeu avec plusieurs jetons est maîtrisé et améliore l’engagement.

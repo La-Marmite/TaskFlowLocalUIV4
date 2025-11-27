@@ -1,0 +1,173 @@
+⚙️ GÉNÉRAL
+
+Réduire la taille de tous les embeds tasks de 1/4 toutes les trois tâches.
+→ Cela doit libérer de l’espace visuel dans l’interface.
+
+Supprimer tous les emojis par défaut dans les champs où l’utilisateur doit entrer un emoji.
+→ Les cases doivent être vides par défaut.
+
+---
+
+⚙️ SETTINGS
+
+1. Points
+
+Rétrécir la taille des embeds dans la section “Points”.
+
+Ajouter BubbleGum a la section Points
+
+2. Ticket Wheel
+
+Supprimer le système de timer (en secondes) et toutes les features liées.
+
+À chaque fois qu’un objet est stocké, créer un embed spécial :
+
+Affiche le nom et le logo de l’objet.
+
+Au clic sur l’embed, ouvrir un pop-up avec le logo de l'object demandant si l’utilisateur veut consommer l’objet, et ecrire l'efft dans l'embed 
+
+Lorsqu’une récompense est consommée, créer une data “Bubble Gum” :
+
+Cette donnée doit pouvoir être traitée et affichée dans les graphiques du Dashboard.
+
+---
+
+🖥️ DASHBOARD
+
+1. Structure générale
+
+Supprimer tous les graphiques existants → (nouveaux à créer ci-dessous).
+
+Supprimer la time frame globale du dashboard.
+→ Chaque graphique doit avoir sa propre configuration indépendante persistante a chaque modification.
+
+Sauvegarder la configuration de chaque graphique de manière persistante (local storage ou DB).
+
+2. Zone “Humain” et XP
+
+L’humain et la barre d’expérience doivent être dans un embed unique.
+
+la barre d'ecprerience doit etre noire et se remplir en blanc, ecrire le nombre d'xp manquant avant de passer au niveau superieur.
+
+Les informations complémentaires (coins, tickets, BubbleGum récompenses, temps restant, tâches accomplies, etc.) doivent être dans des mini embeds carrés :
+
+Chaque mini embed contient :
+
+Logo
+
+Valeur numérique
+
+Menu trois petit points en haut à droite
+
+Le menu permet de filtrer :
+
+Par jour / semaine / mois / année / depuis toujours.
+
+3. Coche de validation
+
+Le cercle de validation des tâches doit être de la même couleur que la catégorie de la tache.
+
+---
+
+📊 NOUVEAUX GRAPHIQUES À CRÉER
+
+1. Graphique “Fear & Greed Index” (type jauge)
+
+Sert à mesurer la motivation.
+
+Calcule le nombre de tâches accomplies :
+
+Min = 0, Max = 20.
+
+L’aiguille change de couleur du rouge (bas) vers vert (haut).
+
+Menu “3 points” → permet de :
+
+Modifier la time frame.
+
+Choisir le type de points (XP / Coins / Tickets).
+
+---
+
+2. Graphique “Spaghetti” (type courbe multi-ligne)
+
+Axe gauche : nombre de points
+
+Axe bas : time frame
+
+Chaque type de point (XP, coins, tickets, BubbleGum, etc.) a sa propre couleur.
+
+La courbe :
+
+Monte quand les points sont gagnés.
+
+Baisse quand les points sont consommés (récompenses ou roulette).
+
+Affichage au survol :
+→ Quand la souris passe sur un point, afficher les données correspondantes.
+
+---
+
+3. Graphique “Camembert” (Pie chart)
+
+Montre la répartition des tâches réalisées par catégorie.
+
+Chaque portion du camembert :
+
+Correspond à une catégorie.
+
+Affiche une image/logo de la catégorie.
+
+Au survol :
+
+Afficher le pourcentage du camenbert que ca represente.
+
+Menu “3 points” :
+
+Modifier la time frame.
+
+Choisir le type de points affiché.
+
+Possibilité d’exclure certains types (tickets, XP, BubbleGum, Coins…).
+
+---
+
+🎁 REWARD
+
+Déplacer le bouton “Ajouter une récompense” dans les paramètres (settings).
+
+Permettre d’uploader une image personnalisée pour chaque récompense : → Cette image devient l’emoji de la récompense.
+
+---
+
+🗒️ NOTES (remplace la section Chatbot)
+
+Supprimer la section Chatbot.
+
+Créer une section Notes avec :
+
+Un champ de texte pour écrire une note.
+
+Chaque note créée doit avoir dans le menu trois petit point :
+
+“Modifier”
+
+ “Créer en tâche”
+
+ “Supprimer”
+
+---
+
+✅ Résumé des objectifs techniques :
+
+1. Réduction et uniformisation des embeds.
+
+2. Suppression des timers et des emojis par défaut.
+
+3. Refactorisation du dashboard avec mini-embeds et graphiques dynamiques.
+
+4. Ajout de nouveaux types de graphiques configurables et persistants.
+
+5. Refonte de la section Reward et remplacement du Chatbot par un système de notes.
+
+6. Gestion de la donnée “Bubble Gum” liée aux récompenses consommées.

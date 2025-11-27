@@ -1,0 +1,81 @@
+1️⃣ CALENDAR — VISUAL & INTERACTIONS
+
+Objectifs : Améliorer l’affichage du jour actuel et l’UX pour la création de tâches.
+
+Comportement attendu :
+
+Jour d’aujourd’hui :
+
+Cadre autour du jour = violet,
+
+Chiffre = blanc (actuellement il devient violet, à corriger).
+
+Menu trois petits points :
+
+Positionner à gauche du logo dans Mois et Semaine (comme pour Jour).
+
+Create Task depuis calendrier :
+
+Si un jour/case est sélectionné, la date de la tâche est pré-remplie avec ce jour (optimal). lors'que je Create task
+
+2️⃣ SETTINGS — DASHBOARD & SECTIONS
+
+Objectifs : Améliorer la configuration des sections et l’interface utilisateur.
+
+Comportement attendu :
+
+Dashboard Visibility : remplacer “Visible / œil” par un bouton à cocher, comme dans Sound Effect.
+
+Nouvelle section “Section” :
+
+Permet de classer l’ordre des sections : To-Do List, Calendar, Dashboard, Reward, Note.
+
+Permet de masquer/afficher chaque section.
+
+Section Settings ne peut jamais être masquée.
+
+Durée de vie (mode pourcentage) :
+
+Afficher le pourcentage actuel de vie, pas seulement le pourcentage restant.
+
+3️⃣ NOTES — CHAT INTERFACE
+
+Objectifs : Rendre Notes responsive et enrichir les fonctionnalités.
+
+Comportement attendu :
+
+Interface responsive sur mobile : scroll vertical facile, pas besoin de souris pour naviguer.
+
+Chaque note :
+
+Affiche heure + jour/mois/année.
+
+Bouton + → convertit la note en tâche avec tous les champs disponibles comme dans “Create Task” de To-Do List.
+
+Bouton Supprimer.
+
+4️⃣ LIFE — JOURNAL DE BORD
+
+Objectifs : Créer un nouveau type de note pour journal personnel.
+
+Comportement attendu :
+
+Fonctionne comme Notes mais :
+
+Pas de bouton “+” (pas de conversion en tâche).
+
+Possibilité uniquement de supprimer une entrée.
+
+5️⃣ REWARDS — ACHAT ET STOCK
+
+Objectifs : Sécuriser l’achat et corriger l’interface Ticket Wheel.
+
+Comportement attendu :
+
+Lorsque l’utilisateur n’a pas assez de points pour acheter une récompense :
+
+Afficher un message d’erreur clair :
+
+Exemple : “Vous n’avez pas assez de pièces. Il vous manque ___ pièces pour obtenir cette récompense.”
+
+Ticket Wheel : conserver l’affichage épuré, sans “Récompense stockée”.

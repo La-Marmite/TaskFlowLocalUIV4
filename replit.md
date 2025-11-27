@@ -1,0 +1,56 @@
+# TaskFlow - Task Management Application
+
+## Overview
+TaskFlow is a comprehensive task management application designed to boost productivity and motivation through gamification. It integrates core functionalities such as task management, calendar scheduling, rich-text note-taking, and a rewards system. The application aims to provide a holistic solution for personal organization and habit formation, incorporating elements like human stats tracking (XP, level, sleep, medication, debts) to offer a more engaging user experience. The project's ambition is to provide a highly customizable and engaging platform for personal productivity, with a strong focus on data visualization and user experience.
+
+## User Preferences
+- **Consolidated Filter UI**: Prefer single filter button with popover containing hierarchical category/subcategory options (like Notes section) rather than separate filter buttons for each level.
+
+## System Architecture
+TaskFlow is built as a full-stack application using a modern web technology stack.
+
+**Frontend:**
+- Developed with React 18, Vite, and TailwindCSS for a responsive and modern UI.
+- Radix UI provides accessible and unstyled components.
+- TipTap Editor is used for rich text editing.
+- **UI/UX Decisions**:
+    - Consistent styling for selected calendar days.
+    - Uniform height for reward cards with stock display.
+    - Consolidated and hierarchical filter popovers.
+    - Redesigned media controls with a three-dot menu.
+    - Note cards structured with timestamps at the bottom.
+    - Task card controls feature separate calendar and three-dot action menus.
+    - Dynamic color gradient in calendar cells reflecting task completion percentage.
+    - Full responsiveness across mobile, tablet, and desktop, with a `xs: 400px` Tailwind breakpoint and mobile-first approach. All interactive elements meet minimum 36px touch targets.
+
+**Backend:**
+- Powered by Express and Node.js 20, providing a robust API layer.
+- All API routes are prefixed with `/api/`.
+- Authentication is handled using Passport.js with a local strategy.
+- Real-time features are supported via WebSockets.
+
+**Database:**
+- PostgreSQL is used as the relational database.
+- Drizzle ORM manages the database schema and interactions, enabling type-safe queries and migrations.
+
+**Core Features Implementation:**
+- **Calendar**: Event scheduling with timer functionality and dynamic color-coding.
+- **Tasks**: To-do lists with categories, subcategories, and a point system. Task editing and assignment.
+- **Notes**: Rich text editor with file attachments and a restructured card layout.
+- **Rewards**: Gamification system with tickets/coins and a streamlined reward card stock display.
+- **Dashboard**:
+  - Human stats tracking (XP, level, sleep, medication, debts).
+  - **Dynamic Chart System**: Configuration-driven architecture supporting 11 data sources (e.g., Tasks, XP stats, Sleep sessions, Medications) and 11 chart types (Line, Bar, Area, Pie, Donut, Treemap, Sunburst, Scatter, Radar, Gauge, Funnel). Features include a backend/frontend contract for canonical data keys, security through named query catalogs and sandboxed expression evaluation, a transform pipeline (groupBy, aggregations, formulas), and flexible field mappings. The system includes an intuitive 3-step Chart Wizard for creation, supporting multiple data sources per chart, dynamic filters, and real-time preview functionality.
+- **Medication Management**: Enhanced editing dialog for medication types.
+- **Data Export**: Streamlined export options for notes.
+
+## External Dependencies
+- **PostgreSQL**: Primary database.
+- **Drizzle ORM**: ORM for database interaction.
+- **Passport.js**: Authentication middleware.
+- **WebSockets (ws)**: Real-time communication.
+- **React**: Frontend library.
+- **Vite**: Build tool.
+- **TailwindCSS**: CSS framework.
+- **Radix UI**: Component library.
+- **TipTap Editor**: Rich text editor.

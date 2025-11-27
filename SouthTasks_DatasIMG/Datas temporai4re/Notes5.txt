@@ -1,0 +1,15 @@
+Dans calendar par défaut la date du jour est affichée en violet en tout cas le rectangle est violet et quand je sélectionne un autre jour c'est un carré blanc je veux que le carré du jour à soi violet et quand je change de jour le carré violet se déplace sur le jour sélectionné
+
+Le chat de la section note n'est pas responsive et celui de Life aussi il y a un bug à plus j'écris de message plus il grossit je veux pouvoir dans l'embête monter et descendre en glissant avec mon doigt ou avec ma souris je ne veux pas que l'on mette grossisse mais qu'il soit parfaitement dimensionné et ensuite que je me déplace dans les messages comme sur un téléphone
+
+Les petits points que tu as utilisé dans setting ordre invisibilité des sections pour monter et descendre sont très bien j'aimerais que tu les ajoutes dans ordre des sélections du dashboard au lieu que ce soit des flèches
+
+Dans la section à reward quand je clique sur buenau et que je confirme l'achat il me confirme l'achat même si je n'ai pas assez de pièces j'aimerais que la case confirmée l'achat au lieu qu'elle soit verte elle soit rouge si je n'ai pas assez de pièces et que quand je clique dessus il ne se passe rien
+
+Je veux que tu modifies la ticket wheel
+
+Actuellement j'ai des boutons de multiplicateur je veux que tu les enlève je veux un bouton multiplicateur avec écrit x 1 et quand je clique dessus ça passe en X 2 que quand je reclique en X 3 et ainsi de suite dans le bouton speed(il y a un ticket je veux que tu effaces cette partie et que tu gardes que spin sur le bouton, si j'essaie de faire un spin alors que je n'ai pas assez de tickets le bouton spin devient rouge, discrètement dans l'embête ticket will est-ce que tu peux m'afficher le nombre de tickets restant mais juste le logo ticket et un nombre je serai que il s'agit de ça
+
+Lorsque je stocke une récompense je veux que l'embête de la récompense soit de la couleur défini dans ticket will réglage
+
+Je veux que dans setting et sound tu m'ajoute des éléments et je vais pouvoir ajouter directement le sound. À chaque fois que je valide une tâche je veux un bruit que j'aurais défini à chaque fois que je passe de niveau supérieur je veux un bruit défini à chaque fois que j'achète une nouvelle récompense je veux un bruit défini à chaque fois que je consomme une nouvelle récompense ou qu'elle soit stockée ou consommer sur le moment je veux un bruit à chaque fois dans note ou dans Life que j'ajoute un message je veux un bruit

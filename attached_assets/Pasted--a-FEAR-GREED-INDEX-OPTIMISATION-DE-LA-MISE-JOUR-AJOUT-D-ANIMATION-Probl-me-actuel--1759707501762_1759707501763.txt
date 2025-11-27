@@ -1,0 +1,81 @@
+(a) FEAR & GREED INDEX — OPTIMISATION DE LA MISE À JOUR & AJOUT D’ANIMATION
+
+
+
+Problème actuel :
+
+La mise à jour du graphique est lente ou s’effectue pas 
+
+Comportement attendu :
+
+1️⃣ Fluidité et synchronisation
+
+Optimiser la logique de rafraîchissement des données du graphique.
+
+S’assurer que :
+
+Les données proviennent du même flux que le compteur de tâches.
+
+Le graphique se recalcule correctement à chaque validation ou suppression de tâche.
+
+Les valeurs sont normalisées selon la time frame active (D, W, M, Y).
+
+2️⃣ Animation de transition
+
+Ajouter une animation de déplacement de l’aiguille :
+
+L’aiguille glisse progressivement de l’ancienne valeur vers la nouvelle.
+
+Animation fluide d’environ 300 à 500 ms, sans à-coups.
+
+La transition de couleur (du rouge vers le vert) doit suivre la même interpolation.
+
+L’aiguille et le fond réagissent en temps réel à chaque changement de données.
+
+3️⃣ Vérification du fonctionnement
+
+Forcer la mise à jour complète du graphique à chaque changement de timeframe (D/W/M/Y).
+
+Recalcul automatique du maximum de tâches selon la période et le calendrier (jours réels du mois et années bissextiles).
+
+Corriger toute latence liée à la récupération de données ou au rendu.
+
+Résultat attendu :
+
+Le graphique “Fear & Greed Index” se met à jour de manière fluide, instantanée et fiable.
+
+Les transitions de position et de couleur sont animées et continues.
+
+Expérience utilisateur nettement améliorée, sans blocage ni freeze.
+
+(b) DASHBOARD — EMBED “HUMAIN” (RÉORGANISATION DU MENU TROIS PETITS POINTS)
+
+Objectif :
+Uniformiser la position et l’apparence du menu “...” pour cohérence visuelle dans tout le dashboard.
+
+Problème actuel :
+
+Dans l’embed “Humain”, le menu trois petits points n’est pas aligné avec les autres widgets (Fear & Greed Index, Camembert).
+
+Cela crée un désalignement visuel dans la grille du dashboard.
+
+Comportement attendu :
+
+Déplacer le menu “...” en haut à droite de l’embed “Humain”,
+au même emplacement et avec le même style que :
+
+Le Fear & Greed Index
+
+Le Camembert
+
+Ajuster le padding, la taille et le z-index pour éviter tout recouvrement.
+
+Le menu doit rester fonctionnel et visible même lors du redimensionnement de l’embed.
+
+Résultat attendu :
+
+Alignement parfait du menu trois points entre tous les embeds du dashboard.
+
+Cohérence esthétique et ergonomique sur l’ensemble de l’interface.
+
+Interaction inchangée, mais position standardisée.

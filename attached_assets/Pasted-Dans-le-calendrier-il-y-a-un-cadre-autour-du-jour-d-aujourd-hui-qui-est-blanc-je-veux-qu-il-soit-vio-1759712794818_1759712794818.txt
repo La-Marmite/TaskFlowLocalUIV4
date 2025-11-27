@@ -1,0 +1,17 @@
+Dans le calendrier il y a un cadre autour du jour d'aujourd'hui qui est blanc je veux qu'il soit violet mais que le chiffre reste blanc actuellement le chiffre devient violet
+
+Dans calendar et ensuite dans semaine et dans moi tu as placé les trois petits points à droite du logo alors que tu dois le placer à gauche comme dans jour
+
+Quand je sélectionne une case et que je suis dans calendrier et dans moi au moment j'ai sélectionné une case si ensuite je clique sur Create task ça va me mettre à la date de la case sélectionnée directement pré-rempli dans Date (Optimal)
+
+Dans setting dashboard au lieu qui écrit visible avec un œil je veux que ce soit un bouton à cocher comme dans sound effect
+
+Dans setting je veux que tu me crée une section qui va s'appeler section et qui va me permettre de classer dans l'ordre ainsi que de masquer la visibilité de toutes les sections to do list calendar dashboard reward note. Mais par contre il m'est impossible de rendre invisible la section setting 
+
+Dans les paramètres de durée de vie lorsque je je suis en mode pourcentage je veux que tu m'indique le pourcentage actuel de ma vie et pas que tu m'affiches le pourcentage qui me reste à vivre
+
+Dans la section note l'interface chat n'est pas responsive adapte là pour les téléphones je suis obligé de bouger la souris pour monter ou descendre ce n'est pas responsive, toujours dans note lorsque je clique sur plus je veux plus d'éléments pour pouvoir la convertir en tâche autant d'éléments que lorsque je clique sur Create task dans to do list
+
+Lorsque j'essaie d'acheter une récompense et que je n'ai pas le nombre de points suffisant ça fonctionne quand même ça ne devrait pas je veux que tu m'affiche un message d'erreur pour me dire que je n'ai pas assez de pièces et qu'il me manque ____ de pièces pour pouvoir obtenir cette récompense
+
+Ajoute une nouvelle section qui va s'appeler life et qui fonctionne exactement comme note sauf que je n'ai pas le plus à côté seulement la possibilité de supprimer la note, elle me servira de journal de bord

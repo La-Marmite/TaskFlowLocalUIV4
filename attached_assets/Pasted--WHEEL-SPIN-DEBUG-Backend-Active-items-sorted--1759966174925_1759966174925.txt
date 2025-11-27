@@ -1,0 +1,52 @@
+🎡 WHEEL SPIN DEBUG - Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 Active items (sorted):
+  [0] 7 (ID: f07ad44f...)
+  [1] Bar (ID: be292197...)
+  [2] Cerise (ID: 551fd7a4...)
+  [3] eferfer (ID: 97aca141...)
+  [4] erferfe (ID: 69cca6ee...)
+  [5] Pasteque (ID: 8bc7b3fa...)
+  [6] Peche (ID: b445a6f2...)
+  [7] Pomme (ID: 3847e296...)
+  [8] Raisin (ID: 89ee7ba0...)
+  [9] Saxo (ID: c867bc53...)
+
+🎰 Multiplier: x5
+   Boost factor (exponential): 2.20
+   Formula: p^(1/2.20)
+
+📈 Final percentages (normalized):
+  [0] 7: 3.20% (base: 1% → adjusted: 12.33%)
+  [1] Bar: 15.01% (base: 30% → adjusted: 57.85%)
+  [2] Cerise: 6.65% (base: 5% → adjusted: 25.62%)
+  [3] eferfer: 9.11% (base: 10% → adjusted: 35.11%)
+  [4] erferfe: 9.11% (base: 10% → adjusted: 35.11%)
+  [5] Pasteque: 12.48% (base: 20% → adjusted: 48.12%)
+  [6] Peche: 17.11% (base: 40% → adjusted: 65.94%)
+  [7] Pomme: 9.11% (base: 10% → adjusted: 35.11%)
+  [8] Raisin: 9.11% (base: 10% → adjusted: 35.11%)
+  [9] Saxo: 9.11% (base: 10% → adjusted: 35.11%)
+
+🎲 Random number: 37.45
+🔄 Selection process:
+     7: 0.00% - 3.20%
+     Bar: 3.20% - 18.21%
+     Cerise: 18.21% - 24.86%
+     eferfer: 24.86% - 33.97%
+  ✅ erferfe: 33.97% - 43.08% ← SELECTED
+
+🏆 Result:
+   Item: erferfe
+   Index: 4
+   ID: 69cca6ee-7ad3-46c0-8a65-027570c76370
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+11:29:11 PM [express] POST /api/wheel/spins 200 in 380ms :: {"id":"1d8340c7-11d9-42b4-a6c6-bbcff6b20c…
+11:29:11 PM [express] GET /api/wallet/balance 200 in 77ms :: {"ticketBalance":19,"coinBalance":10}
+11:29:11 PM [express] GET /api/wheel-items 304 in 506ms :: [{"id":"f07ad44f-d2cf-4be6-9da4-123eff8c1e…
+11:29:16 PM [express] PATCH /api/wheel/spins/1d8340c7-11d9-42b4-a6c6-bbcff6b20c3d/consume 200 in 512m…
+11:29:17 PM [express] GET /api/wheel/spins 304 in 73ms :: [{"id":"0c08f375-f076-403d-b97e-5efb2b94949…
+11:29:17 PM [express] GET /api/wheel/metrics 200 in 72ms :: {"count":87}
+11:29:17 PM [express] GET /api/xp/stats 200 in 72ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94","…
+11:29:17 PM [express] GET /api/wallet/balance 304 in 624ms :: {"ticketBalance":19,"coinBalance":10}

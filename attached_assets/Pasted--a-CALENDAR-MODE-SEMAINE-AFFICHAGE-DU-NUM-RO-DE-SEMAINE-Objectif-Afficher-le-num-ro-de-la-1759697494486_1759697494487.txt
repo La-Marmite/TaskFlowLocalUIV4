@@ -1,0 +1,164 @@
+(a) CALENDAR — MODE SEMAINE : AFFICHAGE DU NUMÉRO DE SEMAINE
+
+Objectif :
+Afficher le numéro de la semaine en complément de la plage de dates hebdomadaire.
+
+Comportement attendu :
+
+En mode Semaine, ajouter le numéro de la semaine selon la norme ISO 8601.
+
+Position : à côté ou en dessous de la plage de la semaine.
+
+Exemple d’affichage :
+
+Avant : Semaine du 1er au 7 janvier
+
+Après : Semaine 1 — du 1 au 7 janvier
+
+Le comptage commence à partir du 1er janvier :
+
+Semaine du 1er janvier = Semaine 1
+
+Semaine suivante = Semaine 2, etc.
+
+Le style visuel (typographie, taille, espacement) doit rester cohérent sur toutes les vues du calendrier.
+
+(b) CALENDAR — MODE MOIS : SÉLECTION VISUELLE DU JOUR
+
+Objectif :
+Améliorer la lisibilité et la navigation entre les jours du mois.
+
+Comportement attendu :
+
+Par défaut, le jour actuel (aujourd’hui) est automatiquement sélectionné.
+
+Le jour sélectionné est mis en évidence par un cadre blanc bien visible.
+
+Lorsqu’un autre jour est cliqué :
+
+Le cadre blanc se déplace sur le nouveau jour sélectionné.
+
+Le jour précédemment sélectionné perd sa surbrillance.
+
+Style du cadre :
+
+Forme carrée ou légèrement arrondie (selon le style global du calendrier).
+
+Contour blanc net, contrastant sur fond coloré ou sombre.
+
+Règles d’interaction :
+
+Un seul jour sélectionné à la fois.
+
+Le clic met à jour la sélection immédiatement.
+
+Animation fluide, sans rechargement de page.
+
+(c) DASHBOARD — EMBED HUMAIN : AJUSTEMENTS VISUELS ET FONCTIONNELS
+
+Objectif :
+Améliorer la clarté visuelle, la hiérarchie des éléments et l’ergonomie.
+
+Modifications à appliquer :
+
+Menu “...” (3 points) :
+
+Supprimer les trois points associés au “temps restant”.
+
+Les replacer tout en haut à droite de l’Embed Humain (position fixe).
+
+Éléments de progression :
+
+Les blocs Pièces, Tickets, Récompenses et Tâches doivent être :
+
+Plus grands (taille augmentée).
+
+Sur un fond gris clair (style “case grise” homogène).
+
+Disposés avec un espacement visuel équilibré.
+
+(d) GRAPHIQUES — OPTIMISATION ET SIMPLIFICATION VISUELLE
+1. Fear & Greed Index (Jauge de motivation)
+
+Objectif : simplifier l’interface.
+
+Supprimer le menu “...” (inutile car une seule data gérée).
+
+La jauge conserve uniquement son indicateur de motivation (une data).
+
+2. Spaghetti (Évolution des points)
+
+Objectif : clarifier et alléger le graphique.
+
+Supprimer la data “Bubble Gum” sur tout le site (et dans ce graphique).
+
+Supprimer les signes avant “XP”, “Ticket” et “Coin”.
+
+Ajouter les logos correspondants à la place des Signes.
+
+Le graphique conserve ses filtres par time frame et ses animations.
+
+Enlever les points sur les Courbes je peut pouvoir passer la souris sur toutes la courbes et les datas s'actualise en temps reel.
+
+3. Camembert (Répartition par catégorie)
+
+Objectif : rendre la lecture plus claire et visuellement équilibrée.
+
+Dans le Camembert :
+
+Afficher uniquement le logo de chaque catégorie.
+
+Supprimer le nom et le pourcentage/nombre de points, du visuel principal.
+
+Ces données ne s’affichent qu’au survol.
+
+Sous le graphique, afficher une légende avec les logos correspondants.
+
+(e) DASHBOARD — STRUCTURE ET CONTENU
+
+Objectif : alléger et clarifier l’espace principal du Dashboard.
+
+Supprimer entièrement l’embed “Tâches à faire”.
+
+(f) REWARDS (RÉCOMPENSES)
+
+Objectif : corriger le problème d’affichage des images personnalisées.
+
+Modifications :
+
+Corriger le bug d’affichage des images uploadées :
+
+Les icônes personnalisées doivent apparaître correctement dans les embeds.
+
+(g) TICKET WHEEL (ROULETTE)
+
+Objectif : simplifier le fonctionnement du multiplicateur et de la consommation de récompenses.
+
+Modifications :
+
+Multiplicateur :
+
+Supprimer les anciens boutons de multiplicateur (x1, x2, x3…).
+
+Ajouter un unique bouton “Multiple” :
+
+Chaque clic augmente le multiplicateur : (x1 → x2 → x3 → etc.).
+
+Par deffault il es en X1
+
+Si l’utilisateur n’a pas assez de tickets, le multiplicateur se réinitialise automatiquement à x1.
+
+Popup de consommation :
+
+Supprimer le pop-up de confirmation (“Voulez-vous vraiment consommer ?”).
+
+Lorsqu’on clique sur une récompense stockée :
+
+Afficher immédiatement un pop-up d’effet avec :
+
+Logo de la récompense
+
+Nom
+
+Effet appliqué (texte explicatif).
+

@@ -1,0 +1,139 @@
+(a) SPAGHETTI EMBED — GESTION DU TEMPS ET VALIDATION DES TÂCHES PASSÉES
+
+Objectif :
+Corriger le comportement temporel de la validation des tâches dans le graphique Spaghetti.
+
+Problème actuel :
+
+Lorsqu’une tâche passée est validée (ex. : on est mardi 10 et on valide une tâche du lundi 9),
+le système enregistre la validation à la date et à l’heure actuelle au lieu de la date réelle de la tâche.
+
+Cela fausse la courbe du graphique, qui considère la tâche comme accomplie “aujourd’hui”.
+
+Comportement attendu :
+
+Lorsqu’une tâche est validée, la date d’exécution réelle doit être celle de la tâche, pas celle du moment de la validation.
+
+Si une tâche appartient à une date passée, le graphique Spaghetti doit :
+
+Ajouter la donnée au jour correspondant dans l’historique.
+
+Mettre à jour rétroactivement la courbe sur cette date passée.
+
+Si la tâche est supprimée ou annulée,
+
+Elle doit être retirée du jour où elle a été initialement enregistrée,
+
+Sans affecter les données du jour actuel.
+
+Effet attendu :
+
+Le graphique représente fidèlement l’historique des performances.
+
+La timeline est cohérente, même lors d’ajouts ou suppressions rétroactives.
+
+(b) EMBED HUMAIN — AJUSTEMENT DU MENU ET DU CONTENU
+
+Objectif :
+Uniformiser le positionnement et clarifier le contenu du menu contextuel.
+
+Comportement attendu :
+
+Position du menu (3 points) :
+
+Déplacer le menu des trois petits points en haut à droite de l’embed,
+comme sur les embeds Fear & Greed Index ou Camembert.
+
+Contenu du menu :
+
+Supprimer l’option “À tous” (inutile).
+
+Ajouter à la place une option “%” représentant le pourcentage de temps restant à vivre.
+
+Ce pourcentage est calculé selon la formule interne du projet (temps restant ÷ durée totale × 100).
+
+Affichage sous format numérique clair : ex. 64 %.
+
+Résultat attendu :
+
+Un menu homogène entre tous les embeds.
+
+Affichage plus pertinent, sans redondance.
+
+(c) CAMEMBERT EMBED — AJOUT D’UN MENU CONTEXTUEL ET DE TIMEFRAMES
+
+Objectif :
+Donner à l’utilisateur plus de contrôle sur les données affichées.
+
+Comportement attendu :
+
+Ajout du menu (3 points) :
+
+Ajouter un menu contextuel (trois petits points) en haut à droite de l’embed Camembert.
+
+Options de ce menu :
+
+Choix de la source de données :
+
+XP
+
+Coins
+
+Tokens
+
+Total 3 (somme des trois valeurs XP + Coins + Tokens).
+
+Chaque sélection recharge le graphique avec les valeurs correspondantes.
+
+Ajout de Timeframes :
+
+Ajouter des filtres de période pour les données du Camembert :
+
+D → Daily (quotidien)
+
+W → Weekly (hebdomadaire)
+
+M → Monthly (mensuel)
+
+Y → Yearly (annuel)
+
+Les données affichées s’adaptent automatiquement à la période sélectionnée.
+
+Comportement visuel attendu :
+
+Transition fluide entre les modes.
+
+Animation douce du Camembert à chaque changement de source ou de période.
+
+Conservation des logos de catégories, sans afficher les pourcentages fixes (comme défini précédemment).
+
+(d) SPAGHETTI EMBED — GESTION DES TRANSACTIONS PASSÉES
+
+Objectif :
+Corriger la logique d’ajout et de suppression des transactions rétroactives dans le graphique Spaghetti.
+
+Problème actuel :
+
+Lorsqu’une transaction passée est ajoutée, elle apparaît au moment présent (date/heure du jour).
+
+Lorsqu’elle est supprimée, elle est retirée du jour actuel, et non du jour où elle avait été enregistrée.
+
+Comportement attendu :
+
+Lorsqu’une transaction est ajoutée à une date passée :
+
+Elle doit apparaître à la date réelle de la transaction dans la timeline du graphique.
+
+Lorsqu’elle est supprimée,
+
+Elle doit être retirée de cette même date,
+
+Sans modification des données du jour courant.
+
+Résultat attendu :
+
+Le Spaghetti embed gère correctement les événements rétroactifs.
+
+Les ajouts et suppressions historiques sont reflétés à leur date exacte.
+
+Le graphique reste temporellement cohérent et fidèle aux événements réels.

@@ -1,0 +1,86 @@
+(a) SPAGHETTI EMBED — SUPPRESSION DE LA TIMEFRAME “D” (Daily)
+
+Objectif :
+Simplifier la navigation temporelle dans le graphique Spaghetti en retirant la vue journalière inutile.
+
+Comportement attendu :
+
+Supprimer la timeframe “D” (Daily) du menu du Spaghetti Embed.
+
+Conserver uniquement les timeframes suivantes :
+
+W (Weekly)
+
+M (Monthly)
+
+Y (Yearly)
+
+A (All Time)
+
+L’affichage et les filtres de données doivent s’adapter automatiquement à cette nouvelle configuration.
+
+Résultat attendu :
+Le graphique reste fluide, clair et plus pertinent, sans granularité journalière redondante.
+
+(b) SPAGHETTI & CAMEMBERT — INTÉGRATION DES DONNÉES XP
+
+Objectif :
+Corriger un bug empêchant la prise en compte des points XP dans les graphiques Spaghetti et Camembert.
+
+Problème actuel :
+
+Les données XP ne sont pas affichées ni comptabilisées dans les graphiques,
+alors qu’elles devraient apparaître au même titre que les Coins et les Tokens.
+
+Comportement attendu :
+
+Les XP doivent être incluses dans :
+
+Le graphique Spaghetti (courbe distincte avec sa couleur propre et son logo XP).
+
+Le graphique Camembert (portion correspondant aux XP dans les répartitions).
+
+Les calculs totaux et les ratios affichés doivent inclure les XP lorsque sélectionnées.
+
+Les filtres du Camembert et du Spaghetti doivent permettre de sélectionner :
+
+XP
+
+Coins
+
+Tokens
+
+Total (les trois combinés).
+
+Le rendu graphique et les légendes doivent s’adapter automatiquement à la source de données active.
+
+Résultat attendu :
+
+Les XP apparaissent correctement et sont prises en compte dans tous les graphiques.
+
+Les valeurs globales et les proportions affichées sont précises et cohérentes.
+
+(c) SETTINGS — CRÉATION DE CATÉGORIE AVEC 0 XP
+
+Objectif :
+Permettre la création d’une catégorie sans gain d’expérience par défaut.
+
+Problème actuel :
+
+Lors de la création d’une nouvelle catégorie dans les paramètres,
+il est actuellement impossible d’attribuer 0 XP comme valeur par défaut — un minimum supérieur à 0 est imposé.
+
+Comportement attendu :
+
+Lors de la création d’une catégorie dans Settings > Catégories,
+permettre de saisir une valeur “0” dans le champ “XP par défaut”.
+
+La valeur 0 doit être acceptée, enregistrée et appliquée sans erreur.
+
+Les tâches créées avec une catégorie à 0 XP doivent correctement afficher “0 XP” dans leur champ XP.
+
+Résultat attendu :
+
+Le champ XP accepte désormais la valeur “0”.
+
+Le comportement de création et d’affichage reste stable et cohérent dans toutes les sections (To-Do, Calendar, Notes).

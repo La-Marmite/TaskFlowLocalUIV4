@@ -1,0 +1,55 @@
+🧮 Affichage des points dans l’embed des tâches principales
+
+✅ Supprimer le calcul entre parenthèses affiché sous forme de formule (ex. 💰 0 + 3) dans les tâches principales.
+
+Affichage souhaité :
+
+🐞 Corriger le bug d’affichage visuel :
+
+Actuellement, les icônes de points et leurs valeurs sont mal alignées (voir photo jointe).
+
+Il faut recentrer les logos et les chiffres dans l’embed, verticalement et horizontalement.
+
+🗂️ Affichage des sous-tâches dans To-Do List & Calendrier
+
+🔽 Supprimer la flèche de dépliement dans l’embed des tâches si aucune sous-tâche n’est liée.
+
+Le bouton ne doit apparaître que s’il existe des sous-tâches.
+
+📆 Dans le calendrier (vue Jour, Semaine, Mois) :
+
+Ajouter dans le menu trois petits points de chaque tâche l'option :
+→ « Ajouter une sous-tâche »
+
+Ces sous-tâches doivent :
+
+Être dépliables/repliables dynamiquement, exactement comme dans la To-Do List.
+
+Avoir toutes les fonctionnalités : XP, chrono, pièces/jetons, notes, catégories.
+
+Lors de la création d’une sous-tâche, permettre de choisir une sous-catégorie spécifique à associer à cette sous-tâche.
+
+📆 Améliorations spécifiques à la vue "Calendrier"
+🟪 Case à cocher violette (vue "Jour") :
+
+Supprimer la case à cocher violette visible sur chaque tâche dans la vue Jour, car elle est inutile et non fonctionnelle.
+
+⏱️ Timer / Chrono dans les tâches du calendrier :
+
+Actuellement absent dans la vue "Jour".
+
+Intégrer le timer complet dans les embeds des tâches, avec les mêmes éléments que dans la To-Do List :
+
+Affichage du temps déjà passé
+
+Boutons pour lancer / arrêter le chrono
+
+Affichage visuel cohérent
+
+🎨 Lorsque l’utilisateur passe la souris sur le timer, celui-ci doit se teinter avec la couleur de la catégorie sélectionnée dans l’embed de la tâche ou de la sous tache (cf. photo jointe).
+
+✅ Si une tâche avec un timer actif (ou partiellement utilisé) est transférée depuis la To-Do List vers le calendrier, il faut :
+
+Conserver les données du timer (temps déjà comptabilisé).
+
+Assurer la continuité fonctionnelle et visuelle du timer.

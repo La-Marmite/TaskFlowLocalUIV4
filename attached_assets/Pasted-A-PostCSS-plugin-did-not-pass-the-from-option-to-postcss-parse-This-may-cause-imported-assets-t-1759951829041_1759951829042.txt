@@ -1,0 +1,182 @@
+A PostCSS plugin did not pass the `from` option to `postcss.parse`. This may cause imported assets to be incorrectly transformed. If you've recently added a PostCSS plugin that raised this warning, please contact the package author to fix the issue.
+7:29:03 PM [express] POST /api/calendar-events/cleanup 200 in 72ms :: {"movedCount":0,"movedEvents":…
+7:29:03 PM [express] GET /api/sections 304 in 71ms :: [{"id":"8fd9def9-2866-45a1-b43b-fcc04cafce58",…
+7:29:03 PM [express] GET /api/subcategories 304 in 71ms :: []
+7:29:03 PM [express] GET /api/evolution-stages 304 in 74ms :: []
+7:29:03 PM [express] GET /api/xp/stats 304 in 73ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94","…
+7:29:03 PM [express] GET /api/settings/sound_task_validation 404 in 76ms :: {"error":"Setting not fo…
+7:29:04 PM [express] GET /api/settings/sound_level_up 404 in 73ms :: {"error":"Setting not found"}
+7:29:04 PM [express] GET /api/settings/sound_reward_purchase 404 in 72ms :: {"error":"Setting not fo…
+7:29:04 PM [express] GET /api/settings/sound_reward_consume 404 in 71ms :: {"error":"Setting not fou…
+7:29:04 PM [express] GET /api/settings/sound_note_create 404 in 71ms :: {"error":"Setting not found"}
+7:29:04 PM [express] GET /api/settings/sound_wheel_spin 404 in 71ms :: {"error":"Setting not found"}
+7:29:04 PM [express] GET /api/settings/sounds_enabled 404 in 71ms :: {"error":"Setting not found"}
+7:29:04 PM [express] GET /api/settings/sound_volume 404 in 71ms :: {"error":"Setting not found"}
+7:29:04 PM [express] GET /api/tasks 304 in 78ms :: []
+7:29:04 PM [express] GET /api/categories 304 in 72ms :: []
+7:29:18 PM [express] POST /api/calendar-events/cleanup 200 in 503ms :: {"movedCount":0,"movedEvents"…
+7:29:18 PM [express] GET /api/evolution-stages 304 in 520ms :: []
+7:29:18 PM [express] GET /api/xp/stats 304 in 523ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94",…
+7:29:18 PM [express] GET /api/rewards 304 in 530ms :: []
+7:29:18 PM [express] GET /api/sections 304 in 628ms :: [{"id":"8fd9def9-2866-45a1-b43b-fcc04cafce58"…
+7:29:18 PM [express] GET /api/wallet/balance 304 in 594ms :: {"ticketBalance":5,"coinBalance":0}
+7:29:18 PM [express] GET /api/settings/ticket_logo 404 in 73ms :: {"error":"Setting not found"}
+7:29:18 PM [express] GET /api/settings/coin_logo 404 in 72ms :: {"error":"Setting not found"}
+7:29:19 PM [express] GET /api/wheel-items 304 in 80ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+7:29:19 PM [express] GET /api/wheel/spins 304 in 81ms :: [{"id":"c1e481ad-d7a9-4437-ac45-027577616b9…
+7:29:19 PM [express] GET /api/wheel/metrics 200 in 85ms :: {"count":54}
+7:29:21 PM [express] GET /api/wheel-items 304 in 75ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎡 WHEEL SPIN DEBUG - Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 Active items (sorted):
+  [0] iuyhgyu (ID: 832c1981...)
+  [1] jyhyfuf (ID: 5a511afb...)
+  [2] kjhbjkh (ID: be292197...)
+
+🎰 Multiplier: x1
+   Boost percentage: 20%
+   Boost factor: 1.00
+
+📈 Final percentages (normalized):
+  [0] iuyhgyu: 33.33% (base: 10% → adjusted: 10.00%)
+  [1] jyhyfuf: 33.33% (base: 10% → adjusted: 10.00%)
+  [2] kjhbjkh: 33.33% (base: 10% → adjusted: 10.00%)
+
+🎲 Random number: 4.49
+🔄 Selection process:
+  ✅ iuyhgyu: 0.00% - 33.33% ← SELECTED
+
+🏆 Result:
+   Item: iuyhgyu
+   Index: 0
+   ID: 832c1981-8646-4b94-86e8-5b3be8eea717
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+7:29:22 PM [express] POST /api/wheel/spins 200 in 451ms :: {"id":"ec9e3344-2252-4f3d-849b-cb4ac183ad…
+7:29:22 PM [express] GET /api/wheel-items 304 in 73ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+7:29:23 PM [express] GET /api/wallet/balance 200 in 145ms :: {"ticketBalance":4,"coinBalance":0}
+7:29:28 PM [express] PATCH /api/wheel/spins/ec9e3344-2252-4f3d-849b-cb4ac183adf9/consume 200 in 520m…
+7:29:29 PM [express] GET /api/wheel/spins 304 in 74ms :: [{"id":"c1e481ad-d7a9-4437-ac45-027577616b9…
+7:29:29 PM [express] GET /api/wheel/metrics 200 in 74ms :: {"count":55}
+7:29:29 PM [express] GET /api/wallet/balance 304 in 144ms :: {"ticketBalance":4,"coinBalance":0}
+7:29:29 PM [express] GET /api/xp/stats 200 in 521ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94",…
+7:29:29 PM [express] GET /api/wheel-items 304 in 74ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎡 WHEEL SPIN DEBUG - Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 Active items (sorted):
+  [0] iuyhgyu (ID: 832c1981...)
+  [1] jyhyfuf (ID: 5a511afb...)
+  [2] kjhbjkh (ID: be292197...)
+
+🎰 Multiplier: x1
+   Boost percentage: 20%
+   Boost factor: 1.00
+
+📈 Final percentages (normalized):
+  [0] iuyhgyu: 33.33% (base: 10% → adjusted: 10.00%)
+  [1] jyhyfuf: 33.33% (base: 10% → adjusted: 10.00%)
+  [2] kjhbjkh: 33.33% (base: 10% → adjusted: 10.00%)
+
+🎲 Random number: 61.69
+🔄 Selection process:
+     iuyhgyu: 0.00% - 33.33%
+  ✅ jyhyfuf: 33.33% - 66.67% ← SELECTED
+
+🏆 Result:
+   Item: jyhyfuf
+   Index: 1
+   ID: 5a511afb-0a75-4980-9f0e-ef5b568beda5
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+7:29:30 PM [express] POST /api/wheel/spins 200 in 431ms :: {"id":"4fd7e7e2-e86a-402a-8214-b69ee0b87f…
+7:29:30 PM [express] GET /api/wallet/balance 200 in 74ms :: {"ticketBalance":3,"coinBalance":0}
+7:29:30 PM [express] GET /api/wheel-items 304 in 72ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+7:29:36 PM [express] PATCH /api/wheel/spins/4fd7e7e2-e86a-402a-8214-b69ee0b87f1b/consume 200 in 513m…
+7:29:36 PM [express] GET /api/wheel/spins 304 in 73ms :: [{"id":"c1e481ad-d7a9-4437-ac45-027577616b9…
+7:29:36 PM [express] GET /api/wheel/metrics 200 in 73ms :: {"count":56}
+7:29:36 PM [express] GET /api/xp/stats 200 in 73ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94","…
+7:29:37 PM [express] GET /api/wallet/balance 304 in 141ms :: {"ticketBalance":3,"coinBalance":0}
+7:29:37 PM [express] GET /api/wheel-items 304 in 72ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎡 WHEEL SPIN DEBUG - Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 Active items (sorted):
+  [0] iuyhgyu (ID: 832c1981...)
+  [1] jyhyfuf (ID: 5a511afb...)
+  [2] kjhbjkh (ID: be292197...)
+
+🎰 Multiplier: x1
+   Boost percentage: 20%
+   Boost factor: 1.00
+
+📈 Final percentages (normalized):
+  [0] iuyhgyu: 33.33% (base: 10% → adjusted: 10.00%)
+  [1] jyhyfuf: 33.33% (base: 10% → adjusted: 10.00%)
+  [2] kjhbjkh: 33.33% (base: 10% → adjusted: 10.00%)
+
+🎲 Random number: 7.28
+🔄 Selection process:
+  ✅ iuyhgyu: 0.00% - 33.33% ← SELECTED
+
+🏆 Result:
+   Item: iuyhgyu
+   Index: 0
+   ID: 832c1981-8646-4b94-86e8-5b3be8eea717
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+7:29:38 PM [express] POST /api/wheel/spins 200 in 429ms :: {"id":"7f9e6c04-640f-4e82-a678-4bb33297f5…
+7:29:38 PM [express] GET /api/wallet/balance 200 in 75ms :: {"ticketBalance":2,"coinBalance":0}
+7:29:38 PM [express] GET /api/wheel-items 304 in 80ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+7:29:47 PM [express] PATCH /api/wheel/spins/7f9e6c04-640f-4e82-a678-4bb33297f5b8/consume 200 in 520m…
+7:29:48 PM [express] GET /api/wheel/spins 304 in 74ms :: [{"id":"c1e481ad-d7a9-4437-ac45-027577616b9…
+7:29:48 PM [express] GET /api/wheel/metrics 200 in 72ms :: {"count":57}
+7:29:48 PM [express] GET /api/xp/stats 200 in 508ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94",…
+7:29:48 PM [express] GET /api/wallet/balance 304 in 602ms :: {"ticketBalance":2,"coinBalance":0}
+7:29:48 PM [express] GET /api/wheel-items 304 in 74ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🎡 WHEEL SPIN DEBUG - Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 Active items (sorted):
+  [0] iuyhgyu (ID: 832c1981...)
+  [1] jyhyfuf (ID: 5a511afb...)
+  [2] kjhbjkh (ID: be292197...)
+
+🎰 Multiplier: x1
+   Boost percentage: 20%
+   Boost factor: 1.00
+
+📈 Final percentages (normalized):
+  [0] iuyhgyu: 33.33% (base: 10% → adjusted: 10.00%)
+  [1] jyhyfuf: 33.33% (base: 10% → adjusted: 10.00%)
+  [2] kjhbjkh: 33.33% (base: 10% → adjusted: 10.00%)
+
+🎲 Random number: 89.75
+🔄 Selection process:
+     iuyhgyu: 0.00% - 33.33%
+     jyhyfuf: 33.33% - 66.67%
+  ✅ kjhbjkh: 66.67% - 100.00% ← SELECTED
+
+🏆 Result:
+   Item: kjhbjkh
+   Index: 2
+   ID: be292197-5976-4844-8981-ea325e372370
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+7:29:49 PM [express] POST /api/wheel/spins 200 in 368ms :: {"id":"4f0f9966-225b-4c24-97ca-99b18b2b5a…
+7:29:49 PM [express] GET /api/wallet/balance 200 in 74ms :: {"ticketBalance":1,"coinBalance":0}
+7:29:49 PM [express] GET /api/wheel-items 304 in 73ms :: [{"id":"832c1981-8646-4b94-86e8-5b3be8eea71…
+7:29:55 PM [express] PATCH /api/wheel/spins/4f0f9966-225b-4c24-97ca-99b18b2b5a91/consume 200 in 517m…
+7:29:56 PM [express] GET /api/wheel/spins 304 in 74ms :: [{"id":"c1e481ad-d7a9-4437-ac45-027577616b9…
+7:29:56 PM [express] GET /api/wheel/metrics 200 in 74ms :: {"count":58}
+7:29:56 PM [express] GET /api/xp/stats 200 in 73ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94","…
+7:29:56 PM [express] GET /api/wallet/balance 304 in 143ms :: {"ticketBalance":1,"coinBalance":0}
+7:30:10 PM [express] GET /api/evolution-stages 304 in 501ms :: []
+7:30:10 PM [express] GET /api/xp/stats 304 in 508ms :: {"id":"e5b61e8e-dac0-492a-a89e-2a0c579e3f94",…
+7:30:10 PM [express] GET /api/sections 304 in 520ms :: [{"id":"8fd9def9-2866-45a1-b43b-fcc04cafce58"…
+7:30:10 PM [express] POST /api/calendar-events/cleanup 200 in 520ms :: {"movedCount":0,"movedEvents"…
+7:30:10 PM [express] GET /api/rewards 304 in 533ms :: []
+7:30:11 PM [express] GET /api/wallet/balance 304 in 580ms :: {"ticketBalance":1,"coinBalance":0}
+7:30:11 PM [express] GET /api/settings/ticket_logo 404 in 72ms :: {"error":"Setting not found"}
+7:30:11 PM [express] GET /api/settings/coin_logo 404 in 76ms :: {"error":"Setting not found"}
