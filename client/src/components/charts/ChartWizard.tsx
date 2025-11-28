@@ -43,6 +43,8 @@ const CHART_CATEGORIES = {
       { value: "line", label: "Ligne", description: "Evolution dans le temps", icon: "LineChart" },
       { value: "bar", label: "Barres", description: "Comparaison de valeurs", icon: "BarChart" },
       { value: "area", label: "Aire", description: "Tendances et volumes", icon: "AreaChart" },
+      { value: "effectScatter", label: "Points animés", description: "Nuage de points avec effets", icon: "Sparkles" },
+      { value: "themeRiver", label: "Rivière", description: "Flux temporel empilé", icon: "Waves" },
     ]
   },
   distribution: {
@@ -52,12 +54,17 @@ const CHART_CATEGORIES = {
       { value: "donut", label: "Anneau", description: "Comme camembert avec centre vide", icon: "Donut" },
       { value: "treemap", label: "Treemap", description: "Hiérarchie en rectangles", icon: "LayoutGrid" },
       { value: "sunburst", label: "Sunburst", description: "Hiérarchie en cercles", icon: "Sun" },
+      { value: "tree", label: "Arborescence", description: "Structure en arbre", icon: "GitBranch" },
     ]
   },
   analysis: {
     label: "Analyse",
     charts: [
       { value: "scatter", label: "Nuage de points", description: "Correlations entre 2 valeurs", icon: "Circle" },
+      { value: "radar", label: "Radar", description: "Comparaison multi-axes", icon: "Radar" },
+      { value: "heatmap", label: "Carte de chaleur", description: "Densité sur grille 2D", icon: "Grid" },
+      { value: "boxplot", label: "Boîte moustaches", description: "Distribution statistique", icon: "AlignVerticalDistributeCenter" },
+      { value: "parallel", label: "Parallèle", description: "Multi-variables", icon: "AlignVerticalJustifyCenter" },
     ]
   },
   kpi: {
@@ -65,6 +72,20 @@ const CHART_CATEGORIES = {
     charts: [
       { value: "gauge", label: "Jauge", description: "Indicateur de progression", icon: "Gauge" },
       { value: "funnel", label: "Entonnoir", description: "Etapes d'un processus", icon: "Filter" },
+      { value: "pictorialBar", label: "Pictogrammes", description: "Barres avec symboles", icon: "ImageIcon" },
+    ]
+  },
+  network: {
+    label: "Réseau",
+    charts: [
+      { value: "sankey", label: "Sankey", description: "Flux entre nœuds", icon: "GitPullRequest" },
+      { value: "graph", label: "Graphe", description: "Réseau de relations", icon: "Share2" },
+    ]
+  },
+  financial: {
+    label: "Financier",
+    charts: [
+      { value: "candlestick", label: "Chandelier", description: "OHLC financier", icon: "CandlestickChart" },
     ]
   }
 };
@@ -295,18 +316,25 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
 
   // Determine what config is needed based on chart type
   const getChartTypeCategory = () => {
-    if (["line", "bar", "area"].includes(chartType)) return "trends";
-    if (["pie", "donut", "treemap", "sunburst"].includes(chartType)) return "distribution";
-    if (["scatter", "heatmap", "radar"].includes(chartType)) return "analysis";
-    if (["gauge", "funnel"].includes(chartType)) return "kpi";
+    if (["line", "bar", "area", "effectScatter", "themeRiver"].includes(chartType)) return "trends";
+    if (["pie", "donut", "treemap", "sunburst", "tree"].includes(chartType)) return "distribution";
+    if (["scatter", "heatmap", "radar", "boxplot", "parallel"].includes(chartType)) return "analysis";
+    if (["gauge", "funnel", "pictorialBar"].includes(chartType)) return "kpi";
+    if (["sankey", "graph"].includes(chartType)) return "network";
+    if (["candlestick"].includes(chartType)) return "financial";
     return "trends";
   };
 
-  const needsAxisConfig = ["line", "bar", "area"].includes(chartType);
-  const needsCategoryField = ["pie", "donut", "treemap", "sunburst", "funnel", "radar"].includes(chartType) || 
+  const needsAxisConfig = ["line", "bar", "area", "pictorialBar", "themeRiver"].includes(chartType);
+  const needsCategoryField = ["pie", "donut", "treemap", "sunburst", "funnel", "radar", "tree", "boxplot"].includes(chartType) || 
                               (needsAxisConfig && xAxisType === "category");
-  const needsScatterFields = chartType === "scatter";
+  const needsScatterFields = ["scatter", "effectScatter"].includes(chartType);
   const needsHeatmapConfig = chartType === "heatmap";
+  const needsNetworkConfig = ["sankey", "graph"].includes(chartType);
+  const needsParallelConfig = chartType === "parallel";
+  const needsCandlestickConfig = chartType === "candlestick";
+  const needsBoxplotConfig = chartType === "boxplot";
+  const needsTreeConfig = chartType === "tree";
 
   // Validation
   const canGoNext = () => {
@@ -317,9 +345,14 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
         if (xAxisType === "time") return timeInterval !== "" && aggregationType !== "";
         if (xAxisType === "category") return categoryField !== "" && aggregationType !== "";
       }
-      if (needsCategoryField) return categoryField !== "";
+      if (needsCategoryField) return categoryField !== "" && aggregationType !== "";
       if (needsScatterFields) return scatterXField !== "" && scatterYField !== "";
       if (chartType === "gauge") return aggregationType !== "";
+      if (needsNetworkConfig) return categoryField !== "" && aggregationType !== "";
+      if (needsParallelConfig) return true;
+      if (needsCandlestickConfig) return timeInterval !== "";
+      if (needsBoxplotConfig) return categoryField !== "" && measureField !== "";
+      if (needsTreeConfig) return categoryField !== "";
       return true;
     }
     return true;
@@ -375,7 +408,7 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
           { parameter: "yField", bindingExpression: "value", sourceKey: "ds-1" }
         );
       }
-    } else if (["pie", "donut", "treemap", "sunburst", "funnel"].includes(chartType)) {
+    } else if (["pie", "donut", "treemap", "sunburst", "funnel", "tree"].includes(chartType)) {
       transformPipeline.push({
         op: "groupBy",
         by: [categoryField],
@@ -392,7 +425,7 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
         aggregations: { value: getAggregationSpec() },
       });
       fieldMappings.push({ parameter: "valueField", bindingExpression: "value", sourceKey: "ds-1" });
-    } else if (chartType === "scatter") {
+    } else if (["scatter", "effectScatter"].includes(chartType)) {
       fieldMappings.push(
         { parameter: "xField", bindingExpression: scatterXField, sourceKey: "ds-1" },
         { parameter: "yField", bindingExpression: scatterYField, sourceKey: "ds-1" }
@@ -407,11 +440,50 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
         { parameter: "nameField", bindingExpression: categoryField, sourceKey: "ds-1" },
         { parameter: "valueField", bindingExpression: "value", sourceKey: "ds-1" }
       );
+    } else if (chartType === "boxplot") {
+      fieldMappings.push(
+        { parameter: "xField", bindingExpression: categoryField, sourceKey: "ds-1" },
+        { parameter: "yField", bindingExpression: measureField, sourceKey: "ds-1" }
+      );
     } else if (chartType === "heatmap") {
       fieldMappings.push(
         { parameter: "xField", bindingExpression: "dayOfWeek", sourceKey: "ds-1" },
         { parameter: "yField", bindingExpression: "hourOfDay", sourceKey: "ds-1" },
         { parameter: "valueField", bindingExpression: "count", sourceKey: "ds-1" }
+      );
+    } else if (["sankey", "graph"].includes(chartType)) {
+      transformPipeline.push({
+        op: "groupBy",
+        by: ["source", "target"],
+        aggregations: { value: getAggregationSpec() },
+      });
+      fieldMappings.push(
+        { parameter: "source", bindingExpression: "source", sourceKey: "ds-1" },
+        { parameter: "target", bindingExpression: "target", sourceKey: "ds-1" },
+        { parameter: "valueField", bindingExpression: "value", sourceKey: "ds-1" }
+      );
+    } else if (chartType === "parallel") {
+      fieldMappings.push(
+        { parameter: "dimensions", bindingExpression: "*", sourceKey: "ds-1" }
+      );
+    } else if (chartType === "candlestick") {
+      transformPipeline.push({ op: "bucket", field: dateField, interval: timeInterval });
+      fieldMappings.push(
+        { parameter: "xField", bindingExpression: "bucket", sourceKey: "ds-1" },
+        { parameter: "open", bindingExpression: "open", sourceKey: "ds-1" },
+        { parameter: "close", bindingExpression: "close", sourceKey: "ds-1" },
+        { parameter: "high", bindingExpression: "high", sourceKey: "ds-1" },
+        { parameter: "low", bindingExpression: "low", sourceKey: "ds-1" }
+      );
+    } else if (chartType === "tree") {
+      transformPipeline.push({
+        op: "groupBy",
+        by: [categoryField],
+        aggregations: { value: getAggregationSpec() },
+      });
+      fieldMappings.push(
+        { parameter: "nameField", bindingExpression: categoryField, sourceKey: "ds-1" },
+        { parameter: "valueField", bindingExpression: "value", sourceKey: "ds-1" }
       );
     }
 
@@ -588,9 +660,9 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
               </div>
 
               <Tabs defaultValue="trends" className="w-full">
-                <TabsList className="grid w-full grid-cols-4">
+                <TabsList className="grid w-full grid-cols-3 md:grid-cols-6">
                   {Object.entries(CHART_CATEGORIES).map(([key, cat]) => (
-                    <TabsTrigger key={key} value={key}>{cat.label}</TabsTrigger>
+                    <TabsTrigger key={key} value={key} className="text-xs md:text-sm">{cat.label}</TabsTrigger>
                   ))}
                 </TabsList>
                 {Object.entries(CHART_CATEGORIES).map(([key, cat]) => (

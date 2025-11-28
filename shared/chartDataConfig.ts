@@ -40,7 +40,7 @@ export interface DataSourceDefinition {
 export interface ChartTypeDefinition {
   key: string;
   label: string;
-  category: 'trends' | 'distribution' | 'comparison' | 'hierarchy' | 'kpi' | 'correlation';
+  category: 'trends' | 'distribution' | 'comparison' | 'hierarchy' | 'kpi' | 'correlation' | 'analysis' | 'network' | 'financial';
   description: string;
   icon: string;
   multiSeries: boolean;
@@ -87,7 +87,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'categoryId', label: 'Catégorie', field: 'categoryId', hierarchyLevel: 1 },
       { key: 'subcategoryId', label: 'Sous-catégorie', field: 'subcategoryId', hierarchyLevel: 2 },
     ],
-    compatibleCharts: ['line', 'bar', 'area', 'pie', 'donut', 'scatter', 'treemap', 'sunburst', 'gauge', 'funnel'],
+    compatibleCharts: ['line', 'bar', 'area', 'pie', 'donut', 'scatter', 'treemap', 'sunburst', 'gauge', 'funnel', 'radar', 'heatmap', 'effectScatter', 'boxplot', 'parallel', 'pictorialBar', 'themeRiver', 'tree', 'sankey'],
     granularities: ['day', 'week', 'month', 'year'],
   },
 
@@ -119,7 +119,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'categoryId', label: 'Catégorie', field: 'categoryId', hierarchyLevel: 1 },
       { key: 'subcategoryId', label: 'Sous-catégorie', field: 'subcategoryId', hierarchyLevel: 2 },
     ],
-    compatibleCharts: ['line', 'bar', 'area', 'pie', 'donut', 'treemap', 'sunburst', 'gauge'],
+    compatibleCharts: ['line', 'bar', 'area', 'pie', 'donut', 'treemap', 'sunburst', 'gauge', 'radar', 'heatmap', 'effectScatter', 'boxplot', 'themeRiver'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -157,7 +157,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'source', label: 'Source', field: 'source' },
       { key: 'categoryId', label: 'Catégorie', field: 'categoryId', hierarchyLevel: 1 },
     ],
-    compatibleCharts: ['line', 'bar', 'area', 'pie', 'donut', 'treemap', 'funnel', 'gauge'],
+    compatibleCharts: ['line', 'bar', 'area', 'pie', 'donut', 'treemap', 'funnel', 'gauge', 'sankey', 'effectScatter', 'boxplot', 'candlestick', 'pictorialBar', 'themeRiver'],
     granularities: ['day', 'week', 'month', 'year'],
   },
 
@@ -189,7 +189,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
     categoryFields: [
       { key: 'pointType', label: 'Type de points', field: 'pointType' },
     ],
-    compatibleCharts: ['line', 'bar', 'area', 'scatter', 'gauge'],
+    compatibleCharts: ['line', 'bar', 'area', 'scatter', 'gauge', 'radar', 'heatmap', 'effectScatter', 'boxplot', 'parallel'],
     granularities: ['day', 'week', 'month', 'session'],
   },
 
@@ -219,7 +219,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'dose', label: 'Dosage', field: 'dose' },
       { key: 'pointType', label: 'Type de points', field: 'pointType' },
     ],
-    compatibleCharts: ['line', 'bar', 'pie', 'donut', 'scatter', 'gauge'],
+    compatibleCharts: ['line', 'bar', 'pie', 'donut', 'scatter', 'gauge', 'radar', 'heatmap', 'boxplot', 'parallel'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -255,7 +255,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'name', label: 'Personne', field: 'name' },
       { key: 'currency', label: 'Devise', field: 'currency' },
     ],
-    compatibleCharts: ['bar', 'pie', 'donut', 'gauge', 'funnel', 'treemap'],
+    compatibleCharts: ['bar', 'pie', 'donut', 'gauge', 'funnel', 'treemap', 'candlestick', 'boxplot', 'pictorialBar'],
     granularities: ['day', 'week', 'month', 'year'],
   },
 
@@ -286,7 +286,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'isActive', label: 'Actif', field: 'isActive' },
       { key: 'isInfinite', label: 'Infini', field: 'isInfinite' },
     ],
-    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'gauge'],
+    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'gauge', 'radar', 'pictorialBar'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -311,7 +311,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'categoryId', label: 'Catégorie', field: 'categoryId', hierarchyLevel: 1 },
       { key: 'subcategoryId', label: 'Sous-catégorie', field: 'subcategoryId', hierarchyLevel: 2 },
     ],
-    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'sunburst'],
+    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'sunburst', 'radar', 'tree'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -329,7 +329,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
     categoryFields: [
       { key: 'currentStageId', label: 'Stade évolution', field: 'currentStageId' },
     ],
-    compatibleCharts: ['gauge', 'line', 'bar'],
+    compatibleCharts: ['gauge', 'line', 'bar', 'radar', 'effectScatter', 'pictorialBar'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -363,7 +363,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'status', label: 'Statut', field: 'status' },
       { key: 'outcomeLabel', label: 'Résultat', field: 'outcomeLabel' },
     ],
-    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'funnel'],
+    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'funnel', 'sankey', 'pictorialBar'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -381,7 +381,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
     categoryFields: [
       { key: 'name', label: 'Nom', field: 'name' },
     ],
-    compatibleCharts: ['bar', 'pie', 'donut', 'treemap'],
+    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'tree', 'graph', 'sunburst'],
     granularities: [],
   },
 
@@ -403,7 +403,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'rewardLabel', label: 'Récompense', field: 'rewardLabel' },
       { key: 'isExpired', label: 'Expiré', field: 'isExpired' },
     ],
-    compatibleCharts: ['bar', 'pie', 'donut'],
+    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'pictorialBar'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -424,7 +424,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'name', label: 'Nom', field: 'name' },
       { key: 'categoryId', label: 'Catégorie parente', field: 'categoryId' },
     ],
-    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'sunburst'],
+    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'sunburst', 'tree', 'graph'],
     granularities: ['day', 'week', 'month'],
   },
 };
@@ -579,6 +579,171 @@ export const CHART_TYPES: Record<string, ChartTypeDefinition> = {
     aggregationSupport: ['sum', 'count'],
     transformations: ['sequential_rates'],
   },
+
+  radar: {
+    key: 'radar',
+    label: 'Radar',
+    category: 'analysis',
+    description: 'Comparaison multi-dimensionnelle en toile d\'araignée',
+    icon: 'Radar',
+    multiSeries: true,
+    structure: '{ dimensions[], values[] }',
+    requiredFields: ['name', 'value'],
+    optionalFields: ['max', 'color', 'series'],
+    compatibleDataSources: ['tasks', 'sleep_sessions', 'medications', 'rewards', 'xp_stats'],
+    aggregationSupport: ['sum', 'avg', 'max'],
+    transformations: ['normalize_dimensions', 'group_by'],
+  },
+
+  heatmap: {
+    key: 'heatmap',
+    label: 'Carte de chaleur',
+    category: 'analysis',
+    description: 'Densité de données sur grille 2D',
+    icon: 'Grid',
+    multiSeries: false,
+    structure: '{ x, y, value }',
+    requiredFields: ['x', 'y', 'value'],
+    optionalFields: ['color', 'min', 'max'],
+    compatibleDataSources: ['tasks', 'calendar_events', 'sleep_sessions', 'medications'],
+    aggregationSupport: ['count', 'sum', 'avg'],
+    transformations: ['time_grid', 'category_grid'],
+  },
+
+  effectScatter: {
+    key: 'effectScatter',
+    label: 'Points animés',
+    category: 'trends',
+    description: 'Nuage de points avec effets visuels animés',
+    icon: 'Sparkles',
+    multiSeries: true,
+    structure: 'Axe X, Axe Y, Taille = valeur',
+    requiredFields: ['x', 'y'],
+    optionalFields: ['size', 'color', 'effectType'],
+    compatibleDataSources: ['tasks', 'sleep_sessions', 'wallet_transactions', 'xp_stats'],
+    aggregationSupport: ['sum', 'avg'],
+    transformations: ['normalization', 'ripple_effect'],
+  },
+
+  boxplot: {
+    key: 'boxplot',
+    label: 'Boîte à moustaches',
+    category: 'analysis',
+    description: 'Distribution statistique avec quartiles et outliers',
+    icon: 'AlignVerticalDistributeCenter',
+    multiSeries: true,
+    structure: '{ min, q1, median, q3, max, outliers[] }',
+    requiredFields: ['category', 'values'],
+    optionalFields: ['outliers', 'color'],
+    compatibleDataSources: ['tasks', 'sleep_sessions', 'wallet_transactions', 'medications'],
+    aggregationSupport: ['avg', 'min', 'max'],
+    transformations: ['quartile_calc', 'outlier_detection'],
+  },
+
+  candlestick: {
+    key: 'candlestick',
+    label: 'Chandelier',
+    category: 'financial',
+    description: 'Graphique financier avec ouverture/fermeture/min/max',
+    icon: 'CandlestickChart',
+    multiSeries: false,
+    structure: '{ date, open, close, high, low }',
+    requiredFields: ['date', 'open', 'close', 'high', 'low'],
+    optionalFields: ['volume', 'color'],
+    compatibleDataSources: ['wallet_transactions', 'debts'],
+    aggregationSupport: ['sum', 'avg'],
+    transformations: ['ohlc_aggregation', 'time_bucket'],
+  },
+
+  parallel: {
+    key: 'parallel',
+    label: 'Coordonnées parallèles',
+    category: 'analysis',
+    description: 'Visualisation multi-variables en axes parallèles',
+    icon: 'AlignVerticalJustifyCenter',
+    multiSeries: true,
+    structure: '{ dimensions[], values[][] }',
+    requiredFields: ['dimensions', 'values'],
+    optionalFields: ['color', 'lineStyle'],
+    compatibleDataSources: ['tasks', 'sleep_sessions', 'medications'],
+    aggregationSupport: ['avg'],
+    transformations: ['normalize_axes', 'filter_range'],
+  },
+
+  sankey: {
+    key: 'sankey',
+    label: 'Sankey',
+    category: 'network',
+    description: 'Flux et transferts entre nœuds',
+    icon: 'GitPullRequest',
+    multiSeries: false,
+    structure: '{ nodes[], links[source, target, value] }',
+    requiredFields: ['source', 'target', 'value'],
+    optionalFields: ['nodeColor', 'linkColor'],
+    compatibleDataSources: ['wallet_transactions', 'tasks', 'wheel_spins'],
+    aggregationSupport: ['sum', 'count'],
+    transformations: ['flow_aggregation', 'node_extraction'],
+  },
+
+  graph: {
+    key: 'graph',
+    label: 'Graphe de relations',
+    category: 'network',
+    description: 'Réseau de nœuds et connexions',
+    icon: 'Share2',
+    multiSeries: false,
+    structure: '{ nodes[], edges[] }',
+    requiredFields: ['nodes', 'edges'],
+    optionalFields: ['nodeSize', 'edgeWidth', 'layout'],
+    compatibleDataSources: ['tasks', 'categories', 'subcategories'],
+    aggregationSupport: ['count'],
+    transformations: ['force_layout', 'circular_layout'],
+  },
+
+  pictorialBar: {
+    key: 'pictorialBar',
+    label: 'Barres pictographiques',
+    category: 'comparison',
+    description: 'Barres avec symboles visuels représentatifs',
+    icon: 'ImageIcon',
+    multiSeries: true,
+    structure: 'Axe X = catégorie, Axe Y = valeur, Symbol',
+    requiredFields: ['x', 'y'],
+    optionalFields: ['symbol', 'symbolSize', 'color'],
+    compatibleDataSources: ['tasks', 'rewards', 'wallet_transactions', 'xp_stats'],
+    aggregationSupport: ['sum', 'count', 'avg'],
+    transformations: ['group_by', 'sort'],
+  },
+
+  themeRiver: {
+    key: 'themeRiver',
+    label: 'Rivière thématique',
+    category: 'trends',
+    description: 'Flux temporel multi-séries empilées',
+    icon: 'Waves',
+    multiSeries: true,
+    structure: '{ date, theme, value }',
+    requiredFields: ['date', 'theme', 'value'],
+    optionalFields: ['color'],
+    compatibleDataSources: ['tasks', 'wallet_transactions', 'calendar_events'],
+    aggregationSupport: ['sum', 'count'],
+    transformations: ['time_bucket', 'stack_themes'],
+  },
+
+  tree: {
+    key: 'tree',
+    label: 'Arborescence',
+    category: 'hierarchy',
+    description: 'Structure hiérarchique en arbre',
+    icon: 'GitBranch',
+    multiSeries: false,
+    structure: '{ name, children[] }',
+    requiredFields: ['name'],
+    optionalFields: ['value', 'children', 'collapsed'],
+    compatibleDataSources: ['categories', 'subcategories', 'tasks'],
+    aggregationSupport: ['count', 'sum'],
+    transformations: ['hierarchical_build', 'depth_limit'],
+  },
 };
 
 export const CHART_CATEGORIES = {
@@ -588,6 +753,9 @@ export const CHART_CATEGORIES = {
   hierarchy: { label: 'Hiérarchie', description: 'Structures imbriquées', icon: 'GitBranch' },
   kpi: { label: 'KPI', description: 'Indicateurs clés', icon: 'Target' },
   correlation: { label: 'Corrélation', description: 'Relations entre métriques', icon: 'Crosshair' },
+  analysis: { label: 'Analyse', description: 'Analyse statistique et multi-dimensionnelle', icon: 'BarChart' },
+  network: { label: 'Réseau', description: 'Relations et flux entre entités', icon: 'Share2' },
+  financial: { label: 'Financier', description: 'Graphiques de données financières', icon: 'TrendingUp' },
 };
 
 export const AGGREGATION_LABELS: Record<string, string> = {

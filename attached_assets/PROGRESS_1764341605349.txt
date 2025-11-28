@@ -1,0 +1,38 @@
+Donc les modifications apportés sont :
+
+1.Inclusion de toutes les datas Echart manquantes
+
+2. Toutes les combinaisons possibles générables via création de graph selon les limitations du graphique selectionné et la db comme source de data :
+
+GRAPHIQUES TEMPORELS (Trends)
+Line/Area : Tasks × Time, Sleep × Time, Medications × Time
+Candlestick : Wallet transactions (OHLC)
+ThemeRiver : Flux de tâches/sommeil sur timeline
+
+GRAPHIQUES DE DISTRIBUTION
+Pie/Donut : Répartition tâches par catégorie, dépenses par type
+Treemap/Sunburst : Hiérarchie catégories/sous-catégories
+Boxplot : Distribution qualité sommeil, durée tâches
+
+GRAPHIQUES DE CORRÉLATION
+Scatter/EffectScatter : Qualité sommeil vs Énergie journée
+Heatmap : Matrice tâches × catégories × temps
+Parallel : Métriques sommeil multidimensionnelles
+
+GRAPHIQUES RÉSEAU/GÉO
+Sankey : Flux budget (earn → spend)
+Graph : Relations catégories/sous-catégories
+Chord : Relations entre types de tâches
+
+GRAPHIQUES SPÉCIALISÉS
+Radar : Profil sommeil multidimensionnel
+PictorialBar : Récompenses avec icônes
+Gauge : KPIs XP, progression
+
+3. Modifications coté back-end ET front-end.
+
+Total fichiers modifiés:  4
+chartDataConfig.ts
+ChartResolver.ts
+DynamicChart.ts
+ChartWizard.ts

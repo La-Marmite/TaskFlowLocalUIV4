@@ -486,6 +486,331 @@ export default function DynamicChart({
         };
       }
 
+      case 'effectScatter': {
+        return {
+          ...baseOptions,
+          tooltip: { trigger: 'item' },
+          xAxis: { 
+            type: 'value',
+            name: echartsConfig.xAxisLabel || ''
+          },
+          yAxis: { 
+            type: 'value',
+            name: echartsConfig.yAxisLabel || ''
+          },
+          series: [{
+            name: getParam('label') || 'Données',
+            type: 'effectScatter',
+            symbolSize: (val: any) => Math.min(Math.max(val[2] || 10, 5), 50),
+            data: data.map(d => [
+              getValue(d, xField) || 0,
+              getValue(d, yField) || 0,
+              getValue(d, valueField) || 10
+            ]),
+            rippleEffect: {
+              brushType: 'stroke',
+              scale: 3
+            },
+            itemStyle: { 
+              color: echartsConfig.color || CHART_COLORS[0],
+              shadowBlur: 10,
+              shadowColor: 'rgba(0, 0, 0, 0.3)'
+            }
+          }]
+        };
+      }
+
+      case 'boxplot': {
+        const categories = Array.from(new Set(data.map(d => getValue(d, xField) || getValue(d, nameField))));
+        const boxplotData = categories.map(cat => {
+          const values = data
+            .filter(d => (getValue(d, xField) || getValue(d, nameField)) === cat)
+            .map(d => getValue(d, yField) || getValue(d, valueField) || 0)
+            .sort((a, b) => a - b);
+          
+          if (values.length === 0) return [0, 0, 0, 0, 0];
+          
+          const min = values[0];
+          const max = values[values.length - 1];
+          const q1 = values[Math.floor(values.length * 0.25)];
+          const median = values[Math.floor(values.length * 0.5)];
+          const q3 = values[Math.floor(values.length * 0.75)];
+          
+          return [min, q1, median, q3, max];
+        });
+
+        return {
+          ...baseOptions,
+          tooltip: { trigger: 'item' },
+          xAxis: {
+            type: 'category',
+            data: categories,
+            axisLabel: { rotate: echartsConfig.rotateLabels || 0 }
+          },
+          yAxis: {
+            type: 'value',
+            name: echartsConfig.yAxisLabel || ''
+          },
+          series: [{
+            name: getParam('label') || 'Distribution',
+            type: 'boxplot',
+            data: boxplotData,
+            itemStyle: { color: echartsConfig.color || CHART_COLORS[0] }
+          }]
+        };
+      }
+
+      case 'candlestick': {
+        const candleData = data.map(d => [
+          getValue(d, 'open') || 0,
+          getValue(d, 'close') || 0,
+          getValue(d, 'low') || getValue(d, 'high') || 0,
+          getValue(d, 'high') || getValue(d, 'low') || 0
+        ]);
+        const dates = data.map(d => getValue(d, xField) || getValue(d, 'date') || '');
+
+        return {
+          ...baseOptions,
+          tooltip: { trigger: 'axis' },
+          xAxis: {
+            type: 'category',
+            data: dates,
+            axisLabel: { rotate: echartsConfig.rotateLabels || 45 }
+          },
+          yAxis: {
+            type: 'value',
+            scale: true
+          },
+          series: [{
+            name: getParam('label') || 'OHLC',
+            type: 'candlestick',
+            data: candleData,
+            itemStyle: {
+              color: '#ec0000',
+              color0: '#00da3c',
+              borderColor: '#ec0000',
+              borderColor0: '#00da3c'
+            }
+          }]
+        };
+      }
+
+      case 'parallel': {
+        const dimensions = Object.keys(data[0] || {}).filter(k => typeof data[0][k] === 'number');
+        
+        return {
+          ...baseOptions,
+          parallelAxis: dimensions.map((dim, i) => ({
+            dim: i,
+            name: dim,
+            type: 'value'
+          })),
+          parallel: {
+            left: '5%',
+            right: '15%',
+            parallelAxisDefault: {
+              type: 'value',
+              nameLocation: 'end',
+              nameGap: 20
+            }
+          },
+          series: [{
+            type: 'parallel',
+            lineStyle: {
+              width: 1,
+              opacity: 0.5
+            },
+            data: data.map((d, i) => ({
+              value: dimensions.map(dim => getValue(d, dim) || 0),
+              lineStyle: { color: CHART_COLORS[i % CHART_COLORS.length] }
+            }))
+          }]
+        };
+      }
+
+      case 'sankey': {
+        const nodes: { name: string }[] = [];
+        const nodeSet = new Set<string>();
+        
+        data.forEach(d => {
+          const source = getValue(d, 'source') || getValue(d, xField);
+          const target = getValue(d, 'target') || getValue(d, yField);
+          if (source && !nodeSet.has(source)) {
+            nodeSet.add(source);
+            nodes.push({ name: source });
+          }
+          if (target && !nodeSet.has(target)) {
+            nodeSet.add(target);
+            nodes.push({ name: target });
+          }
+        });
+
+        const links = data.map(d => ({
+          source: getValue(d, 'source') || getValue(d, xField) || '',
+          target: getValue(d, 'target') || getValue(d, yField) || '',
+          value: getValue(d, valueField) || getValue(d, 'value') || 1
+        })).filter(l => l.source && l.target);
+
+        return {
+          ...baseOptions,
+          tooltip: { trigger: 'item' },
+          series: [{
+            type: 'sankey',
+            layout: 'none',
+            emphasis: { focus: 'adjacency' },
+            data: nodes,
+            links: links,
+            lineStyle: { color: 'gradient', curveness: 0.5 }
+          }]
+        };
+      }
+
+      case 'graph': {
+        const graphNodes = data.map((d, i) => ({
+          id: String(getValue(d, 'id') || getValue(d, nameField) || i),
+          name: getValue(d, nameField) || getValue(d, 'name') || `Node ${i + 1}`,
+          value: getValue(d, valueField) || 10,
+          symbolSize: Math.min(Math.max(getValue(d, valueField) || 20, 10), 50),
+          itemStyle: { color: CHART_COLORS[i % CHART_COLORS.length] }
+        }));
+
+        const graphLinks = data
+          .filter(d => getValue(d, 'source') && getValue(d, 'target'))
+          .map(d => ({
+            source: String(getValue(d, 'source')),
+            target: String(getValue(d, 'target'))
+          }));
+
+        return {
+          ...baseOptions,
+          tooltip: {},
+          series: [{
+            type: 'graph',
+            layout: echartsConfig.layout || 'force',
+            roam: true,
+            data: graphNodes,
+            links: graphLinks,
+            force: {
+              repulsion: 100,
+              edgeLength: 50
+            },
+            label: {
+              show: true,
+              position: 'right'
+            },
+            lineStyle: { 
+              curveness: 0.3,
+              opacity: 0.7
+            }
+          }]
+        };
+      }
+
+      case 'pictorialBar': {
+        const xValues = data.map(d => getValue(d, xField) || getValue(d, nameField) || '');
+        const yValues = data.map(d => getValue(d, yField) || getValue(d, valueField) || 0);
+        const maxVal = Math.max(...yValues, 1);
+
+        return {
+          ...baseOptions,
+          tooltip: { trigger: 'axis' },
+          xAxis: {
+            type: 'category',
+            data: xValues,
+            axisLabel: { rotate: echartsConfig.rotateLabels || 0 }
+          },
+          yAxis: {
+            type: 'value',
+            name: echartsConfig.yAxisLabel || ''
+          },
+          series: [{
+            name: getParam('label') || 'Données',
+            type: 'pictorialBar',
+            symbol: echartsConfig.symbol || 'roundRect',
+            symbolRepeat: true,
+            symbolSize: ['80%', 8],
+            symbolMargin: 2,
+            data: yValues.map((v, i) => ({
+              value: v,
+              symbolSize: ['80%', Math.max(6, (v / maxVal) * 10)],
+              itemStyle: { color: CHART_COLORS[i % CHART_COLORS.length] }
+            }))
+          }]
+        };
+      }
+
+      case 'themeRiver': {
+        const themes = Array.from(new Set(data.map(d => getValue(d, 'theme') || getValue(d, nameField))));
+        const riverData = data.map(d => [
+          getValue(d, xField) || getValue(d, 'date') || '',
+          getValue(d, valueField) || getValue(d, yField) || 0,
+          getValue(d, 'theme') || getValue(d, nameField) || ''
+        ]);
+
+        return {
+          ...baseOptions,
+          tooltip: { trigger: 'axis' },
+          singleAxis: {
+            type: 'time',
+            left: '5%',
+            right: '5%'
+          },
+          series: [{
+            type: 'themeRiver',
+            emphasis: { itemStyle: { shadowBlur: 20, shadowColor: 'rgba(0, 0, 0, 0.8)' } },
+            data: riverData,
+            label: { show: false }
+          }]
+        };
+      }
+
+      case 'tree': {
+        const buildTree = (items: any[], parentId: any = null): any[] => {
+          return items
+            .filter(item => getValue(item, 'parentId') === parentId)
+            .map((item, i) => ({
+              name: getValue(item, nameField) || getValue(item, 'name') || `Node ${i + 1}`,
+              value: getValue(item, valueField) || 1,
+              children: buildTree(items, getValue(item, 'id'))
+            }));
+        };
+
+        const treeData = data.length > 0 && getValue(data[0], 'parentId') !== undefined
+          ? buildTree(data)
+          : data.map((d, i) => ({
+              name: getValue(d, nameField) || getValue(d, xField) || `Node ${i + 1}`,
+              value: getValue(d, valueField) || getValue(d, yField) || 1,
+              children: []
+            }));
+
+        return {
+          ...baseOptions,
+          tooltip: { trigger: 'item' },
+          series: [{
+            type: 'tree',
+            data: treeData.length > 0 ? [{ name: 'Root', children: treeData }] : [],
+            top: '5%',
+            bottom: '5%',
+            layout: 'orthogonal',
+            symbol: 'emptyCircle',
+            symbolSize: 8,
+            orient: echartsConfig.orientation === 'vertical' ? 'TB' : 'LR',
+            label: {
+              position: 'left',
+              rotate: 0,
+              align: 'right',
+              fontSize: 11
+            },
+            leaves: {
+              label: { position: 'right', align: 'left' }
+            },
+            expandAndCollapse: true,
+            animationDuration: 550,
+            animationDurationUpdate: 750
+          }]
+        };
+      }
+
       default:
         return null;
     }

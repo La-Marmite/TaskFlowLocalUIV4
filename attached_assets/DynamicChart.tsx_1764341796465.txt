@@ -1,0 +1,466 @@
+import React, { useEffect, useState, useMemo } from 'react';
+import ReactECharts from 'echarts-for-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Loader2, MoreVertical, Maximize2, Pencil, Trash2 } from 'lucide-react';
+
+interface DynamicChartProps {
+  chartKey?: string;
+  chartTitle?: string;
+  className?: string;
+  previewData?: {
+    config: any;
+    dataset: any[];
+  };
+  onEdit?: () => void;
+  onDelete?: () => void;
+  onExpand?: () => void;
+}
+
+interface ResolvedChartData {
+  config: any;
+  dataset: any[];
+  echartsOptions: any;
+  metadata: {
+    totalRecords: number;
+    resolvedAt: string;
+    chartType: string;
+  };
+}
+
+const CHART_COLORS = [
+  '#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de',
+  '#3ba272', '#fc8452', '#9a60b4', '#ea7ccc', '#48b8d0'
+];
+
+export default function DynamicChart({ 
+  chartKey, 
+  chartTitle, 
+  className, 
+  previewData,
+  onEdit,
+  onDelete,
+  onExpand,
+}: DynamicChartProps) {
+  const [chartData, setChartData] = useState<ResolvedChartData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (previewData) {
+      // Pour le preview, on simule la structure ResolvedChartData
+      setChartData({
+        config: previewData.config,
+        dataset: previewData.dataset,
+        echartsOptions: null, // Seront générés côté frontend pour le preview
+        metadata: {
+          totalRecords: previewData.dataset.length,
+          resolvedAt: new Date().toISOString(),
+          chartType: previewData.config?.chartType || 'custom'
+        }
+      });
+      setLoading(false);
+      return;
+    }
+
+    if (!chartKey) {
+      setError("No chart key or preview data provided");
+      setLoading(false);
+      return;
+    }
+
+    async function loadChart() {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const dataRes = await fetch(`/api/charts/${chartKey}/data`);
+        if (!dataRes.ok) {
+          const errorText = await dataRes.text();
+          throw new Error(`Failed to load chart data: ${errorText}`);
+        }
+        
+        const resolvedData: ResolvedChartData = await dataRes.json();
+        setChartData(resolvedData);
+      } catch (err) {
+        console.error('Chart loading error:', err);
+        setError(err instanceof Error ? err.message : 'Unknown error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadChart();
+  }, [chartKey, previewData]);
+
+  const chartOptions = useMemo(() => {
+    if (!chartData) return null;
+
+    // Priorité 1: Utiliser les options ECharts générées par le backend
+    if (chartData.echartsOptions) {
+      return chartData.echartsOptions;
+    }
+
+    // Priorité 2: Génération côté frontend (pour preview/compatibilité)
+    const { config, dataset } = chartData;
+    const { chartType, parameters = {}, echartsConfig = {} } = config;
+    
+    const baseOptions: any = {
+      tooltip: { trigger: 'item' },
+      animation: true,
+      animationDuration: 500,
+      backgroundColor: 'transparent',
+    };
+
+    // Fonction utilitaire pour récupérer les valeurs des field mappings
+    const getMappedValue = (item: any, parameterKey: string) => {
+      const paramConfig = parameters[parameterKey];
+      if (!paramConfig) return null;
+      
+      // Essayer d'abord le binding direct
+      if (paramConfig.binding) {
+        return item[paramConfig.binding];
+      }
+      
+      // Fallback: chercher par clé de paramètre
+      return item[parameterKey];
+    };
+
+    switch (chartType) {
+      case 'line':
+      case 'bar':
+      case 'area': {
+        const isHorizontal = echartsConfig.orientation === 'horizontal';
+        const isStacked = echartsConfig.stacked;
+        const isSmooth = echartsConfig.smooth !== false;
+        
+        // Grouper par série si nécessaire
+        const seriesMap = new Map();
+        dataset.forEach(item => {
+          const seriesKey = item.seriesKey || item.seriesLabel || 'default';
+          if (!seriesMap.has(seriesKey)) {
+            seriesMap.set(seriesKey, []);
+          }
+          seriesMap.get(seriesKey).push(item);
+        });
+
+        const xValues = [...new Set(dataset.map(item => getMappedValue(item, 'x') || getMappedValue(item, 'xField')))];
+        
+        return {
+          ...baseOptions,
+          tooltip: { 
+            trigger: 'axis',
+            formatter: (params: any) => {
+              if (!Array.isArray(params) || params.length === 0) return '';
+              const p = params[0];
+              const value = Array.isArray(p.value) ? p.value[p.value.length - 1] : p.value;
+              return `<strong>${p.name}</strong><br/>${p.seriesName}: ${value}`;
+            }
+          },
+          legend: { 
+            show: echartsConfig.showLegend !== false,
+            data: Array.from(seriesMap.keys())
+          },
+          grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+          xAxis: {
+            type: isHorizontal ? 'value' : 'category',
+            data: isHorizontal ? undefined : xValues,
+            axisLabel: { 
+              rotate: echartsConfig.rotateLabels || 0,
+              fontSize: 11
+            }
+          },
+          yAxis: {
+            type: isHorizontal ? 'category' : 'value',
+            data: isHorizontal ? xValues : undefined,
+            name: isHorizontal ? '' : echartsConfig.yAxisLabel,
+            nameLocation: 'middle',
+            nameGap: 40,
+          },
+          series: Array.from(seriesMap.entries()).map(([seriesName, seriesData], index) => ({
+            name: seriesName,
+            type: chartType === 'area' ? 'line' : chartType,
+            data: seriesData.map(item => getMappedValue(item, 'y') || getMappedValue(item, 'yField')),
+            smooth: isSmooth,
+            stack: isStacked ? 'total' : undefined,
+            areaStyle: chartType === 'area' ? { opacity: 0.6 } : undefined,
+            itemStyle: { color: echartsConfig.color || CHART_COLORS[index % CHART_COLORS.length] },
+            emphasis: { focus: 'series' },
+          }))
+        };
+      }
+
+      case 'pie':
+      case 'donut': {
+        return {
+          ...baseOptions,
+          tooltip: {
+            trigger: 'item',
+            formatter: '{a} <br/>{b}: {c} ({d}%)'
+          },
+          legend: { 
+            show: echartsConfig.showLegend !== false,
+            orient: 'vertical',
+            left: 'left'
+          },
+          series: [{
+            name: parameters.label?.binding || 'Data',
+            type: 'pie',
+            radius: chartType === 'donut' ? ['40%', '70%'] : '50%',
+            data: dataset.map((item, index) => ({
+              name: getMappedValue(item, 'name') || getMappedValue(item, 'nameField') || `Item ${index + 1}`,
+              value: getMappedValue(item, 'value') || getMappedValue(item, 'valueField') || 0,
+              itemStyle: { color: CHART_COLORS[index % CHART_COLORS.length] }
+            })),
+            emphasis: {
+              itemStyle: {
+                shadowBlur: 10,
+                shadowOffsetX: 0,
+                shadowColor: 'rgba(0, 0, 0, 0.5)'
+              }
+            },
+            label: {
+              show: echartsConfig.showLabels !== false,
+              formatter: echartsConfig.showPercentage ? '{b}: {d}%' : '{b}: {c}'
+            },
+          }]
+        };
+      }
+
+      case 'gauge': {
+        const value = dataset[0] ? getMappedValue(dataset[0], 'value') || getMappedValue(dataset[0], 'valueField') : 0;
+        
+        return {
+          ...baseOptions,
+          series: [{
+            type: 'gauge',
+            min: echartsConfig.min || 0,
+            max: echartsConfig.max || 100,
+            progress: { show: true, width: 18 },
+            axisLine: { lineStyle: { width: 18 } },
+            axisTick: { show: false },
+            splitLine: { length: 15, lineStyle: { width: 2, color: '#999' } },
+            axisLabel: { distance: 25, color: '#999', fontSize: 12 },
+            anchor: { show: true, size: 25, itemStyle: { borderWidth: 2 } },
+            title: { show: false },
+            detail: {
+              valueAnimation: true,
+              fontSize: 24,
+              offsetCenter: [0, '0%'],
+              formatter: echartsConfig.unit ? `{value} ${echartsConfig.unit}` : '{value}'
+            },
+            data: [{ 
+              value,
+              name: parameters.label?.binding || '',
+            }]
+          }]
+        };
+      }
+
+      case 'radar': {
+        const indicators = dataset.map(item => ({
+          name: getMappedValue(item, 'name') || getMappedValue(item, 'indicator') || 'Indicator',
+          max: Math.max(...dataset.map(d => getMappedValue(d, 'value') || getMappedValue(d, 'valueField') || 0)) * 1.2
+        }));
+        
+        return {
+          ...baseOptions,
+          radar: {
+            indicator: indicators,
+            shape: echartsConfig.shape || 'polygon'
+          },
+          series: [{
+            type: 'radar',
+            data: [{
+              value: dataset.map(item => getMappedValue(item, 'value') || getMappedValue(item, 'valueField') || 0),
+              name: parameters.label?.binding || 'Data',
+              areaStyle: echartsConfig.fillArea ? { opacity: 0.3 } : undefined
+            }]
+          }]
+        };
+      }
+
+      case 'scatter': {
+        return {
+          ...baseOptions,
+          xAxis: { 
+            type: 'value',
+            name: echartsConfig.xAxisLabel || ''
+          },
+          yAxis: { 
+            type: 'value',
+            name: echartsConfig.yAxisLabel || ''
+          },
+          series: [{
+            name: parameters.label?.binding || 'Data',
+            type: 'scatter',
+            symbolSize: echartsConfig.symbolSize || 10,
+            data: dataset.map(item => [
+              getMappedValue(item, 'x') || getMappedValue(item, 'xField'),
+              getMappedValue(item, 'y') || getMappedValue(item, 'yField')
+            ]),
+          }]
+        };
+      }
+
+      case 'treemap': {
+        return {
+          ...baseOptions,
+          series: [{
+            type: 'treemap',
+            data: dataset.map((item, index) => ({
+              name: getMappedValue(item, 'name') || getMappedValue(item, 'nameField') || `Item ${index + 1}`,
+              value: getMappedValue(item, 'value') || getMappedValue(item, 'valueField') || 0,
+              itemStyle: { color: CHART_COLORS[index % CHART_COLORS.length] }
+            })),
+            label: { show: true },
+            breadcrumb: { show: echartsConfig.showBreadcrumb !== false }
+          }]
+        };
+      }
+
+      case 'funnel': {
+        return {
+          ...baseOptions,
+          series: [{
+            type: 'funnel',
+            sort: echartsConfig.sort || 'descending',
+            gap: 2,
+            label: { show: true },
+            data: dataset.map((item, index) => ({
+              name: getMappedValue(item, 'name') || getMappedValue(item, 'nameField') || `Step ${index + 1}`,
+              value: getMappedValue(item, 'value') || getMappedValue(item, 'valueField') || 0,
+            }))
+          }]
+        };
+      }
+
+      // Support basique pour les autres types de charts
+      case 'effectScatter':
+      case 'tree':
+      case 'sunburst':
+      case 'boxplot':
+      case 'candlestick':
+      case 'heatmap':
+      case 'map':
+      case 'parallel':
+      case 'lines':
+      case 'graph':
+      case 'sankey':
+      case 'pictorialBar':
+      case 'themeRiver':
+      case 'chord':
+        return {
+          ...baseOptions,
+          series: [{
+            type: chartType,
+            data: dataset,
+          }]
+        };
+
+      case 'custom':
+        return echartsConfig.option || baseOptions;
+
+      default:
+        return baseOptions;
+    }
+  }, [chartData]);
+
+  if (loading) {
+    return (
+      <Card className={className}>
+        <CardContent className="flex items-center justify-center h-64">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (error) {
+    return (
+      <Card className={className}>
+        <CardContent className="flex items-center justify-center h-64">
+          <p className="text-sm text-destructive">{error}</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!chartData) {
+    return null;
+  }
+
+  const title = chartTitle || chartData.config?.name;
+  const showControls = !previewData && (onEdit || onDelete || onExpand);
+
+  return (
+    <Card className={className}>
+      {title && (
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-lg">{title}</CardTitle>
+            {showControls && (
+              <div className="flex items-center gap-2">
+                {onExpand && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={onExpand}
+                  >
+                    <Maximize2 className="h-4 w-4" />
+                  </Button>
+                )}
+                {(onEdit || onDelete) && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {onEdit && (
+                        <DropdownMenuItem onClick={onEdit}>
+                          <Pencil className="h-4 w-4 mr-2" />
+                          Modifier
+                        </DropdownMenuItem>
+                      )}
+                      {onDelete && (
+                        <DropdownMenuItem onClick={onDelete} className="text-destructive">
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          Supprimer
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </div>
+            )}
+          </div>
+        </CardHeader>
+      )}
+      <CardContent className="h-64">
+        {chartOptions ? (
+          <ReactECharts
+            option={chartOptions}
+            style={{ height: '100%', width: '100%' }}
+            opts={{ renderer: 'canvas' }}
+            notMerge={true}
+          />
+        ) : (
+          <div className="flex items-center justify-center h-full">
+            <p className="text-sm text-muted-foreground">
+              {chartData.dataset.length === 0 ? 'Aucune donnée disponible' : 'Type de graphique non supporté'}
+            </p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
