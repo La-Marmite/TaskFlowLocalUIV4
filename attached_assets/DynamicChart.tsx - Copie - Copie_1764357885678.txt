@@ -1,0 +1,734 @@
+import React, { useEffect, useState, useMemo } from 'react';
+import ReactECharts from 'echarts-for-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Loader2, MoreVertical, Maximize2, Pencil, Trash2 } from 'lucide-react';
+
+interface DynamicChartProps {
+  chartKey?: string;
+  chartTitle?: string;
+  className?: string;
+  previewData?: {
+    config: any;
+    dataset: any[];
+  };
+  onEdit?: () => void;
+  onDelete?: () => void;
+  onExpand?: () => void;
+}
+
+interface ResolvedChartData {
+  config: any;
+  dataset: any[];
+  echartsOptions: any;
+  metadata: {
+    totalRecords: number;
+    resolvedAt: string;
+    chartType: string;
+  };
+}
+
+const CHART_COLORS = [
+  '#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de',
+  '#3ba272', '#fc8452', '#9a60b4', '#ea7ccc', '#48b8d0'
+];
+
+export default function DynamicChart({ 
+  chartKey, 
+  chartTitle, 
+  className, 
+  previewData,
+  onEdit,
+  onDelete,
+  onExpand,
+}: DynamicChartProps) {
+  const [chartData, setChartData] = useState<ResolvedChartData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (previewData) {
+      // Pour le preview, on simule la structure ResolvedChartData
+      setChartData({
+        config: previewData.config,
+        dataset: previewData.dataset,
+        echartsOptions: null, // Seront générés côté frontend pour le preview
+        metadata: {
+          totalRecords: previewData.dataset.length,
+          resolvedAt: new Date().toISOString(),
+          chartType: previewData.config?.chartType || 'custom'
+        }
+      });
+      setLoading(false);
+      return;
+    }
+
+    if (!chartKey) {
+      setError("No chart key or preview data provided");
+      setLoading(false);
+      return;
+    }
+
+    async function loadChart() {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const dataRes = await fetch(`/api/charts/${chartKey}/data`);
+        if (!dataRes.ok) {
+          const errorText = await dataRes.text();
+          throw new Error(`Failed to load chart data: ${errorText}`);
+        }
+        
+        const resolvedData: ResolvedChartData = await dataRes.json();
+        setChartData(resolvedData);
+      } catch (err) {
+        console.error('Chart loading error:', err);
+        setError(err instanceof Error ? err.message : 'Unknown error');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadChart();
+  }, [chartKey, previewData]);
+
+  // Fonction utilitaire pour grouper les données par série
+  const groupDataBySeries = (dataset: any[]) => {
+    const seriesMap = new Map();
+    
+    dataset.forEach(item => {
+      // Utiliser seriesLabel si disponible, sinon seriesKey, sinon 'default'
+      const seriesKey = item.seriesLabel || item.seriesKey || 'default';
+      if (!seriesMap.has(seriesKey)) {
+        seriesMap.set(seriesKey, []);
+      }
+      seriesMap.get(seriesKey).push(item);
+    });
+    
+    return seriesMap;
+  };
+
+  // Fonction utilitaire pour récupérer les couleurs des séries
+  const getSeriesColors = (seriesCount: number, echartsConfig: any = {}) => {
+    // Si des couleurs spécifiques sont définies dans la config, les utiliser
+    if (echartsConfig.seriesColors && typeof echartsConfig.seriesColors === 'object') {
+      const colors = Object.values(echartsConfig.seriesColors);
+      if (colors.length >= seriesCount) {
+        return colors.slice(0, seriesCount);
+      }
+    }
+    
+    // Sinon utiliser les couleurs par défaut
+    const colors: string[] = [];
+    for (let i = 0; i < seriesCount; i++) {
+      colors.push(CHART_COLORS[i % CHART_COLORS.length]);
+    }
+    return colors;
+  };
+
+  // Fonction utilitaire pour récupérer les valeurs des field mappings
+  const getMappedValue = (item: any, parameterKey: string, parameters: any) => {
+    const paramConfig = parameters[parameterKey];
+    if (!paramConfig) return null;
+    
+    // Essayer d'abord le binding direct
+    if (paramConfig.binding) {
+      return item[paramConfig.binding];
+    }
+    
+    // Fallback: chercher par clé de paramètre
+    return item[parameterKey];
+  };
+
+  // Fonction pour aligner les données de toutes les séries sur les mêmes valeurs X
+  const alignSeriesData = (seriesMap: Map<string, any[]>, xField: string, yField: string) => {
+    // Récupérer toutes les valeurs X uniques de toutes les séries
+    const allXValues = new Set<string>();
+    seriesMap.forEach(seriesData => {
+      seriesData.forEach(item => {
+        const xValue = item[xField];
+        if (xValue !== undefined && xValue !== null) {
+          allXValues.add(xValue.toString());
+        }
+      });
+    });
+    
+    const sortedXValues = Array.from(allXValues).sort();
+    
+    // Pour chaque série, créer un tableau aligné avec toutes les valeurs X
+    const alignedSeries: Map<string, any[]> = new Map();
+    
+    seriesMap.forEach((seriesData, seriesName) => {
+      const alignedData = sortedXValues.map(xValue => {
+        // Trouver l'item correspondant à cette valeur X
+        const matchingItem = seriesData.find(item => 
+          item[xField]?.toString() === xValue
+        );
+        
+        return matchingItem ? matchingItem[yField] || 0 : 0;
+      });
+      
+      alignedSeries.set(seriesName, alignedData);
+    });
+    
+    return {
+      xValues: sortedXValues,
+      alignedSeries
+    };
+  };
+
+  const chartOptions = useMemo(() => {
+    if (!chartData) return null;
+
+    // Priorité 1: Utiliser les options ECharts générées par le backend
+    if (chartData.echartsOptions) {
+      return chartData.echartsOptions;
+    }
+
+    // Priorité 2: Génération côté frontend (pour preview/compatibilité)
+    const { config, dataset } = chartData;
+    const { chartType, parameters = {}, echartsConfig = {} } = config;
+    
+    const baseOptions: any = {
+      tooltip: { trigger: 'item' },
+      animation: true,
+      animationDuration: 500,
+      backgroundColor: 'transparent',
+    };
+
+    switch (chartType) {
+      case 'line':
+      case 'bar':
+      case 'area': {
+        const isHorizontal = echartsConfig.orientation === 'horizontal';
+        const isStacked = echartsConfig.stacked;
+        const isSmooth = echartsConfig.smooth !== false;
+        
+        // Grouper les données par série
+        const seriesMap = groupDataBySeries(dataset);
+        const seriesCount = seriesMap.size;
+        const seriesColors = getSeriesColors(seriesCount, echartsConfig);
+        
+        // Déterminer les champs X et Y selon l'orientation
+        const xField = isHorizontal ? 'y' : 'x';
+        const yField = isHorizontal ? 'x' : 'y';
+        
+        // Aligner les données de toutes les séries
+        const { xValues, alignedSeries } = alignSeriesData(seriesMap, xField, yField);
+        
+        return {
+          ...baseOptions,
+          tooltip: { 
+            trigger: 'axis',
+            formatter: (params: any) => {
+              if (!Array.isArray(params) || params.length === 0) return '';
+              
+              let result = `<strong>${params[0].name}</strong><br/>`;
+              params.forEach((param: any) => {
+                const value = Array.isArray(param.value) ? param.value[param.value.length - 1] : param.value;
+                const marker = `<span style="display:inline-block;margin-right:5px;border-radius:10px;width:10px;height:10px;background-color:${param.color}"></span>`;
+                result += `${marker}${param.seriesName}: ${value}<br/>`;
+              });
+              return result;
+            }
+          },
+          legend: { 
+            show: echartsConfig.showLegend !== false && seriesCount > 1,
+            data: Array.from(seriesMap.keys())
+          },
+          grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+          xAxis: {
+            type: isHorizontal ? 'value' : 'category',
+            data: isHorizontal ? undefined : xValues,
+            axisLabel: { 
+              rotate: echartsConfig.rotateLabels || 0,
+              fontSize: 11
+            },
+            name: isHorizontal ? '' : echartsConfig.xAxisLabel,
+          },
+          yAxis: {
+            type: isHorizontal ? 'category' : 'value',
+            data: isHorizontal ? xValues : undefined,
+            name: isHorizontal ? '' : echartsConfig.yAxisLabel,
+            nameLocation: 'middle',
+            nameGap: 40,
+            axisLabel: {
+              formatter: echartsConfig.yAxisUnit ? `{value} ${echartsConfig.yAxisUnit}` : '{value}'
+            }
+          },
+          series: Array.from(alignedSeries.entries()).map(([seriesName, seriesData], index) => ({
+            name: seriesName,
+            type: chartType === 'area' ? 'line' : chartType,
+            data: seriesData,
+            smooth: isSmooth,
+            stack: isStacked ? 'total' : undefined,
+            areaStyle: chartType === 'area' ? { opacity: 0.6 } : undefined,
+            itemStyle: { color: seriesColors[index] },
+            lineStyle: chartType === 'line' || chartType === 'area' ? { color: seriesColors[index] } : undefined,
+            emphasis: { focus: 'series' },
+            label: {
+              show: echartsConfig.showValues,
+              position: 'top',
+              formatter: echartsConfig.yAxisUnit ? `{c} ${echartsConfig.yAxisUnit}` : '{c}'
+            }
+          }))
+        };
+      }
+
+      case 'pie':
+      case 'donut': {
+        // Pour les graphiques circulaires, on peut avoir plusieurs séries
+        const seriesMap = groupDataBySeries(dataset);
+        const seriesCount = seriesMap.size;
+        const seriesColors = getSeriesColors(seriesCount, echartsConfig);
+        
+        // Si plusieurs séries, créer un graphique par série
+        if (seriesCount > 1) {
+          const seriesArray = Array.from(seriesMap.entries());
+          
+          return {
+            ...baseOptions,
+            tooltip: {
+              trigger: 'item',
+              formatter: '{a} <br/>{b}: {c} ({d}%)'
+            },
+            legend: { 
+              show: echartsConfig.showLegend !== false,
+              orient: 'vertical',
+              left: 'left'
+            },
+            series: seriesArray.map(([seriesName, seriesData], seriesIndex) => ({
+              name: seriesName,
+              type: 'pie',
+              radius: chartType === 'donut' 
+                ? [`${40 + seriesIndex * 10}%`, `${70 + seriesIndex * 10}%`]
+                : `${50 + seriesIndex * 10}%`,
+              center: [`${25 + seriesIndex * 25}%`, '50%'],
+              data: seriesData.map((item, index) => ({
+                name: getMappedValue(item, 'name', parameters) || `Item ${index + 1}`,
+                value: getMappedValue(item, 'value', parameters) || 0,
+                itemStyle: { color: seriesColors[seriesIndex] }
+              })),
+              emphasis: {
+                itemStyle: {
+                  shadowBlur: 10,
+                  shadowOffsetX: 0,
+                  shadowColor: 'rgba(0, 0, 0, 0.5)'
+                }
+              },
+              label: {
+                show: echartsConfig.showLabels !== false,
+                formatter: echartsConfig.showPercentage ? '{b}: {d}%' : '{b}: {c}'
+              },
+            }))
+          };
+        } else {
+          // Une seule série - affichage normal
+          const seriesData = dataset.length > 0 ? Array.from(seriesMap.values())[0] : dataset;
+          
+          return {
+            ...baseOptions,
+            tooltip: {
+              trigger: 'item',
+              formatter: '{a} <br/>{b}: {c} ({d}%)'
+            },
+            legend: { 
+              show: echartsConfig.showLegend !== false,
+              orient: 'vertical',
+              left: 'left'
+            },
+            series: [{
+              name: parameters.label?.binding || 'Data',
+              type: 'pie',
+              radius: chartType === 'donut' ? ['40%', '70%'] : '50%',
+              data: seriesData.map((item, index) => ({
+                name: getMappedValue(item, 'name', parameters) || `Item ${index + 1}`,
+                value: getMappedValue(item, 'value', parameters) || 0,
+                itemStyle: { color: CHART_COLORS[index % CHART_COLORS.length] }
+              })),
+              emphasis: {
+                itemStyle: {
+                  shadowBlur: 10,
+                  shadowOffsetX: 0,
+                  shadowColor: 'rgba(0, 0, 0, 0.5)'
+                }
+              },
+              label: {
+                show: echartsConfig.showLabels !== false,
+                formatter: echartsConfig.showPercentage ? '{b}: {d}%' : '{b}: {c}'
+              },
+            }]
+          };
+        }
+      }
+
+      case 'gauge': {
+        // Pour les gauges, on peut afficher plusieurs valeurs
+        const seriesMap = groupDataBySeries(dataset);
+        const seriesCount = seriesMap.size;
+        
+        if (seriesCount > 1) {
+          // Multiple gauges - les afficher côte à côte
+          const seriesArray = Array.from(seriesMap.entries());
+          
+          return {
+            ...baseOptions,
+            series: seriesArray.map(([seriesName, seriesData], index) => {
+              const value = seriesData[0] ? getMappedValue(seriesData[0], 'value', parameters) || 0 : 0;
+              
+              return {
+                type: 'gauge',
+                min: echartsConfig.min || 0,
+                max: echartsConfig.max || 100,
+                center: [`${25 + index * 50}%`, '55%'],
+                radius: '30%',
+                progress: { show: true, width: 12 },
+                axisLine: { lineStyle: { width: 12 } },
+                axisTick: { show: false },
+                splitLine: { length: 12, lineStyle: { width: 2, color: '#999' } },
+                axisLabel: { distance: 20, color: '#999', fontSize: 10 },
+                anchor: { show: true, size: 18, itemStyle: { borderWidth: 2 } },
+                title: { 
+                  show: true,
+                  offsetCenter: [0, '30%'],
+                  fontSize: 12
+                },
+                detail: {
+                  valueAnimation: true,
+                  fontSize: 16,
+                  offsetCenter: [0, '0%'],
+                  formatter: echartsConfig.unit ? `{value} ${echartsConfig.unit}` : '{value}'
+                },
+                data: [{ 
+                  value,
+                  name: seriesName,
+                }]
+              };
+            })
+          };
+        } else {
+          // Gauge simple
+          const value = dataset[0] ? getMappedValue(dataset[0], 'value', parameters) || 0 : 0;
+          
+          return {
+            ...baseOptions,
+            series: [{
+              type: 'gauge',
+              min: echartsConfig.min || 0,
+              max: echartsConfig.max || 100,
+              progress: { show: true, width: 18 },
+              axisLine: { lineStyle: { width: 18 } },
+              axisTick: { show: false },
+              splitLine: { length: 15, lineStyle: { width: 2, color: '#999' } },
+              axisLabel: { distance: 25, color: '#999', fontSize: 12 },
+              anchor: { show: true, size: 25, itemStyle: { borderWidth: 2 } },
+              title: { show: false },
+              detail: {
+                valueAnimation: true,
+                fontSize: 24,
+                offsetCenter: [0, '0%'],
+                formatter: echartsConfig.unit ? `{value} ${echartsConfig.unit}` : '{value}'
+              },
+              data: [{ 
+                value,
+                name: parameters.label?.binding || '',
+              }]
+            }]
+          };
+        }
+      }
+
+      case 'radar': {
+        const seriesMap = groupDataBySeries(dataset);
+        const seriesCount = seriesMap.size;
+        const seriesColors = getSeriesColors(seriesCount, echartsConfig);
+        
+        // Récupérer tous les indicateurs uniques
+        const allIndicators = new Set<string>();
+        dataset.forEach(item => {
+          const indicator = getMappedValue(item, 'indicator', parameters);
+          if (indicator) allIndicators.add(indicator);
+        });
+        
+        const indicators = Array.from(allIndicators).map(name => ({
+          name,
+          max: Math.max(...dataset.map(d => getMappedValue(d, 'value', parameters) || 0)) * 1.2
+        }));
+        
+        return {
+          ...baseOptions,
+          radar: {
+            indicator: indicators,
+            shape: echartsConfig.shape || 'polygon'
+          },
+          series: Array.from(seriesMap.entries()).map(([seriesName, seriesData], index) => ({
+            name: seriesName,
+            type: 'radar',
+            data: [{
+              value: indicators.map(indicator => {
+                const item = seriesData.find(d => 
+                  getMappedValue(d, 'indicator', parameters) === indicator.name
+                );
+                return item ? getMappedValue(item, 'value', parameters) || 0 : 0;
+              }),
+              name: seriesName,
+              areaStyle: echartsConfig.fillArea ? { opacity: 0.3 } : undefined,
+              itemStyle: { color: seriesColors[index] },
+              lineStyle: { color: seriesColors[index] }
+            }]
+          }))
+        };
+      }
+
+      case 'scatter': {
+        const seriesMap = groupDataBySeries(dataset);
+        const seriesCount = seriesMap.size;
+        const seriesColors = getSeriesColors(seriesCount, echartsConfig);
+        
+        return {
+          ...baseOptions,
+          xAxis: { 
+            type: 'value',
+            name: echartsConfig.xAxisLabel || ''
+          },
+          yAxis: { 
+            type: 'value',
+            name: echartsConfig.yAxisLabel || ''
+          },
+          series: Array.from(seriesMap.entries()).map(([seriesName, seriesData], index) => ({
+            name: seriesName,
+            type: 'scatter',
+            symbolSize: echartsConfig.symbolSize || 10,
+            data: seriesData.map(item => [
+              getMappedValue(item, 'x', parameters),
+              getMappedValue(item, 'y', parameters)
+            ]),
+            itemStyle: { color: seriesColors[index] }
+          }))
+        };
+      }
+
+      case 'treemap': {
+        const seriesMap = groupDataBySeries(dataset);
+        
+        if (seriesMap.size > 1) {
+          // Pour plusieurs séries, créer un treemap par série
+          return {
+            ...baseOptions,
+            series: Array.from(seriesMap.entries()).map(([seriesName, seriesData], index) => ({
+              name: seriesName,
+              type: 'treemap',
+              data: seriesData.map((item, itemIndex) => ({
+                name: getMappedValue(item, 'name', parameters) || `Item ${itemIndex + 1}`,
+                value: getMappedValue(item, 'value', parameters) || 0,
+                itemStyle: { color: CHART_COLORS[(index * 5 + itemIndex) % CHART_COLORS.length] }
+              })),
+              label: { show: true },
+              breadcrumb: { show: echartsConfig.showBreadcrumb !== false }
+            }))
+          };
+        } else {
+          // Treemap simple
+          return {
+            ...baseOptions,
+            series: [{
+              type: 'treemap',
+              data: dataset.map((item, index) => ({
+                name: getMappedValue(item, 'name', parameters) || `Item ${index + 1}`,
+                value: getMappedValue(item, 'value', parameters) || 0,
+                itemStyle: { color: CHART_COLORS[index % CHART_COLORS.length] }
+              })),
+              label: { show: true },
+              breadcrumb: { show: echartsConfig.showBreadcrumb !== false }
+            }]
+          };
+        }
+      }
+
+      case 'funnel': {
+        const seriesMap = groupDataBySeries(dataset);
+        const seriesCount = seriesMap.size;
+        const seriesColors = getSeriesColors(seriesCount, echartsConfig);
+        
+        if (seriesCount > 1) {
+          // Plusieurs séries - afficher côte à côte
+          return {
+            ...baseOptions,
+            series: Array.from(seriesMap.entries()).map(([seriesName, seriesData], index) => ({
+              name: seriesName,
+              type: 'funnel',
+              sort: echartsConfig.sort || 'descending',
+              gap: 2,
+              left: `${index * (100 / seriesCount)}%`,
+              width: `${90 / seriesCount}%`,
+              label: { show: true },
+              data: seriesData.map((item, itemIndex) => ({
+                name: getMappedValue(item, 'name', parameters) || `Step ${itemIndex + 1}`,
+                value: getMappedValue(item, 'value', parameters) || 0,
+                itemStyle: { color: seriesColors[index] }
+              }))
+            }))
+          };
+        } else {
+          // Funnel simple
+          return {
+            ...baseOptions,
+            series: [{
+              type: 'funnel',
+              sort: echartsConfig.sort || 'descending',
+              gap: 2,
+              label: { show: true },
+              data: dataset.map((item, index) => ({
+                name: getMappedValue(item, 'name', parameters) || `Step ${index + 1}`,
+                value: getMappedValue(item, 'value', parameters) || 0,
+              }))
+            }]
+          };
+        }
+      }
+
+      // Support basique pour les autres types de charts avec multi-séries
+      case 'effectScatter':
+      case 'tree':
+      case 'sunburst':
+      case 'boxplot':
+      case 'candlestick':
+      case 'heatmap':
+      case 'map':
+      case 'parallel':
+      case 'lines':
+      case 'graph':
+      case 'sankey':
+      case 'pictorialBar':
+      case 'themeRiver':
+      case 'chord': {
+        const seriesMap = groupDataBySeries(dataset);
+        const seriesCount = seriesMap.size;
+        
+        if (seriesCount > 1) {
+          return {
+            ...baseOptions,
+            series: Array.from(seriesMap.entries()).map(([seriesName, seriesData]) => ({
+              name: seriesName,
+              type: chartType,
+              data: seriesData,
+            }))
+          };
+        } else {
+          return {
+            ...baseOptions,
+            series: [{
+              type: chartType,
+              data: dataset,
+            }]
+          };
+        }
+      }
+
+      case 'custom':
+        return echartsConfig.option || baseOptions;
+
+      default:
+        return baseOptions;
+    }
+  }, [chartData]);
+
+  if (loading) {
+    return (
+      <Card className={className}>
+        <CardContent className="flex items-center justify-center h-64">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (error) {
+    return (
+      <Card className={className}>
+        <CardContent className="flex items-center justify-center h-64">
+          <p className="text-sm text-destructive">{error}</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!chartData) {
+    return null;
+  }
+
+  const title = chartTitle || chartData.config?.name;
+  const showControls = !previewData && (onEdit || onDelete || onExpand);
+
+  return (
+    <Card className={className}>
+      {title && (
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-lg">{title}</CardTitle>
+            {showControls && (
+              <div className="flex items-center gap-2">
+                {onExpand && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={onExpand}
+                  >
+                    <Maximize2 className="h-4 w-4" />
+                  </Button>
+                )}
+                {(onEdit || onDelete) && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {onEdit && (
+                        <DropdownMenuItem onClick={onEdit}>
+                          <Pencil className="h-4 w-4 mr-2" />
+                          Modifier
+                        </DropdownMenuItem>
+                      )}
+                      {onDelete && (
+                        <DropdownMenuItem onClick={onDelete} className="text-destructive">
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          Supprimer
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </div>
+            )}
+          </div>
+        </CardHeader>
+      )}
+      <CardContent className="h-64">
+        {chartOptions ? (
+          <ReactECharts
+            option={chartOptions}
+            style={{ height: '100%', width: '100%' }}
+            opts={{ renderer: 'canvas' }}
+            notMerge={true}
+          />
+        ) : (
+          <div className="flex items-center justify-center h-full">
+            <p className="text-sm text-muted-foreground">
+              {chartData.dataset.length === 0 ? 'Aucune donnée disponible' : 'Type de graphique non supporté'}
+            </p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

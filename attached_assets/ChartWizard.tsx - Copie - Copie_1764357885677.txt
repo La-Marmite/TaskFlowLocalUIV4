@@ -1,0 +1,1847 @@
+import { useState, useEffect } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { queryClient } from "@/lib/queryClient";
+import { ArrowLeft, ArrowRight, Check, Loader2, Plus, X } from "lucide-react";
+import DynamicChart from "./DynamicChart";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Switch } from "@/components/ui/switch";
+import { Slider } from "@/components/ui/slider";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+// Import des configurations centralisées
+import { 
+  DATA_SOURCES, 
+  CHART_TYPES, 
+  CHART_CATEGORIES,
+  type MetricDefinition,
+  type FilterDefinition,
+  type CategoryFieldDefinition
+} from "@shared/chartDataConfig";
+
+interface ChartWizardProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  chartId?: string | null;
+  onSuccess?: () => void;
+}
+
+// Flatten pour l'accès facile
+const ALL_CHART_TYPES = Object.values(CHART_TYPES);
+
+// Options spécifiques par type de graphique
+interface ChartSpecificOptions {
+  // Line/Bar/Area
+  orientation?: "vertical" | "horizontal";
+  stacked?: boolean;
+  smooth?: boolean;
+  showValues?: boolean;
+  rotateLabels?: number;
+  color?: string;
+  yAxisLabel?: string;
+  yAxisUnit?: string;
+  timeInterval?: string;
+  // Pie/Donut
+  showLabels?: boolean;
+  showPercentage?: boolean;
+  showLegend?: boolean;
+  // Gauge
+  min?: number;
+  max?: number;
+  unit?: string;
+  // Radar
+  shape?: "polygon" | "circle";
+  fillArea?: boolean;
+  // Heatmap
+  colors?: string[];
+  // Funnel
+  sort?: "descending" | "ascending" | "none";
+  // Treemap/Sunburst
+  showBreadcrumb?: boolean;
+  // Scatter
+  symbolSize?: number;
+  xAxisLabel?: string;
+  // Custom
+  option?: any;
+}
+
+// Configuration d'une série de données
+interface SeriesConfig {
+  id: string;
+  dataSource: string;
+  metric: string;
+  aggregation: string;
+  color: string;
+}
+
+const DEFAULT_COLORS = [
+  "#5470c6", "#91cc75", "#fac858", "#ee6666", "#73c0de",
+  "#3ba272", "#fc8452", "#9a60b4", "#ea7ccc", "#48b8d0"
+];
+
+export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: ChartWizardProps) {
+  const [step, setStep] = useState(1);
+  const { toast } = useToast();
+
+  // Step 1: Basic info
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [chartType, setChartType] = useState<string>("line");
+  const [isVisible, setIsVisible] = useState(true);
+
+  // Step 2: Data configuration - MULTI-SOURCES
+  const [series, setSeries] = useState<SeriesConfig[]>([
+    { id: '1', dataSource: "tasks", metric: "", aggregation: "sum", color: DEFAULT_COLORS[0] }
+  ]);
+  const [timeInterval, setTimeInterval] = useState<string>("week");
+  const [categoryField, setCategoryField] = useState<string>("");
+  const [filters, setFilters] = useState<any>({});
+
+  // Step 3: Chart-specific options
+  const [chartOptions, setChartOptions] = useState<ChartSpecificOptions>({
+    orientation: "vertical",
+    stacked: false,
+    smooth: true,
+    showValues: false,
+    rotateLabels: 0,
+    color: DEFAULT_COLORS[0],
+    yAxisLabel: "",
+    yAxisUnit: "",
+    timeInterval: "week",
+    showLabels: true,
+    showPercentage: true,
+    showLegend: true,
+    min: 0,
+    max: 100,
+    unit: "",
+    shape: "polygon",
+    fillArea: true,
+    sort: "descending",
+    showBreadcrumb: true,
+    symbolSize: 10,
+    xAxisLabel: "",
+  });
+
+  // Preview
+  const [previewData, setPreviewData] = useState<any>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+
+  // Récupérer les données dynamiques pour les filtres
+  const { data: categories } = useQuery<{ id: number; name: string }[]>({
+    queryKey: ["/api/categories"],
+    enabled: open && series.some(s => ["tasks", "calendar_events", "notes"].includes(s.dataSource)),
+  });
+
+  const { data: medicationTypes } = useQuery<{ id: number; name: string }[]>({
+    queryKey: ["/api/medication-types"],
+    enabled: open && series.some(s => s.dataSource === "medications"),
+  });
+
+  // Helper functions pour accéder aux configurations
+  const getDataSource = (sourceKey: string) => DATA_SOURCES[sourceKey];
+  const getCurrentChartType = () => CHART_TYPES[chartType];
+  const getMetrics = (sourceKey: string) => getDataSource(sourceKey)?.metrics || [];
+  const getCategoryFields = (sourceKey: string) => getDataSource(sourceKey)?.categoryFields || [];
+  const getFilters = (sourceKey: string) => getDataSource(sourceKey)?.filters || [];
+  const getDateField = (sourceKey: string) => getDataSource(sourceKey)?.dateField || "createdAt";
+
+  // Déterminer la configuration nécessaire basée sur le type de graphique
+  const getChartCategory = () => {
+    const chartDef = CHART_TYPES[chartType];
+    return chartDef?.category || 'trends';
+  };
+
+  const needsTemporalConfig = ['line', 'bar', 'area', 'candlestick', 'themeRiver'].includes(chartType);
+  const needsDistributionConfig = ['pie', 'donut', 'treemap', 'sunburst', 'boxplot', 'funnel'].includes(chartType);
+  const needsCorrelationConfig = ['scatter', 'effectScatter', 'heatmap', 'parallel'].includes(chartType);
+  const needsNetworkConfig = ['sankey', 'graph', 'chord'].includes(chartType);
+  const needsSpecializedConfig = ['radar', 'gauge', 'pictorialBar'].includes(chartType);
+
+  // Gestion des séries
+  const addSeries = () => {
+    const newId = String(series.length + 1);
+    const newColor = DEFAULT_COLORS[series.length % DEFAULT_COLORS.length];
+    setSeries(prev => [...prev, { 
+      id: newId, 
+      dataSource: "tasks", 
+      metric: "", 
+      aggregation: "sum", 
+      color: newColor 
+    }]);
+  };
+
+  const removeSeries = (id: string) => {
+    if (series.length > 1) {
+      setSeries(prev => prev.filter(s => s.id !== id));
+    }
+  };
+
+  const updateSeries = (id: string, updates: Partial<SeriesConfig>) => {
+    setSeries(prev => prev.map(s => s.id === id ? { ...s, ...updates } : s));
+  };
+
+  // Validation
+  const canGoNext = () => {
+    if (step === 1) return name.trim() !== "" && chartType !== "";
+    if (step === 2) {
+      // Vérifier que chaque série a une configuration valide
+      const allSeriesValid = series.every(serie => {
+        if (!serie.dataSource) return false;
+        
+        if (needsTemporalConfig) {
+          return timeInterval !== "" && serie.metric !== "";
+        }
+        if (needsDistributionConfig) {
+          return categoryField !== "" && (serie.metric !== "" || serie.aggregation === "count");
+        }
+        if (needsCorrelationConfig) {
+          if (chartType === 'scatter' || chartType === 'effectScatter') {
+            // Pour scatter, besoin de 2 séries avec métriques
+            return series.length >= 2 && serie.metric !== "";
+          }
+          return serie.metric !== "";
+        }
+        if (needsNetworkConfig) {
+          return categoryField !== "";
+        }
+        if (needsSpecializedConfig) {
+          if (chartType === 'gauge') return serie.metric !== "";
+          if (chartType === 'radar') return categoryField !== "" && serie.metric !== "";
+          return true;
+        }
+        return true;
+      });
+
+      return allSeriesValid && series.length > 0;
+    }
+    return true;
+  };
+
+  // Navigation
+  const handleNext = () => {
+    if (canGoNext() && step < 3) {
+      setStep(step + 1);
+    } else if (step === 3) {
+      handlePreview();
+    }
+  };
+
+  const handleBack = () => {
+    if (step > 1) setStep(step - 1);
+  };
+
+  // 1. CONFIGURATION TEMPORELLE (Trends)
+  const renderTemporalConfig = () => {
+    return (
+      <div className="space-y-4">
+        <div>
+          <Label>Intervalle temporel *</Label>
+          <Select value={timeInterval} onValueChange={setTimeInterval}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="day">Par jour</SelectItem>
+              <SelectItem value="week">Par semaine</SelectItem>
+              <SelectItem value="month">Par mois</SelectItem>
+              <SelectItem value="year">Par année</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Configuration des séries */}
+        <div className="space-y-4">
+          <Label>Sources de données *</Label>
+          {series.map((serie, index) => (
+            <div key={serie.id} className="p-4 border rounded-lg space-y-3">
+              <div className="flex items-center justify-between">
+                <Label>Série {index + 1}</Label>
+                {series.length > 1 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeSeries(serie.id)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-sm">Source</Label>
+                  <Select 
+                    value={serie.dataSource} 
+                    onValueChange={(value) => updateSeries(serie.id, { dataSource: value, metric: "" })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.values(DATA_SOURCES).map((src) => (
+                        <SelectItem key={src.key} value={src.key}>
+                          <div className="flex flex-col">
+                            <span>{src.label}</span>
+                            <span className="text-xs text-muted-foreground">{src.description}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-sm">Métrique *</Label>
+                  <Select 
+                    value={serie.metric} 
+                    onValueChange={(value) => updateSeries(serie.id, { metric: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choisir une métrique" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {getMetrics(serie.dataSource)
+                        .filter(m => m.type === 'quantitative')
+                        .map((metric) => (
+                          <SelectItem key={metric.key} value={metric.field}>
+                            {metric.label} {metric.unit && `(${metric.unit})`}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-sm">Agrégation</Label>
+                  <Select 
+                    value={serie.aggregation} 
+                    onValueChange={(value) => updateSeries(serie.id, { aggregation: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="sum">Somme</SelectItem>
+                      <SelectItem value="avg">Moyenne</SelectItem>
+                      <SelectItem value="max">Maximum</SelectItem>
+                      <SelectItem value="min">Minimum</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-sm">Couleur</Label>
+                  <div className="flex gap-1">
+                    {DEFAULT_COLORS.slice(0, 6).map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        className={`w-6 h-6 rounded-full border-2 ${
+                          serie.color === color ? "border-foreground scale-110" : "border-transparent"
+                        }`}
+                        style={{ backgroundColor: color }}
+                        onClick={() => updateSeries(serie.id, { color })}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          <Button variant="outline" onClick={addSeries} className="w-full">
+            <Plus className="h-4 w-4 mr-2" />
+            Ajouter une série
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
+  // 2. CONFIGURATION DISTRIBUTION
+  const renderDistributionConfig = () => {
+    const primarySource = series[0]?.dataSource || "tasks";
+    const categoryFields = getCategoryFields(primarySource);
+    
+    return (
+      <div className="space-y-4">
+        <div>
+          <Label>Regrouper par (X Axis) *</Label>
+          <Select value={categoryField} onValueChange={setCategoryField}>
+            <SelectTrigger>
+              <SelectValue placeholder="Choisir un champ de catégorie" />
+            </SelectTrigger>
+            <SelectContent>
+              {categoryFields.map((field) => (
+                <SelectItem key={field.key} value={field.field}>
+                  {field.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Configuration des séries */}
+        <div className="space-y-4">
+          <Label>Sources de données *</Label>
+          {series.map((serie, index) => (
+            <div key={serie.id} className="p-4 border rounded-lg space-y-3">
+              <div className="flex items-center justify-between">
+                <Label>Série {index + 1}</Label>
+                {series.length > 1 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeSeries(serie.id)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-sm">Source</Label>
+                  <Select 
+                    value={serie.dataSource} 
+                    onValueChange={(value) => updateSeries(serie.id, { dataSource: value, metric: "" })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.values(DATA_SOURCES).map((src) => (
+                        <SelectItem key={src.key} value={src.key}>
+                          <div className="flex flex-col">
+                            <span>{src.label}</span>
+                            <span className="text-xs text-muted-foreground">{src.description}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-sm">Valeur *</Label>
+                  <Select 
+                    value={serie.metric} 
+                    onValueChange={(value) => updateSeries(serie.id, { metric: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choisir une valeur" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="count">Nombre d'éléments</SelectItem>
+                      {getMetrics(serie.dataSource)
+                        .filter(m => m.type === 'quantitative')
+                        .map((metric) => (
+                          <SelectItem key={metric.key} value={metric.field}>
+                            {metric.label} {metric.unit && `(${metric.unit})`}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {serie.metric !== 'count' && (
+                  <div>
+                    <Label className="text-sm">Agrégation</Label>
+                    <Select 
+                      value={serie.aggregation} 
+                      onValueChange={(value) => updateSeries(serie.id, { aggregation: value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="sum">Somme</SelectItem>
+                        <SelectItem value="avg">Moyenne</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                <div>
+                  <Label className="text-sm">Couleur</Label>
+                  <div className="flex gap-1">
+                    {DEFAULT_COLORS.slice(0, 6).map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        className={`w-6 h-6 rounded-full border-2 ${
+                          serie.color === color ? "border-foreground scale-110" : "border-transparent"
+                        }`}
+                        style={{ backgroundColor: color }}
+                        onClick={() => updateSeries(serie.id, { color })}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          <Button variant="outline" onClick={addSeries} className="w-full">
+            <Plus className="h-4 w-4 mr-2" />
+            Ajouter une série
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
+  // 3. CONFIGURATION CORRÉLATION
+  const renderCorrelationConfig = () => {
+    return (
+      <div className="space-y-4">
+        {/* Configuration des séries */}
+        <div className="space-y-4">
+          <Label>Sources de données *</Label>
+          {series.map((serie, index) => (
+            <div key={serie.id} className="p-4 border rounded-lg space-y-3">
+              <div className="flex items-center justify-between">
+                <Label>
+                  {['scatter', 'effectScatter'].includes(chartType) 
+                    ? (index === 0 ? "Axe X" : "Axe Y")
+                    : `Série ${index + 1}`
+                  }
+                </Label>
+                {series.length > 1 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeSeries(serie.id)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-sm">Source</Label>
+                  <Select 
+                    value={serie.dataSource} 
+                    onValueChange={(value) => updateSeries(serie.id, { dataSource: value, metric: "" })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.values(DATA_SOURCES).map((src) => (
+                        <SelectItem key={src.key} value={src.key}>
+                          <div className="flex flex-col">
+                            <span>{src.label}</span>
+                            <span className="text-xs text-muted-foreground">{src.description}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-sm">Métrique *</Label>
+                  <Select 
+                    value={serie.metric} 
+                    onValueChange={(value) => updateSeries(serie.id, { metric: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choisir une métrique" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {getMetrics(serie.dataSource)
+                        .filter(m => m.type === 'quantitative')
+                        .map((metric) => (
+                          <SelectItem key={metric.key} value={metric.field}>
+                            {metric.label} {metric.unit && `(${metric.unit})`}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-sm">Agrégation</Label>
+                  <Select 
+                    value={serie.aggregation} 
+                    onValueChange={(value) => updateSeries(serie.id, { aggregation: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="avg">Moyenne</SelectItem>
+                      <SelectItem value="sum">Somme</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-sm">Couleur</Label>
+                  <div className="flex gap-1">
+                    {DEFAULT_COLORS.slice(0, 6).map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        className={`w-6 h-6 rounded-full border-2 ${
+                          serie.color === color ? "border-foreground scale-110" : "border-transparent"
+                        }`}
+                        style={{ backgroundColor: color }}
+                        onClick={() => updateSeries(serie.id, { color })}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {series.length < 2 && ['scatter', 'effectScatter'].includes(chartType) && (
+            <Button variant="outline" onClick={addSeries} className="w-full">
+              <Plus className="h-4 w-4 mr-2" />
+              Ajouter une série pour l'axe Y
+            </Button>
+          )}
+          {!['scatter', 'effectScatter'].includes(chartType) && (
+            <Button variant="outline" onClick={addSeries} className="w-full">
+              <Plus className="h-4 w-4 mr-2" />
+              Ajouter une série
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // 4. CONFIGURATION RÉSEAU
+  const renderNetworkConfig = () => {
+    const primarySource = series[0]?.dataSource || "tasks";
+    const categoryFields = getCategoryFields(primarySource);
+    
+    return (
+      <div className="space-y-4">
+        <div>
+          <Label>Source des nœuds *</Label>
+          <Select value={categoryField} onValueChange={setCategoryField}>
+            <SelectTrigger>
+              <SelectValue placeholder="Choisir un champ source" />
+            </SelectTrigger>
+            <SelectContent>
+              {categoryFields.map((field) => (
+                <SelectItem key={field.key} value={field.field}>
+                  {field.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Configuration des séries */}
+        <div className="space-y-4">
+          <Label>Sources de données *</Label>
+          {series.map((serie, index) => (
+            <div key={serie.id} className="p-4 border rounded-lg space-y-3">
+              <div className="flex items-center justify-between">
+                <Label>Série {index + 1}</Label>
+                {series.length > 1 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeSeries(serie.id)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-sm">Source</Label>
+                  <Select 
+                    value={serie.dataSource} 
+                    onValueChange={(value) => updateSeries(serie.id, { dataSource: value, metric: "" })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.values(DATA_SOURCES).map((src) => (
+                        <SelectItem key={src.key} value={src.key}>
+                          <div className="flex flex-col">
+                            <span>{src.label}</span>
+                            <span className="text-xs text-muted-foreground">{src.description}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-sm">Valeur des liens</Label>
+                  <Select 
+                    value={serie.metric} 
+                    onValueChange={(value) => updateSeries(serie.id, { metric: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choisir une valeur" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="count">Nombre de relations</SelectItem>
+                      {getMetrics(serie.dataSource)
+                        .filter(m => m.type === 'quantitative')
+                        .map((metric) => (
+                          <SelectItem key={metric.key} value={metric.field}>
+                            {metric.label}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-sm">Agrégation</Label>
+                  <Select 
+                    value={serie.aggregation} 
+                    onValueChange={(value) => updateSeries(serie.id, { aggregation: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="sum">Somme</SelectItem>
+                      <SelectItem value="count">Comptage</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-sm">Couleur</Label>
+                  <div className="flex gap-1">
+                    {DEFAULT_COLORS.slice(0, 6).map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        className={`w-6 h-6 rounded-full border-2 ${
+                          serie.color === color ? "border-foreground scale-110" : "border-transparent"
+                        }`}
+                        style={{ backgroundColor: color }}
+                        onClick={() => updateSeries(serie.id, { color })}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          <Button variant="outline" onClick={addSeries} className="w-full">
+            <Plus className="h-4 w-4 mr-2" />
+            Ajouter une série
+          </Button>
+        </div>
+      </div>
+    );
+  };
+
+  // 5. CONFIGURATION SPÉCIALISÉE
+  const renderSpecializedConfig = () => {
+    const primarySource = series[0]?.dataSource || "tasks";
+    
+    return (
+      <div className="space-y-4">
+        {/* Radar - Catégorie pour indicateurs */}
+        {chartType === 'radar' && (
+          <div>
+            <Label>Indicateurs à mesurer *</Label>
+            <Select value={categoryField} onValueChange={setCategoryField}>
+              <SelectTrigger>
+                <SelectValue placeholder="Choisir un indicateur" />
+              </SelectTrigger>
+              <SelectContent>
+                {getCategoryFields(primarySource).map((field) => (
+                  <SelectItem key={field.key} value={field.field}>
+                    {field.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
+        {/* Configuration des séries */}
+        <div className="space-y-4">
+          <Label>Sources de données *</Label>
+          {series.map((serie, index) => (
+            <div key={serie.id} className="p-4 border rounded-lg space-y-3">
+              <div className="flex items-center justify-between">
+                <Label>Série {index + 1}</Label>
+                {series.length > 1 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeSeries(serie.id)}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <Label className="text-sm">Source</Label>
+                  <Select 
+                    value={serie.dataSource} 
+                    onValueChange={(value) => updateSeries(serie.id, { dataSource: value, metric: "" })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.values(DATA_SOURCES).map((src) => (
+                        <SelectItem key={src.key} value={src.key}>
+                          <div className="flex flex-col">
+                            <span>{src.label}</span>
+                            <span className="text-xs text-muted-foreground">{src.description}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label className="text-sm">
+                    {chartType === 'gauge' ? 'Valeur à afficher *' : 'Valeur *'}
+                  </Label>
+                  <Select 
+                    value={serie.metric} 
+                    onValueChange={(value) => updateSeries(serie.id, { metric: value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choisir une valeur" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {chartType !== 'gauge' && <SelectItem value="count">Nombre</SelectItem>}
+                      {getMetrics(serie.dataSource)
+                        .filter(m => m.type === 'quantitative')
+                        .map((metric) => (
+                          <SelectItem key={metric.key} value={metric.field}>
+                            {metric.label} {metric.unit && `(${metric.unit})`}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {chartType !== 'gauge' && (
+                  <div>
+                    <Label className="text-sm">Agrégation</Label>
+                    <Select 
+                      value={serie.aggregation} 
+                      onValueChange={(value) => updateSeries(serie.id, { aggregation: value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="sum">Somme</SelectItem>
+                        <SelectItem value="avg">Moyenne</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                <div>
+                  <Label className="text-sm">Couleur</Label>
+                  <div className="flex gap-1">
+                    {DEFAULT_COLORS.slice(0, 6).map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        className={`w-6 h-6 rounded-full border-2 ${
+                          serie.color === color ? "border-foreground scale-110" : "border-transparent"
+                        }`}
+                        style={{ backgroundColor: color }}
+                        onClick={() => updateSeries(serie.id, { color })}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {chartType !== 'gauge' && (
+            <Button variant="outline" onClick={addSeries} className="w-full">
+              <Plus className="h-4 w-4 mr-2" />
+              Ajouter une série
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // Fonction principale de rendu par catégorie
+  const renderChartCategoryConfig = () => {
+    if (needsTemporalConfig) return renderTemporalConfig();
+    if (needsDistributionConfig) return renderDistributionConfig();
+    if (needsCorrelationConfig) return renderCorrelationConfig();
+    if (needsNetworkConfig) return renderNetworkConfig();
+    if (needsSpecializedConfig) return renderSpecializedConfig();
+    
+    return (
+      <div className="text-sm text-muted-foreground">
+        Configuration automatique pour ce type de graphique
+      </div>
+    );
+  };
+
+  // Rendu des filtres dynamiques
+  const renderFilterInput = (filter: FilterDefinition, sourceKey: string) => {
+    switch (filter.type) {
+      case 'select':
+        return (
+          <Select 
+            value={filters[`${sourceKey}_${filter.field}`] || ''} 
+            onValueChange={(value) => setFilters({
+              ...filters, 
+              [`${sourceKey}_${filter.field}`]: value || undefined
+            })}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder={`Tous les ${filter.label.toLowerCase()}`} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">Tous</SelectItem>
+              {filter.options?.map(option => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+              {/* Options dynamiques pour les catégories */}
+              {filter.dynamicOptions === 'categories' && categories?.map(cat => (
+                <SelectItem key={cat.id} value={cat.id.toString()}>
+                  {cat.name}
+                </SelectItem>
+              ))}
+              {/* Options dynamiques pour les types de médicaments */}
+              {filter.dynamicOptions === 'medicationTypes' && medicationTypes?.map(type => (
+                <SelectItem key={type.id} value={type.id.toString()}>
+                  {type.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        );
+      
+      case 'boolean':
+        return (
+          <Select 
+            value={filters[`${sourceKey}_${filter.field}`]?.toString() || ''} 
+            onValueChange={(value) => setFilters({
+              ...filters, 
+              [`${sourceKey}_${filter.field}`]: value === '' ? undefined : value === 'true'
+            })}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Tous" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="">Tous</SelectItem>
+              <SelectItem value="true">Oui</SelectItem>
+              <SelectItem value="false">Non</SelectItem>
+            </SelectContent>
+          </Select>
+        );
+      
+      default:
+        return null;
+    }
+  };
+
+  const renderDynamicFilters = () => {
+    // Collecter tous les filtres de toutes les sources utilisées
+    const allFilters: {filter: FilterDefinition, sourceKey: string}[] = [];
+    
+    series.forEach(serie => {
+      const sourceFilters = getFilters(serie.dataSource);
+      sourceFilters.forEach(filter => {
+        allFilters.push({ filter, sourceKey: serie.dataSource });
+      });
+    });
+
+    // Dédupliquer les filtres
+    const uniqueFilters = allFilters.filter((item, index, self) => 
+      index === self.findIndex(t => 
+        t.filter.key === item.filter.key && t.sourceKey === item.sourceKey
+      )
+    );
+
+    if (uniqueFilters.length === 0) {
+      return (
+        <div className="text-sm text-muted-foreground">
+          Aucun filtre disponible pour les sources sélectionnées
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-3">
+        <Label>Filtres (optionnel)</Label>
+        {uniqueFilters.map(({filter, sourceKey}) => (
+          <div key={`${sourceKey}_${filter.key}`}>
+            <Label className="text-sm">
+              {filter.label} ({DATA_SOURCES[sourceKey]?.label})
+            </Label>
+            {renderFilterInput(filter, sourceKey)}
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  // Générer la configuration compatible avec ChartResolver
+  const generateChartConfig = () => {
+    const chartTypeConfig = getCurrentChartType();
+    
+    if (!chartTypeConfig) {
+      throw new Error("Configuration invalide");
+    }
+
+    const dataSources: any[] = [];
+    const fieldMappings: any[] = [];
+    const seriesConfig: any[] = [];
+
+    // Construire les configurations pour chaque série
+    series.forEach((serie, index) => {
+      const dataSourceConfig = getDataSource(serie.dataSource);
+      if (!dataSourceConfig) return;
+
+      // Construire les filtres pour cette source
+      const queryParams: any = {};
+      Object.entries(filters).forEach(([key, value]) => {
+        if (key.startsWith(`${serie.dataSource}_`) && value !== undefined && value !== null && value !== "") {
+          const fieldName = key.replace(`${serie.dataSource}_`, '');
+          queryParams[fieldName] = value;
+        }
+      });
+
+      const transformPipeline: any[] = [];
+      const dateField = getDateField(serie.dataSource);
+
+      // Configuration selon la catégorie de graphique
+      if (needsTemporalConfig) {
+        transformPipeline.push({ 
+          op: "bucket", 
+          field: dateField, 
+          interval: timeInterval 
+        });
+        
+        const aggregationSpec = serie.metric === 'count' 
+          ? "count:id" 
+          : `${serie.aggregation}:${serie.metric}`;
+          
+        transformPipeline.push({
+          op: "groupBy",
+          by: ["bucket"],
+          aggregations: { value: aggregationSpec },
+        });
+        
+        fieldMappings.push(
+          { 
+            parameter: "x", 
+            bindingExpression: "bucket", 
+            seriesId: serie.id 
+          },
+          { 
+            parameter: "y", 
+            bindingExpression: "value", 
+            seriesId: serie.id 
+          }
+        );
+      } else if (needsDistributionConfig) {
+        const aggregationSpec = serie.metric === 'count' 
+          ? "count:id" 
+          : `${serie.aggregation}:${serie.metric}`;
+          
+        transformPipeline.push({
+          op: "groupBy",
+          by: [categoryField],
+          aggregations: { value: aggregationSpec },
+        });
+        
+        fieldMappings.push(
+          { 
+            parameter: "name", 
+            bindingExpression: categoryField, 
+            seriesId: serie.id 
+          },
+          { 
+            parameter: "value", 
+            bindingExpression: "value", 
+            seriesId: serie.id 
+          }
+        );
+      } else if (needsCorrelationConfig && ['scatter', 'effectScatter'].includes(chartType)) {
+        // Pour scatter, la première série = X, deuxième = Y
+        const parameter = index === 0 ? "x" : "y";
+        fieldMappings.push({
+          parameter,
+          bindingExpression: serie.metric,
+          seriesId: serie.id
+        });
+      } else if (needsNetworkConfig) {
+        const aggregationSpec = serie.metric === 'count' 
+          ? "count:id" 
+          : `${serie.aggregation}:${serie.metric}`;
+          
+        transformPipeline.push({
+          op: "groupBy",
+          by: [categoryField],
+          aggregations: { value: aggregationSpec },
+        });
+        
+        fieldMappings.push(
+          { 
+            parameter: "name", 
+            bindingExpression: categoryField, 
+            seriesId: serie.id 
+          },
+          { 
+            parameter: "value", 
+            bindingExpression: "value", 
+            seriesId: serie.id 
+          }
+        );
+      } else if (needsSpecializedConfig) {
+        if (chartType === 'radar') {
+          const aggregationSpec = serie.metric === 'count' 
+            ? "count:id" 
+            : `${serie.aggregation}:${serie.metric}`;
+            
+          transformPipeline.push({
+            op: "groupBy",
+            by: [categoryField],
+            aggregations: { value: aggregationSpec },
+          });
+          
+          fieldMappings.push(
+            { 
+              parameter: "indicator", 
+              bindingExpression: categoryField, 
+              seriesId: serie.id 
+            },
+            { 
+              parameter: "value", 
+              bindingExpression: "value", 
+              seriesId: serie.id 
+            }
+          );
+        } else if (chartType === 'gauge') {
+          const aggregationSpec = serie.metric === 'count' 
+            ? "count:id" 
+            : `${serie.aggregation}:${serie.metric}`;
+            
+          transformPipeline.push({
+            op: "groupBy",
+            by: [],
+            aggregations: { value: aggregationSpec },
+          });
+          
+          fieldMappings.push({ 
+            parameter: "value", 
+            bindingExpression: "value", 
+            seriesId: serie.id 
+          });
+        } else if (chartType === 'pictorialBar') {
+          const aggregationSpec = serie.metric === 'count' 
+            ? "count:id" 
+            : `${serie.aggregation}:${serie.metric}`;
+            
+          transformPipeline.push({
+            op: "groupBy",
+            by: [categoryField],
+            aggregations: { value: aggregationSpec },
+          });
+          
+          fieldMappings.push(
+            { 
+              parameter: "x", 
+              bindingExpression: categoryField, 
+              seriesId: serie.id 
+            },
+            { 
+              parameter: "y", 
+              bindingExpression: "value", 
+              seriesId: serie.id 
+            }
+          );
+        }
+      }
+
+      // Ajouter la source de données
+      dataSources.push({
+        id: `ds-${serie.id}`,
+        sourceType: serie.dataSource,
+        queryParams,
+        transformPipeline,
+      });
+
+      // Ajouter la configuration de série
+      seriesConfig.push({
+        id: serie.id,
+        seriesKey: serie.id,
+        label: `${dataSourceConfig.label} - ${serie.metric}`,
+        dataSourceId: `ds-${serie.id}`,
+        displayOrder: index + 1,
+      });
+    });
+
+    // Générer une clé unique pour le graphique
+    const chartKey = name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .substring(0, 50) || `chart-${Date.now()}`;
+
+    // Configuration finale compatible avec ChartResolver
+    return {
+      key: chartKey,
+      name,
+      description,
+      chart_type: chartType,
+      is_visible: isVisible,
+      dataSources,
+      fieldMappings,
+      series: seriesConfig,
+      // Options ECharts spécifiques
+      echartsConfig: {
+        ...chartOptions,
+        timeInterval: needsTemporalConfig ? timeInterval : undefined,
+        seriesColors: series.reduce((acc, serie) => {
+          acc[serie.id] = serie.color;
+          return acc;
+        }, {} as Record<string, string>),
+      },
+    };
+  };
+
+  // Prévisualisation
+  const handlePreview = async () => {
+    setPreviewLoading(true);
+    try {
+      const config = generateChartConfig();
+      const res = await fetch("/api/charts/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(config),
+      });
+      if (!res.ok) throw new Error("Échec de la prévisualisation");
+      const data = await res.json();
+      setPreviewData(data);
+    } catch (error) {
+      toast({ 
+        title: "Erreur", 
+        description: "Impossible de générer l'aperçu", 
+        variant: "destructive" 
+      });
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+
+  // Création du graphique
+  const createMutation = useMutation({
+    mutationFn: async (config: any) => {
+      const res = await fetch("/api/charts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(config),
+      });
+      if (!res.ok) throw new Error("Échec de la création");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/charts"] });
+      toast({ title: "Succès", description: "Graphique créé avec succès" });
+      onOpenChange(false);
+      onSuccess?.();
+    },
+    onError: () => {
+      toast({ 
+        title: "Erreur", 
+        description: "Impossible de créer le graphique", 
+        variant: "destructive" 
+      });
+    },
+  });
+
+  const handleCreate = () => createMutation.mutate(generateChartConfig());
+
+  // Reset on close
+  useEffect(() => {
+    if (!open) {
+      setStep(1);
+      setName("");
+      setDescription("");
+      setChartType("line");
+      setIsVisible(true);
+      setSeries([{ id: '1', dataSource: "tasks", metric: "", aggregation: "sum", color: DEFAULT_COLORS[0] }]);
+      setTimeInterval("week");
+      setCategoryField("");
+      setFilters({});
+      setPreviewData(null);
+      setChartOptions({
+        orientation: "vertical",
+        stacked: false,
+        smooth: true,
+        showValues: false,
+        rotateLabels: 0,
+        color: DEFAULT_COLORS[0],
+        yAxisLabel: "",
+        yAxisUnit: "",
+        timeInterval: "week",
+        showLabels: true,
+        showPercentage: true,
+        showLegend: true,
+        min: 0,
+        max: 100,
+        unit: "",
+        shape: "polygon",
+        fillArea: true,
+        sort: "descending",
+        showBreadcrumb: true,
+        symbolSize: 10,
+        xAxisLabel: "",
+      });
+    }
+  }, [open]);
+
+  const updateOption = (key: keyof ChartSpecificOptions, value: any) => {
+    setChartOptions(prev => ({ ...prev, [key]: value }));
+  };
+
+  // Rendu des icônes de graphique
+  const ChartIcon = ({ type }: { type: string }) => {
+    const iconClass = "w-6 h-6 text-muted-foreground";
+    
+    switch (type) {
+      case "line":
+        return (
+          <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M3 17l6-6 4 4 8-8" />
+            <polyline points="17 5 22 5 22 10" />
+          </svg>
+        );
+      case "bar":
+        return (
+          <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <rect x="3" y="10" width="4" height="11" />
+            <rect x="10" y="6" width="4" height="15" />
+            <rect x="17" y="3" width="4" height="18" />
+          </svg>
+        );
+      case "area":
+        return (
+          <svg className={iconClass} viewBox="0 0 24 24" fill="currentColor" opacity="0.3">
+            <path d="M3 21V10l5 5 5-7 8 5v8H3z" />
+            <path d="M3 17l5-5 5 7 8-5" stroke="currentColor" fill="none" strokeWidth="2" />
+          </svg>
+        );
+      case "pie":
+        return (
+          <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 3v9l6.5 6.5" />
+          </svg>
+        );
+      case "donut":
+        return (
+          <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="4" />
+          </svg>
+        );
+      case "scatter":
+        return (
+          <svg className={iconClass} viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="6" cy="18" r="2" />
+            <circle cx="10" cy="12" r="2" />
+            <circle cx="15" cy="15" r="2" />
+            <circle cx="18" cy="8" r="2" />
+            <circle cx="12" cy="6" r="2" />
+          </svg>
+        );
+      case "gauge":
+        return (
+          <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18z" />
+            <path d="M12 12l4-4" />
+            <circle cx="12" cy="12" r="1" fill="currentColor" />
+          </svg>
+        );
+      case "radar":
+        return (
+          <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <polygon points="12,2 22,8.5 22,15.5 12,22 2,15.5 2,8.5" />
+            <polygon points="12,6 18,10 18,14 12,18 6,14 6,10" opacity="0.5" />
+          </svg>
+        );
+      default:
+        return (
+          <svg className={iconClass} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <line x1="9" y1="9" x2="15" y2="15" />
+            <line x1="15" y1="9" x2="9" y2="15" />
+          </svg>
+        );
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>
+            {step === 1 && "Type de graphique"}
+            {step === 2 && "Configuration des données"}
+            {step === 3 && "Options d'affichage"}
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-6">
+          {/* Indicateur de progression */}
+          <div className="flex items-center justify-center gap-2">
+            {[1, 2, 3].map((s) => (
+              <div key={s} className="flex items-center">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
+                  s === step ? "bg-primary text-primary-foreground" : 
+                  s < step ? "bg-primary/20 text-primary" : "bg-muted text-muted-foreground"
+                }`}>
+                  {s < step ? <Check className="w-4 h-4" /> : s}
+                </div>
+                {s < 3 && <div className={`w-12 h-1 mx-1 rounded ${s < step ? "bg-primary/50" : "bg-muted"}`} />}
+              </div>
+            ))}
+          </div>
+
+          {/* Étape 1: Sélection du type de graphique */}
+          {step === 1 && (
+            <div className="space-y-6">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <Label htmlFor="name">Nom du graphique *</Label>
+                  <Input
+                    id="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Ex: Tâches complétées par semaine"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="description">Description</Label>
+                  <Input
+                    id="description"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Description optionnelle"
+                  />
+                </div>
+              </div>
+
+              <Tabs defaultValue="trends" className="w-full">
+                <TabsList className="grid w-full grid-cols-4">
+                  {Object.entries(CHART_CATEGORIES).map(([key, cat]) => (
+                    <TabsTrigger key={key} value={key}>{cat.label}</TabsTrigger>
+                  ))}
+                </TabsList>
+                {Object.entries(CHART_CATEGORIES).map(([key, category]) => (
+                  <TabsContent key={key} value={key} className="mt-4">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                      {ALL_CHART_TYPES
+                        .filter(chart => chart.category === key)
+                        .map((chartTypeDef) => (
+                          <Card
+                            key={chartTypeDef.key}
+                            className={`cursor-pointer transition-all hover:border-primary ${
+                              chartType === chartTypeDef.key ? "border-primary bg-primary/5 ring-2 ring-primary/20" : ""
+                            }`}
+                            onClick={() => setChartType(chartTypeDef.key)}
+                          >
+                            <CardHeader className="p-4 text-center">
+                              <div className="w-12 h-12 mx-auto mb-2 rounded-lg bg-muted flex items-center justify-center">
+                                <ChartIcon type={chartTypeDef.key} />
+                              </div>
+                              <CardTitle className="text-sm">{chartTypeDef.label}</CardTitle>
+                              <CardDescription className="text-xs">{chartTypeDef.description}</CardDescription>
+                            </CardHeader>
+                          </Card>
+                        ))}
+                    </div>
+                  </TabsContent>
+                ))}
+              </Tabs>
+
+              <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
+                <Label htmlFor="visible">Visible sur le dashboard</Label>
+                <Switch 
+                  id="visible" 
+                  checked={isVisible} 
+                  onCheckedChange={setIsVisible} 
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Étape 2: Configuration des données */}
+          {step === 2 && (
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="space-y-4">
+                {/* CONFIGURATION PAR CATÉGORIE DE GRAPHIQUE */}
+                {renderChartCategoryConfig()}
+              </div>
+
+              <div className="space-y-4">
+                {/* FILTRES DYNAMIQUES */}
+                {renderDynamicFilters()}
+              </div>
+            </div>
+          )}
+
+          {/* Étape 3: Options spécifiques au graphique */}
+          {step === 3 && (
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="space-y-4">
+                <h3 className="font-medium">Options d'affichage</h3>
+
+                {/* Options Line/Bar/Area */}
+                {["line", "bar", "area"].includes(chartType) && (
+                  <>
+                    {chartType === "bar" && (
+                      <div>
+                        <Label>Orientation</Label>
+                        <RadioGroup 
+                          value={chartOptions.orientation} 
+                          onValueChange={(v) => updateOption("orientation", v)} 
+                          className="flex gap-4 mt-2"
+                        >
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="vertical" id="vertical" />
+                            <Label htmlFor="vertical">Vertical</Label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <RadioGroupItem value="horizontal" id="horizontal" />
+                            <Label htmlFor="horizontal">Horizontal</Label>
+                          </div>
+                        </RadioGroup>
+                      </div>
+                    )}
+
+                    {chartType === "line" && (
+                      <div className="flex items-center justify-between">
+                        <Label>Courbe lissée</Label>
+                        <Switch 
+                          checked={chartOptions.smooth} 
+                          onCheckedChange={(v) => updateOption("smooth", v)} 
+                        />
+                      </div>
+                    )}
+
+                    <div className="flex items-center justify-between">
+                      <Label>Afficher les valeurs</Label>
+                      <Switch 
+                        checked={chartOptions.showValues} 
+                        onCheckedChange={(v) => updateOption("showValues", v)} 
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Rotation des labels ({chartOptions.rotateLabels}°)</Label>
+                      <Slider
+                        value={[chartOptions.rotateLabels || 0]}
+                        onValueChange={([v]) => updateOption("rotateLabels", v)}
+                        min={0}
+                        max={90}
+                        step={15}
+                        className="mt-2"
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Libellé axe vertical</Label>
+                      <Input
+                        value={chartOptions.yAxisLabel || ""}
+                        onChange={(e) => updateOption("yAxisLabel", e.target.value)}
+                        placeholder="Ex: Nombre de tâches, XP gagné..."
+                      />
+                    </div>
+
+                    <div>
+                      <Label>Unité des valeurs</Label>
+                      <Input
+                        value={chartOptions.yAxisUnit || ""}
+                        onChange={(e) => updateOption("yAxisUnit", e.target.value)}
+                        placeholder="Ex: pts, h, EUR, tâches..."
+                      />
+                    </div>
+                  </>
+                )}
+
+                {/* Options Pie/Donut */}
+                {["pie", "donut"].includes(chartType) && (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <Label>Afficher les labels</Label>
+                      <Switch 
+                        checked={chartOptions.showLabels} 
+                        onCheckedChange={(v) => updateOption("showLabels", v)} 
+                      />
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <Label>Afficher les pourcentages</Label>
+                      <Switch 
+                        checked={chartOptions.showPercentage} 
+                        onCheckedChange={(v) => updateOption("showPercentage", v)} 
+                      />
+                    </div>
+                  </>
+                )}
+
+                {/* Options Gauge */}
+                {chartType === "gauge" && (
+                  <>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Valeur minimum</Label>
+                        <Input
+                          type="number"
+                          value={chartOptions.min}
+                          onChange={(e) => updateOption("min", parseInt(e.target.value) || 0)}
+                        />
+                      </div>
+                      <div>
+                        <Label>Valeur maximum</Label>
+                        <Input
+                          type="number"
+                          value={chartOptions.max}
+                          onChange={(e) => updateOption("max", parseInt(e.target.value) || 100)}
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <Label>Unité</Label>
+                      <Input
+                        value={chartOptions.unit}
+                        onChange={(e) => updateOption("unit", e.target.value)}
+                        placeholder="Ex: %, pts, h"
+                      />
+                    </div>
+                  </>
+                )}
+
+                {/* Options Radar */}
+                {chartType === "radar" && (
+                  <>
+                    <div>
+                      <Label>Forme</Label>
+                      <RadioGroup 
+                        value={chartOptions.shape} 
+                        onValueChange={(v) => updateOption("shape", v)} 
+                        className="flex gap-4 mt-2"
+                      >
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="polygon" id="polygon" />
+                          <Label htmlFor="polygon">Polygone</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="circle" id="circle" />
+                          <Label htmlFor="circle">Cercle</Label>
+                        </div>
+                      </RadioGroup>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <Label>Remplir l'aire</Label>
+                      <Switch 
+                        checked={chartOptions.fillArea} 
+                        onCheckedChange={(v) => updateOption("fillArea", v)} 
+                      />
+                    </div>
+                  </>
+                )}
+
+                {/* Options Scatter */}
+                {chartType === "scatter" && (
+                  <>
+                    <div>
+                      <Label>Taille des points ({chartOptions.symbolSize}px)</Label>
+                      <Slider
+                        value={[chartOptions.symbolSize || 10]}
+                        onValueChange={([v]) => updateOption("symbolSize", v)}
+                        min={5}
+                        max={30}
+                        step={1}
+                        className="mt-2"
+                      />
+                    </div>
+                    <div>
+                      <Label>Label axe X</Label>
+                      <Input
+                        value={chartOptions.xAxisLabel}
+                        onChange={(e) => updateOption("xAxisLabel", e.target.value)}
+                        placeholder="Label horizontal"
+                      />
+                    </div>
+                    <div>
+                      <Label>Label axe Y</Label>
+                      <Input
+                        value={chartOptions.yAxisLabel}
+                        onChange={(e) => updateOption("yAxisLabel", e.target.value)}
+                        placeholder="Label vertical"
+                      />
+                    </div>
+                  </>
+                )}
+
+                {/* Options Funnel */}
+                {chartType === "funnel" && (
+                  <div>
+                    <Label>Tri</Label>
+                    <Select value={chartOptions.sort} onValueChange={(v) => updateOption("sort", v)}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="descending">Décroissant</SelectItem>
+                        <SelectItem value="ascending">Croissant</SelectItem>
+                        <SelectItem value="none">Aucun</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                )}
+
+                {/* Options Treemap/Sunburst */}
+                {["treemap", "sunburst"].includes(chartType) && (
+                  <div className="flex items-center justify-between">
+                    <Label>Afficher le fil d'Ariane</Label>
+                    <Switch 
+                      checked={chartOptions.showBreadcrumb} 
+                      onCheckedChange={(v) => updateOption("showBreadcrumb", v)} 
+                    />
+                  </div>
+                )}
+
+                {/* Options communes */}
+                <div className="flex items-center justify-between">
+                  <Label>Afficher la légende</Label>
+                  <Switch 
+                    checked={chartOptions.showLegend} 
+                    onCheckedChange={(v) => updateOption("showLegend", v)} 
+                  />
+                </div>
+
+                <div>
+                  <Label>Couleur principale</Label>
+                  <div className="flex gap-2 mt-2 flex-wrap">
+                    {DEFAULT_COLORS.map((color) => (
+                      <button
+                        key={color}
+                        type="button"
+                        className={`w-8 h-8 rounded-full border-2 ${
+                          chartOptions.color === color ? "border-foreground scale-110" : "border-transparent"
+                        }`}
+                        style={{ backgroundColor: color }}
+                        onClick={() => updateOption("color", color)}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Aperçu */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-medium">Aperçu</h3>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={handlePreview} 
+                    disabled={previewLoading || !canGoNext()}
+                  >
+                    {previewLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                    Actualiser
+                  </Button>
+                </div>
+                {previewData ? (
+                  <DynamicChart 
+                    previewData={{
+                      config: { 
+                        ...generateChartConfig(), 
+                        chartType,
+                        parameters: {},
+                        echartsConfig: chartOptions 
+                      },
+                      dataset: previewData.dataset || []
+                    }}
+                    className="min-h-[300px]"
+                  />
+                ) : (
+                  <Card className="h-[300px] flex items-center justify-center">
+                    <p className="text-muted-foreground text-sm">
+                      {previewLoading ? "Chargement..." : "Cliquez sur 'Actualiser' pour voir l'aperçu"}
+                    </p>
+                  </Card>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter className="flex justify-between sm:justify-between">
+          <Button variant="outline" onClick={handleBack} disabled={step === 1}>
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Retour
+          </Button>
+          <div className="flex gap-2">
+            {step < 3 ? (
+              <Button onClick={handleNext} disabled={!canGoNext()}>
+                Suivant
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            ) : (
+              <Button 
+                onClick={handleCreate} 
+                disabled={createMutation.isPending || !previewData}
+              >
+                {createMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                Créer le graphique
+              </Button>
+            )}
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
