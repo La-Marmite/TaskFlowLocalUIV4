@@ -204,6 +204,103 @@ export default function DynamicChart({
         const yAxisLabel = echartsConfig.yAxisLabel || '';
         const yAxisUnit = echartsConfig.yAxisUnit || '';
         
+        // Détection multi-séries : data avec seriesKey ou seriesLabel
+        const hasMultiSeries = data.some(d => d.seriesKey || d.seriesLabel);
+        
+        if (hasMultiSeries) {
+          // Group data by series
+          const seriesMap = new Map<string, { label: string; data: any[] }>();
+          for (const item of data) {
+            const key = item.seriesKey || 'default';
+            const label = item.seriesLabel || `Serie ${key}`;
+            if (!seriesMap.has(key)) {
+              seriesMap.set(key, { label, data: [] });
+            }
+            seriesMap.get(key)!.data.push(item);
+          }
+          
+          // Collect all unique X values across all series
+          const allXValues = new Set<string>();
+          Array.from(seriesMap.values()).forEach(seriesData => {
+            for (const d of seriesData.data) {
+              const rawX = getValue(d, xField) || '';
+              const formattedX = timeInterval ? formatDateByInterval(String(rawX), timeInterval) : String(rawX);
+              allXValues.add(formattedX);
+            }
+          });
+          const sortedXValues = Array.from(allXValues).sort();
+          
+          // Build series for each group
+          const echartsSeries = Array.from(seriesMap.entries()).map(([key, seriesData], idx) => {
+            // Map X values to their corresponding Y values
+            const xToY = new Map<string, number>();
+            for (const d of seriesData.data) {
+              const rawX = getValue(d, xField) || '';
+              const formattedX = timeInterval ? formatDateByInterval(String(rawX), timeInterval) : String(rawX);
+              xToY.set(formattedX, getValue(d, yField) || 0);
+            }
+            
+            // Align data to sorted X values (fill nulls for missing)
+            const alignedData = sortedXValues.map(x => xToY.get(x) ?? null);
+            
+            return {
+              name: seriesData.label,
+              type: chartType === 'area' ? 'line' : chartType,
+              data: alignedData,
+              smooth: isSmooth,
+              stack: isStacked ? 'total' : undefined,
+              areaStyle: chartType === 'area' ? { opacity: 0.6 } : undefined,
+              itemStyle: { color: CHART_COLORS[idx % CHART_COLORS.length] },
+              emphasis: { focus: 'series' },
+              label: {
+                show: echartsConfig.showValues,
+                position: chartType === 'bar' ? (isHorizontal ? 'right' : 'top') : 'top',
+                formatter: (params: any) => formatValue(params.value, yAxisUnit)
+              }
+            };
+          });
+          
+          return {
+            ...baseOptions,
+            tooltip: { 
+              trigger: 'axis',
+              formatter: (params: any) => {
+                if (!Array.isArray(params) || params.length === 0) return '';
+                const xLabel = params[0].name;
+                let tooltip = `<strong>${xLabel}</strong>`;
+                for (const p of params) {
+                  if (p.value !== null) {
+                    tooltip += `<br/>${p.marker} ${p.seriesName}: ${formatValue(p.value, yAxisUnit)}`;
+                  }
+                }
+                return tooltip;
+              }
+            },
+            legend: { show: true },
+            grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+            xAxis: {
+              type: isHorizontal ? 'value' : 'category',
+              data: isHorizontal ? undefined : sortedXValues,
+              axisLabel: { 
+                rotate: echartsConfig.rotateLabels || 0,
+                fontSize: 11
+              }
+            },
+            yAxis: {
+              type: isHorizontal ? 'category' : 'value',
+              data: isHorizontal ? sortedXValues : undefined,
+              name: isHorizontal ? '' : yAxisLabel,
+              nameLocation: 'middle',
+              nameGap: 40,
+              axisLabel: {
+                formatter: (value: number) => yAxisUnit ? `${value} ${yAxisUnit}` : value
+              }
+            },
+            series: echartsSeries
+          };
+        }
+        
+        // Single series (fallback original behavior)
         const xValues = data.map(d => {
           const rawValue = getValue(d, xField) || '';
           return timeInterval ? formatDateByInterval(String(rawValue), timeInterval) : rawValue;

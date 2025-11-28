@@ -5189,16 +5189,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }));
       
       // Create synthetic series for each data source to enable multi-source support
-      const syntheticSeries = tempDataSources.map((ds: any, index: number) => ({
-        id: `series-${ds.sourceKey}`,
-        chartId: "preview",
-        dataSourceId: ds.id, // Link to data source via sourceKey
-        seriesKey: `series-${index}`,
-        label: `Source ${index + 1}`,
-        rendererOptions: {},
-        displayOrder: index,
-        createdAt: new Date(),
-      }));
+      const syntheticSeries = tempDataSources.map((ds: any, index: number) => {
+        const originalDs = dataSources[index];
+        return {
+          id: `series-${ds.sourceKey}`,
+          chartId: "preview",
+          dataSourceId: ds.id, // Link to data source via sourceKey
+          seriesKey: `series-${index}`,
+          label: originalDs?.seriesLabel || `Source ${index + 1}`,
+          rendererOptions: {},
+          displayOrder: index,
+          createdAt: new Date(),
+        };
+      });
       
       // Map field mappings to appropriate series based on sourceKey
       const tempFieldMappings = fieldMappings.map((fm: any) => ({

@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2, Plus, X } from "lucide-react";
 import DynamicChart from "./DynamicChart";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -33,6 +33,14 @@ interface ChartWizardProps {
   onOpenChange: (open: boolean) => void;
   chartId?: string | null;
   onSuccess?: () => void;
+}
+
+// Configuration d'une série de données (multi-sources)
+interface SeriesConfig {
+  id: string;
+  dataSource: string;
+  metric: string;
+  aggregation: string;
 }
 
 // Types de graphiques groupés par catégorie
@@ -264,6 +272,51 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
   const [scatterXField, setScatterXField] = useState<string>("");
   const [scatterYField, setScatterYField] = useState<string>("");
   const [filters, setFilters] = useState<any>({});
+
+  // Multi-series support (pour graphiques linéaires)
+  const [series, setSeries] = useState<SeriesConfig[]>([
+    { id: '1', dataSource: "tasks", metric: "", aggregation: "count" }
+  ]);
+
+  // Gestion des séries multiples
+  const addSeries = () => {
+    const newId = String(series.length + 1);
+    setSeries(prev => [...prev, { 
+      id: newId, 
+      dataSource: "tasks", 
+      metric: "", 
+      aggregation: "count"
+    }]);
+  };
+
+  const removeSeries = (id: string) => {
+    if (series.length > 1) {
+      setSeries(prev => prev.filter(s => s.id !== id));
+    }
+  };
+
+  const updateSeries = (id: string, updates: Partial<SeriesConfig>) => {
+    setSeries(prev => prev.map(s => s.id === id ? { ...s, ...updates } : s));
+  };
+
+  // Sync première série avec les états legacy (rétrocompatibilité)
+  useEffect(() => {
+    if (series.length > 0) {
+      const firstSeries = series[0];
+      if (firstSeries.dataSource !== dataSource) {
+        updateSeries('1', { dataSource });
+      }
+      if (firstSeries.aggregation !== aggregationType) {
+        updateSeries('1', { aggregation: aggregationType });
+      }
+      if (firstSeries.metric !== measureField) {
+        updateSeries('1', { metric: measureField });
+      }
+    }
+  }, [dataSource, aggregationType, measureField]);
+
+  // Détermine si le type de graphique supporte multi-séries
+  const supportsMultiSeries = ["line", "bar", "area"].includes(chartType);
 
   // Step 3: Chart-specific options
   const [chartOptions, setChartOptions] = useState<ChartSpecificOptions>({
@@ -498,6 +551,70 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
       timeInterval: xAxisType === "time" ? timeInterval : undefined,
     };
 
+    // Support multi-séries pour Line/Bar/Area
+    if (supportsMultiSeries && series.length > 1) {
+      const multiDataSources = series.map((s, idx) => {
+        const seriesDateField = DATE_FIELDS[s.dataSource] || "createdAt";
+        const seriesAggSpec = s.metric 
+          ? `${s.aggregation}:${s.metric}` 
+          : s.aggregation === "count" 
+            ? "count:id" 
+            : `${s.aggregation}:${MEASURABLE_FIELDS[s.dataSource]?.[0]?.value || "id"}`;
+        
+        const seriesTransform: any[] = [];
+        if (xAxisType === "time") {
+          seriesTransform.push({ op: "bucket", field: seriesDateField, interval: timeInterval });
+          seriesTransform.push({
+            op: "groupBy",
+            by: ["bucket"],
+            aggregations: { value: seriesAggSpec },
+          });
+        } else {
+          seriesTransform.push({
+            op: "groupBy",
+            by: [categoryField],
+            aggregations: { value: seriesAggSpec },
+          });
+        }
+
+        return {
+          sourceType: s.dataSource,
+          sourceKey: `ds-${idx + 1}`,
+          queryParams: filters,
+          transformPipeline: seriesTransform,
+          seriesLabel: `${DATA_SOURCES.find(d => d.value === s.dataSource)?.label || s.dataSource} - ${s.metric || 'count'}`,
+        };
+      });
+
+      const multiFieldMappings = series.flatMap((s, idx) => {
+        const sourceKey = `ds-${idx + 1}`;
+        if (xAxisType === "time") {
+          return [
+            { parameter: "xField", bindingExpression: "bucket", sourceKey },
+            { parameter: "yField", bindingExpression: "value", sourceKey },
+          ];
+        } else {
+          return [
+            { parameter: "xField", bindingExpression: categoryField, sourceKey },
+            { parameter: "yField", bindingExpression: "value", sourceKey },
+          ];
+        }
+      });
+
+      return {
+        key: chartKey,
+        name,
+        description,
+        chartType,
+        isVisible,
+        layout: { showGrid: true, showLegend: true, width: "100%" },
+        echartsConfig: echartsConfigWithTime,
+        dataSources: multiDataSources,
+        fieldMappings: multiFieldMappings,
+      };
+    }
+
+    // Comportement par défaut (single-series)
     return {
       key: chartKey,
       name,
@@ -578,6 +695,7 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
       setScatterYField("");
       setFilters({});
       setPreviewData(null);
+      setSeries([{ id: '1', dataSource: "tasks", metric: "", aggregation: "count" }]);
       setChartOptions({
         orientation: "vertical",
         stacked: false,
@@ -768,6 +886,86 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                           </SelectContent>
                         </Select>
                       </div>
+                    )}
+
+                    {/* Multi-series pour Line/Bar/Area */}
+                    {supportsMultiSeries && series.length > 1 && (
+                      <div className="space-y-3 pt-2">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-sm font-medium">Sources additionnelles</Label>
+                        </div>
+                        {series.slice(1).map((s, idx) => (
+                          <div key={s.id} className="p-3 border rounded-lg space-y-2 bg-muted/30">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-medium text-muted-foreground">Serie {idx + 2}</span>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-6 w-6 p-0"
+                                onClick={() => removeSeries(s.id)}
+                              >
+                                <X className="h-3 w-3" />
+                              </Button>
+                            </div>
+                            <Select 
+                              value={s.dataSource} 
+                              onValueChange={(v) => updateSeries(s.id, { dataSource: v, metric: "" })}
+                            >
+                              <SelectTrigger className="h-8 text-xs">
+                                <SelectValue placeholder="Source" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {DATA_SOURCES.map((src) => (
+                                  <SelectItem key={src.value} value={src.value}>{src.label}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <div className="grid grid-cols-2 gap-2">
+                              <Select 
+                                value={s.aggregation} 
+                                onValueChange={(v) => updateSeries(s.id, { aggregation: v })}
+                              >
+                                <SelectTrigger className="h-8 text-xs">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="count">Compter</SelectItem>
+                                  <SelectItem value="sum">Somme</SelectItem>
+                                  <SelectItem value="avg">Moyenne</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              {s.aggregation !== "count" && (
+                                <Select 
+                                  value={s.metric} 
+                                  onValueChange={(v) => updateSeries(s.id, { metric: v })}
+                                >
+                                  <SelectTrigger className="h-8 text-xs">
+                                    <SelectValue placeholder="Champ" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {(MEASURABLE_FIELDS[s.dataSource] || []).map((f) => (
+                                      <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Bouton ajouter série */}
+                    {supportsMultiSeries && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full mt-2"
+                        onClick={addSeries}
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Ajouter une source
+                      </Button>
                     )}
                   </div>
                 )}
