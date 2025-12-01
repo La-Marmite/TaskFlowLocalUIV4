@@ -264,8 +264,8 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
 
   // Step 2: Data configuration
   const [dataSource, setDataSource] = useState<string>("tasks");
-  const [xAxisType, setXAxisType] = useState<"time" | "category">("time");
-  const [timeInterval, setTimeInterval] = useState<string>("week");
+  const [xAxisField, setXAxisField] = useState<string>(""); // Nouvel Axe X unifié
+  const [yAxisField, setYAxisField] = useState<string>(""); // Nouvel Axe Y unifié
   const [categoryField, setCategoryField] = useState<string>("");
   const [aggregationType, setAggregationType] = useState<string>("count");
   const [measureField, setMeasureField] = useState<string>("");
@@ -362,6 +362,8 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
   useEffect(() => {
     setCategoryField("");
     setMeasureField("");
+    setXAxisField("");
+    setYAxisField("");
     setScatterXField("");
     setScatterYField("");
     setFilters({});
@@ -379,8 +381,7 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
   };
 
   const needsAxisConfig = ["line", "bar", "area", "pictorialBar", "themeRiver"].includes(chartType);
-  const needsCategoryField = ["pie", "donut", "treemap", "sunburst", "funnel", "radar", "tree", "boxplot"].includes(chartType) || 
-                              (needsAxisConfig && xAxisType === "category");
+  const needsCategoryField = ["pie", "donut", "treemap", "sunburst", "funnel", "radar", "tree", "boxplot"].includes(chartType);
   const needsScatterFields = ["scatter", "effectScatter"].includes(chartType);
   const needsHeatmapConfig = chartType === "heatmap";
   const needsNetworkConfig = ["sankey", "graph"].includes(chartType);
@@ -395,15 +396,15 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
     if (step === 2) {
       if (!dataSource) return false;
       if (needsAxisConfig) {
-        if (xAxisType === "time") return timeInterval !== "" && aggregationType !== "";
-        if (xAxisType === "category") return categoryField !== "" && aggregationType !== "";
+        // Validation simplifiée: Axe X requis, Axe Y optionnel selon agrégation
+        return xAxisField !== "" && aggregationType !== "";
       }
       if (needsCategoryField) return categoryField !== "" && aggregationType !== "";
       if (needsScatterFields) return scatterXField !== "" && scatterYField !== "";
       if (chartType === "gauge") return aggregationType !== "";
       if (needsNetworkConfig) return categoryField !== "" && aggregationType !== "";
       if (needsParallelConfig) return true;
-      if (needsCandlestickConfig) return timeInterval !== "";
+      if (needsCandlestickConfig) return xAxisField !== "";
       if (needsBoxplotConfig) return categoryField !== "" && measureField !== "";
       if (needsTreeConfig) return categoryField !== "";
       return true;
@@ -424,23 +425,40 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
     if (step > 1) setStep(step - 1);
   };
 
+  // Helper pour parser les valeurs d'axe (time:week, category:status, ou field:xp)
+  const parseAxisField = (axisValue: string) => {
+    if (axisValue.startsWith("time:")) {
+      return { type: "time" as const, interval: axisValue.replace("time:", "") };
+    } else if (axisValue.startsWith("category:")) {
+      return { type: "category" as const, field: axisValue.replace("category:", "") };
+    } else {
+      return { type: "field" as const, field: axisValue };
+    }
+  };
+
   // Generate config
   const generateChartConfig = () => {
     const transformPipeline: any[] = [];
     const fieldMappings: any[] = [];
     const dateField = DATE_FIELDS[dataSource] || "createdAt";
 
+    // Parse les champs d'axe
+    const xAxisParsed = xAxisField ? parseAxisField(xAxisField) : null;
+    const yAxisParsed = yAxisField ? parseAxisField(yAxisField) : null;
+
     const getAggregationSpec = () => {
-      if (measureField) return `${aggregationType}:${measureField}`;
+      // count est toujours unaire - ne jamais référencer un metric
       if (aggregationType === "count") return "count:id";
+      // Pour sum/avg, utiliser measureField pour rétrocompatibilité
+      if (measureField) return `${aggregationType}:${measureField}`;
       const firstField = MEASURABLE_FIELDS[dataSource]?.[0]?.value || "id";
       return `${aggregationType}:${firstField}`;
     };
 
     // Build transforms based on chart type
     if (needsAxisConfig) {
-      if (xAxisType === "time") {
-        transformPipeline.push({ op: "bucket", field: dateField, interval: timeInterval });
+      if (xAxisParsed?.type === "time") {
+        transformPipeline.push({ op: "bucket", field: dateField, interval: xAxisParsed.interval });
         transformPipeline.push({
           op: "groupBy",
           by: ["bucket"],
@@ -450,14 +468,25 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
           { parameter: "xField", bindingExpression: "bucket", sourceKey: "ds-1" },
           { parameter: "yField", bindingExpression: "value", sourceKey: "ds-1" }
         );
-      } else {
+      } else if (xAxisParsed?.type === "category") {
         transformPipeline.push({
           op: "groupBy",
-          by: [categoryField],
+          by: [xAxisParsed.field],
           aggregations: { value: getAggregationSpec() },
         });
         fieldMappings.push(
-          { parameter: "xField", bindingExpression: categoryField, sourceKey: "ds-1" },
+          { parameter: "xField", bindingExpression: xAxisParsed.field, sourceKey: "ds-1" },
+          { parameter: "yField", bindingExpression: "value", sourceKey: "ds-1" }
+        );
+      } else if (xAxisParsed?.type === "field") {
+        // Champ mesurable direct sur X - grouper par ce champ pour créer l'agrégation
+        transformPipeline.push({
+          op: "groupBy",
+          by: [xAxisParsed.field],
+          aggregations: { value: getAggregationSpec() },
+        });
+        fieldMappings.push(
+          { parameter: "xField", bindingExpression: xAxisParsed.field, sourceKey: "ds-1" },
           { parameter: "yField", bindingExpression: "value", sourceKey: "ds-1" }
         );
       }
@@ -520,7 +549,8 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
         { parameter: "dimensions", bindingExpression: "*", sourceKey: "ds-1" }
       );
     } else if (chartType === "candlestick") {
-      transformPipeline.push({ op: "bucket", field: dateField, interval: timeInterval });
+      const candleInterval = xAxisParsed?.type === "time" ? xAxisParsed.interval : "week";
+      transformPipeline.push({ op: "bucket", field: dateField, interval: candleInterval });
       fieldMappings.push(
         { parameter: "xField", bindingExpression: "bucket", sourceKey: "ds-1" },
         { parameter: "open", bindingExpression: "open", sourceKey: "ds-1" },
@@ -546,33 +576,41 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
       .replace(/^-|-$/g, '')
       .substring(0, 50) || `chart-${Date.now()}`;
 
-    const echartsConfigWithTime = {
+    const echartsConfigWithAxis = {
       ...chartOptions,
-      timeInterval: xAxisType === "time" ? timeInterval : undefined,
+      timeInterval: xAxisParsed?.type === "time" ? xAxisParsed.interval : undefined,
     };
 
     // Support multi-séries pour Line/Bar/Area
     if (supportsMultiSeries && series.length > 1) {
       const multiDataSources = series.map((s, idx) => {
         const seriesDateField = DATE_FIELDS[s.dataSource] || "createdAt";
-        const seriesAggSpec = s.metric 
-          ? `${s.aggregation}:${s.metric}` 
-          : s.aggregation === "count" 
-            ? "count:id" 
+        // count est toujours unaire - ne jamais référencer un metric
+        const seriesAggSpec = s.aggregation === "count" 
+          ? "count:id" 
+          : s.metric 
+            ? `${s.aggregation}:${s.metric}` 
             : `${s.aggregation}:${MEASURABLE_FIELDS[s.dataSource]?.[0]?.value || "id"}`;
         
         const seriesTransform: any[] = [];
-        if (xAxisType === "time") {
-          seriesTransform.push({ op: "bucket", field: seriesDateField, interval: timeInterval });
+        if (xAxisParsed?.type === "time") {
+          seriesTransform.push({ op: "bucket", field: seriesDateField, interval: xAxisParsed.interval });
           seriesTransform.push({
             op: "groupBy",
             by: ["bucket"],
             aggregations: { value: seriesAggSpec },
           });
-        } else {
+        } else if (xAxisParsed?.type === "category") {
           seriesTransform.push({
             op: "groupBy",
-            by: [categoryField],
+            by: [xAxisParsed.field],
+            aggregations: { value: seriesAggSpec },
+          });
+        } else if (xAxisParsed?.type === "field") {
+          // Champ mesurable - grouper par ce champ
+          seriesTransform.push({
+            op: "groupBy",
+            by: [xAxisParsed.field],
             aggregations: { value: seriesAggSpec },
           });
         }
@@ -588,14 +626,19 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
 
       const multiFieldMappings = series.flatMap((s, idx) => {
         const sourceKey = `ds-${idx + 1}`;
-        if (xAxisType === "time") {
+        if (xAxisParsed?.type === "time") {
           return [
             { parameter: "xField", bindingExpression: "bucket", sourceKey },
             { parameter: "yField", bindingExpression: "value", sourceKey },
           ];
+        } else if (xAxisParsed?.type === "category" || xAxisParsed?.type === "field") {
+          return [
+            { parameter: "xField", bindingExpression: xAxisParsed.field, sourceKey },
+            { parameter: "yField", bindingExpression: "value", sourceKey },
+          ];
         } else {
           return [
-            { parameter: "xField", bindingExpression: categoryField, sourceKey },
+            { parameter: "xField", bindingExpression: "id", sourceKey },
             { parameter: "yField", bindingExpression: "value", sourceKey },
           ];
         }
@@ -608,7 +651,7 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
         chartType,
         isVisible,
         layout: { showGrid: true, showLegend: true, width: "100%" },
-        echartsConfig: echartsConfigWithTime,
+        echartsConfig: echartsConfigWithAxis,
         dataSources: multiDataSources,
         fieldMappings: multiFieldMappings,
       };
@@ -622,7 +665,7 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
       chartType,
       isVisible,
       layout: { showGrid: true, showLegend: chartOptions.showLegend, width: "100%" },
-      echartsConfig: echartsConfigWithTime,
+      echartsConfig: echartsConfigWithAxis,
       dataSources: [{
         sourceType: dataSource,
         sourceKey: "ds-1",
@@ -686,8 +729,8 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
       setChartType("line");
       setIsVisible(true);
       setDataSource("tasks");
-      setXAxisType("time");
-      setTimeInterval("week");
+      setXAxisField("");
+      setYAxisField("");
       setCategoryField("");
       setAggregationType("count");
       setMeasureField("");
@@ -838,55 +881,55 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                   </Select>
                 </div>
 
-                {/* Axis config for Line/Bar/Area */}
+                {/* Axis config for Line/Bar/Area - Configuration unifiée des axes */}
                 {needsAxisConfig && (
                   <div className="space-y-4">
+                    {/* Axe X - Combinaison dynamique des options disponibles */}
                     <div>
-                      <Label>Axe horizontal</Label>
-                      <RadioGroup value={xAxisType} onValueChange={(v) => setXAxisType(v as "time" | "category")} className="mt-2">
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="time" id="time" />
-                          <Label htmlFor="time">Evolution dans le temps</Label>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <RadioGroupItem value="category" id="category" />
-                          <Label htmlFor="category">Par categorie</Label>
-                        </div>
-                      </RadioGroup>
+                      <Label>Axe X *</Label>
+                      <Select value={xAxisField} onValueChange={setXAxisField}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Choisir le champ pour l'axe X" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {/* Options temporelles (Intervalle) */}
+                          <SelectItem value="time:day">Par jour</SelectItem>
+                          <SelectItem value="time:week">Par semaine</SelectItem>
+                          <SelectItem value="time:month">Par mois</SelectItem>
+                          <SelectItem value="time:year">Par année</SelectItem>
+                          {/* Options catégorielles (Regrouper par) */}
+                          {(CATEGORICAL_FIELDS[dataSource] || []).map((f) => (
+                            <SelectItem key={`category:${f.value}`} value={`category:${f.value}`}>
+                              {f.label}
+                            </SelectItem>
+                          ))}
+                          {/* Champs mesurables */}
+                          {(MEASURABLE_FIELDS[dataSource] || []).map((f) => (
+                            <SelectItem key={f.value} value={f.value}>
+                              {f.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
 
-                    {xAxisType === "time" && (
-                      <div>
-                        <Label>Intervalle</Label>
-                        <Select value={timeInterval} onValueChange={setTimeInterval}>
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="day">Par jour</SelectItem>
-                            <SelectItem value="week">Par semaine</SelectItem>
-                            <SelectItem value="month">Par mois</SelectItem>
-                            <SelectItem value="year">Par annee</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    )}
-
-                    {xAxisType === "category" && (
-                      <div>
-                        <Label>Regrouper par</Label>
-                        <Select value={categoryField} onValueChange={setCategoryField}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Choisir un champ" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {(CATEGORICAL_FIELDS[dataSource] || []).map((f) => (
-                              <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    )}
+                    {/* Axe Y - Même structure que Axe X */}
+                    <div>
+                      <Label>Axe Y</Label>
+                      <Select value={yAxisField} onValueChange={setYAxisField}>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Choisir le champ pour l'axe Y (optionnel)" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {/* Champs mesurables */}
+                          {(MEASURABLE_FIELDS[dataSource] || []).map((f) => (
+                            <SelectItem key={f.value} value={f.value}>
+                              {f.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
                     {/* Multi-series pour Line/Bar/Area */}
                     {supportsMultiSeries && series.length > 1 && (
@@ -929,8 +972,8 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="count">Compter</SelectItem>
-                                  <SelectItem value="sum">Somme</SelectItem>
+                                  <SelectItem value="count">Afficher</SelectItem>
+                                  <SelectItem value="sum">Additionner</SelectItem>
                                   <SelectItem value="avg">Moyenne</SelectItem>
                                 </SelectContent>
                               </Select>
@@ -1031,11 +1074,9 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="count">Compter les elements</SelectItem>
+                          <SelectItem value="count">Afficher les éléments</SelectItem>
                           <SelectItem value="sum">Additionner</SelectItem>
                           <SelectItem value="avg">Moyenne</SelectItem>
-                          <SelectItem value="min">Minimum</SelectItem>
-                          <SelectItem value="max">Maximum</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
