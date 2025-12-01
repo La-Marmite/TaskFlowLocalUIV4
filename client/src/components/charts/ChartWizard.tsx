@@ -41,8 +41,6 @@ interface SeriesConfig {
   dataSource: string;
   metric: string;
   aggregation: string;
-  xAxisField: string;
-  filters: Record<string, any>;
 }
 
 // Types de graphiques groupés par catégorie
@@ -266,21 +264,18 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
 
   // Step 2: Data configuration
   const [dataSource, setDataSource] = useState<string>("tasks");
+  const [xAxisType, setXAxisType] = useState<"time" | "category">("time");
+  const [timeInterval, setTimeInterval] = useState<string>("week");
   const [categoryField, setCategoryField] = useState<string>("");
   const [aggregationType, setAggregationType] = useState<string>("count");
   const [measureField, setMeasureField] = useState<string>("");
-  const [xAxisField, setXAxisField] = useState<string>("");
   const [scatterXField, setScatterXField] = useState<string>("");
   const [scatterYField, setScatterYField] = useState<string>("");
   const [filters, setFilters] = useState<any>({});
-  
-  // Variables internes (non affichées dans l'UI)
-  const xAxisType = "category";
-  const timeInterval = "week";
 
   // Multi-series support (pour graphiques linéaires)
   const [series, setSeries] = useState<SeriesConfig[]>([
-    { id: '1', dataSource: "tasks", metric: "", aggregation: "count", xAxisField: "", filters: {} }
+    { id: '1', dataSource: "tasks", metric: "", aggregation: "count" }
   ]);
 
   // Gestion des séries multiples
@@ -290,9 +285,7 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
       id: newId, 
       dataSource: "tasks", 
       metric: "", 
-      aggregation: "count",
-      xAxisField: "",
-      filters: {}
+      aggregation: "count"
     }]);
   };
 
@@ -310,17 +303,17 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
   useEffect(() => {
     if (series.length > 0) {
       const firstSeries = series[0];
-      const updates: Partial<SeriesConfig> = {};
-      if (firstSeries.dataSource !== dataSource) updates.dataSource = dataSource;
-      if (firstSeries.aggregation !== aggregationType) updates.aggregation = aggregationType;
-      if (firstSeries.metric !== measureField) updates.metric = measureField;
-      if (firstSeries.xAxisField !== xAxisField) updates.xAxisField = xAxisField;
-      if (JSON.stringify(firstSeries.filters) !== JSON.stringify(filters)) updates.filters = filters;
-      if (Object.keys(updates).length > 0) {
-        updateSeries('1', updates);
+      if (firstSeries.dataSource !== dataSource) {
+        updateSeries('1', { dataSource });
+      }
+      if (firstSeries.aggregation !== aggregationType) {
+        updateSeries('1', { aggregation: aggregationType });
+      }
+      if (firstSeries.metric !== measureField) {
+        updateSeries('1', { metric: measureField });
       }
     }
-  }, [dataSource, aggregationType, measureField, xAxisField, filters]);
+  }, [dataSource, aggregationType, measureField]);
 
   // Détermine si le type de graphique supporte multi-séries
   const supportsMultiSeries = ["line", "bar", "area"].includes(chartType);
@@ -386,7 +379,8 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
   };
 
   const needsAxisConfig = ["line", "bar", "area", "pictorialBar", "themeRiver"].includes(chartType);
-  const needsCategoryField = ["pie", "donut", "treemap", "sunburst", "funnel", "radar", "tree", "boxplot"].includes(chartType);
+  const needsCategoryField = ["pie", "donut", "treemap", "sunburst", "funnel", "radar", "tree", "boxplot"].includes(chartType) || 
+                              (needsAxisConfig && xAxisType === "category");
   const needsScatterFields = ["scatter", "effectScatter"].includes(chartType);
   const needsHeatmapConfig = chartType === "heatmap";
   const needsNetworkConfig = ["sankey", "graph"].includes(chartType);
@@ -401,15 +395,15 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
     if (step === 2) {
       if (!dataSource) return false;
       if (needsAxisConfig) {
-        // Line/Bar/Area: requires aggregationType, and xAxisField for scatter-like behavior
-        return aggregationType !== "";
+        if (xAxisType === "time") return timeInterval !== "" && aggregationType !== "";
+        if (xAxisType === "category") return categoryField !== "" && aggregationType !== "";
       }
       if (needsCategoryField) return categoryField !== "" && aggregationType !== "";
       if (needsScatterFields) return scatterXField !== "" && scatterYField !== "";
       if (chartType === "gauge") return aggregationType !== "";
       if (needsNetworkConfig) return categoryField !== "" && aggregationType !== "";
       if (needsParallelConfig) return true;
-      if (needsCandlestickConfig) return true;
+      if (needsCandlestickConfig) return timeInterval !== "";
       if (needsBoxplotConfig) return categoryField !== "" && measureField !== "";
       if (needsTreeConfig) return categoryField !== "";
       return true;
@@ -445,20 +439,28 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
 
     // Build transforms based on chart type
     if (needsAxisConfig) {
-      // Line/Bar/Area: group by xAxisField, aggregate by measureField or count
-      const xBinding = xAxisField || MEASURABLE_FIELDS[dataSource]?.[0]?.value || "id";
-      
-      // Add groupBy transform to aggregate data
-      transformPipeline.push({
-        op: "groupBy",
-        by: [xBinding],
-        aggregations: { value: getAggregationSpec() },
-      });
-      
-      fieldMappings.push(
-        { parameter: "xField", bindingExpression: xBinding, sourceKey: "ds-1" },
-        { parameter: "yField", bindingExpression: "value", sourceKey: "ds-1" }
-      );
+      if (xAxisType === "time") {
+        transformPipeline.push({ op: "bucket", field: dateField, interval: timeInterval });
+        transformPipeline.push({
+          op: "groupBy",
+          by: ["bucket"],
+          aggregations: { value: getAggregationSpec() },
+        });
+        fieldMappings.push(
+          { parameter: "xField", bindingExpression: "bucket", sourceKey: "ds-1" },
+          { parameter: "yField", bindingExpression: "value", sourceKey: "ds-1" }
+        );
+      } else {
+        transformPipeline.push({
+          op: "groupBy",
+          by: [categoryField],
+          aggregations: { value: getAggregationSpec() },
+        });
+        fieldMappings.push(
+          { parameter: "xField", bindingExpression: categoryField, sourceKey: "ds-1" },
+          { parameter: "yField", bindingExpression: "value", sourceKey: "ds-1" }
+        );
+      }
     } else if (["pie", "donut", "treemap", "sunburst", "funnel", "tree"].includes(chartType)) {
       transformPipeline.push({
         op: "groupBy",
@@ -544,31 +546,41 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
       .replace(/^-|-$/g, '')
       .substring(0, 50) || `chart-${Date.now()}`;
 
-    const echartsConfigWithOptions = {
+    const echartsConfigWithTime = {
       ...chartOptions,
+      timeInterval: xAxisType === "time" ? timeInterval : undefined,
     };
 
     // Support multi-séries pour Line/Bar/Area
     if (supportsMultiSeries && series.length > 1) {
       const multiDataSources = series.map((s, idx) => {
-        const xBinding = s.xAxisField || MEASURABLE_FIELDS[s.dataSource]?.[0]?.value || "id";
+        const seriesDateField = DATE_FIELDS[s.dataSource] || "createdAt";
         const seriesAggSpec = s.metric 
           ? `${s.aggregation}:${s.metric}` 
           : s.aggregation === "count" 
             ? "count:id" 
             : `${s.aggregation}:${MEASURABLE_FIELDS[s.dataSource]?.[0]?.value || "id"}`;
         
-        // Build transform pipeline with groupBy for aggregation
-        const seriesTransform: any[] = [{
-          op: "groupBy",
-          by: [xBinding],
-          aggregations: { value: seriesAggSpec },
-        }];
+        const seriesTransform: any[] = [];
+        if (xAxisType === "time") {
+          seriesTransform.push({ op: "bucket", field: seriesDateField, interval: timeInterval });
+          seriesTransform.push({
+            op: "groupBy",
+            by: ["bucket"],
+            aggregations: { value: seriesAggSpec },
+          });
+        } else {
+          seriesTransform.push({
+            op: "groupBy",
+            by: [categoryField],
+            aggregations: { value: seriesAggSpec },
+          });
+        }
 
         return {
           sourceType: s.dataSource,
           sourceKey: `ds-${idx + 1}`,
-          queryParams: s.filters,
+          queryParams: filters,
           transformPipeline: seriesTransform,
           seriesLabel: `${DATA_SOURCES.find(d => d.value === s.dataSource)?.label || s.dataSource} - ${s.metric || 'count'}`,
         };
@@ -576,11 +588,17 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
 
       const multiFieldMappings = series.flatMap((s, idx) => {
         const sourceKey = `ds-${idx + 1}`;
-        const xBinding = s.xAxisField || MEASURABLE_FIELDS[s.dataSource]?.[0]?.value || "id";
-        return [
-          { parameter: "xField", bindingExpression: xBinding, sourceKey },
-          { parameter: "yField", bindingExpression: "value", sourceKey },
-        ];
+        if (xAxisType === "time") {
+          return [
+            { parameter: "xField", bindingExpression: "bucket", sourceKey },
+            { parameter: "yField", bindingExpression: "value", sourceKey },
+          ];
+        } else {
+          return [
+            { parameter: "xField", bindingExpression: categoryField, sourceKey },
+            { parameter: "yField", bindingExpression: "value", sourceKey },
+          ];
+        }
       });
 
       return {
@@ -590,7 +608,7 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
         chartType,
         isVisible,
         layout: { showGrid: true, showLegend: true, width: "100%" },
-        echartsConfig: echartsConfigWithOptions,
+        echartsConfig: echartsConfigWithTime,
         dataSources: multiDataSources,
         fieldMappings: multiFieldMappings,
       };
@@ -604,7 +622,7 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
       chartType,
       isVisible,
       layout: { showGrid: true, showLegend: chartOptions.showLegend, width: "100%" },
-      echartsConfig: echartsConfigWithOptions,
+      echartsConfig: echartsConfigWithTime,
       dataSources: [{
         sourceType: dataSource,
         sourceKey: "ds-1",
@@ -668,15 +686,16 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
       setChartType("line");
       setIsVisible(true);
       setDataSource("tasks");
+      setXAxisType("time");
+      setTimeInterval("week");
       setCategoryField("");
       setAggregationType("count");
       setMeasureField("");
-      setXAxisField("");
       setScatterXField("");
       setScatterYField("");
       setFilters({});
       setPreviewData(null);
-      setSeries([{ id: '1', dataSource: "tasks", metric: "", aggregation: "count", xAxisField: "", filters: {} }]);
+      setSeries([{ id: '1', dataSource: "tasks", metric: "", aggregation: "count" }]);
       setChartOptions({
         orientation: "vertical",
         stacked: false,
@@ -819,17 +838,136 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                   </Select>
                 </div>
 
-                {/* Bouton ajouter série (Line/Bar/Area only) */}
-                {supportsMultiSeries && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="w-full"
-                    onClick={addSeries}
-                  >
-                    <Plus className="h-4 w-4 mr-2" />
-                    Ajouter une source
-                  </Button>
+                {/* Axis config for Line/Bar/Area */}
+                {needsAxisConfig && (
+                  <div className="space-y-4">
+                    <div>
+                      <Label>Axe horizontal</Label>
+                      <RadioGroup value={xAxisType} onValueChange={(v) => setXAxisType(v as "time" | "category")} className="mt-2">
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="time" id="time" />
+                          <Label htmlFor="time">Evolution dans le temps</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="category" id="category" />
+                          <Label htmlFor="category">Par categorie</Label>
+                        </div>
+                      </RadioGroup>
+                    </div>
+
+                    {xAxisType === "time" && (
+                      <div>
+                        <Label>Intervalle</Label>
+                        <Select value={timeInterval} onValueChange={setTimeInterval}>
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="day">Par jour</SelectItem>
+                            <SelectItem value="week">Par semaine</SelectItem>
+                            <SelectItem value="month">Par mois</SelectItem>
+                            <SelectItem value="year">Par annee</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+
+                    {xAxisType === "category" && (
+                      <div>
+                        <Label>Regrouper par</Label>
+                        <Select value={categoryField} onValueChange={setCategoryField}>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Choisir un champ" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {(CATEGORICAL_FIELDS[dataSource] || []).map((f) => (
+                              <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
+
+                    {/* Multi-series pour Line/Bar/Area */}
+                    {supportsMultiSeries && series.length > 1 && (
+                      <div className="space-y-3 pt-2">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-sm font-medium">Sources additionnelles</Label>
+                        </div>
+                        {series.slice(1).map((s, idx) => (
+                          <div key={s.id} className="p-3 border rounded-lg space-y-2 bg-muted/30">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-medium text-muted-foreground">Serie {idx + 2}</span>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-6 w-6 p-0"
+                                onClick={() => removeSeries(s.id)}
+                              >
+                                <X className="h-3 w-3" />
+                              </Button>
+                            </div>
+                            <Select 
+                              value={s.dataSource} 
+                              onValueChange={(v) => updateSeries(s.id, { dataSource: v, metric: "" })}
+                            >
+                              <SelectTrigger className="h-8 text-xs">
+                                <SelectValue placeholder="Source" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {DATA_SOURCES.map((src) => (
+                                  <SelectItem key={src.value} value={src.value}>{src.label}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <div className="grid grid-cols-2 gap-2">
+                              <Select 
+                                value={s.aggregation} 
+                                onValueChange={(v) => updateSeries(s.id, { aggregation: v })}
+                              >
+                                <SelectTrigger className="h-8 text-xs">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="count">Compter</SelectItem>
+                                  <SelectItem value="sum">Somme</SelectItem>
+                                  <SelectItem value="avg">Moyenne</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              {s.aggregation !== "count" && (
+                                <Select 
+                                  value={s.metric} 
+                                  onValueChange={(v) => updateSeries(s.id, { metric: v })}
+                                >
+                                  <SelectTrigger className="h-8 text-xs">
+                                    <SelectValue placeholder="Champ" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {(MEASURABLE_FIELDS[s.dataSource] || []).map((f) => (
+                                      <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Bouton ajouter série */}
+                    {supportsMultiSeries && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full mt-2"
+                        onClick={addSeries}
+                      >
+                        <Plus className="h-4 w-4 mr-2" />
+                        Ajouter une source
+                      </Button>
+                    )}
+                  </div>
                 )}
 
                 {/* Category field for distribution charts */}
@@ -893,15 +1031,18 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="count">Afficher les elements</SelectItem>
+                          <SelectItem value="count">Compter les elements</SelectItem>
                           <SelectItem value="sum">Additionner</SelectItem>
+                          <SelectItem value="avg">Moyenne</SelectItem>
+                          <SelectItem value="min">Minimum</SelectItem>
+                          <SelectItem value="max">Maximum</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     {aggregationType !== "count" && (
                       <div>
-                        <Label>Axe Y</Label>
+                        <Label>Champ a mesurer</Label>
                         <Select value={measureField} onValueChange={setMeasureField}>
                           <SelectTrigger>
                             <SelectValue placeholder="Choisir un champ" />
@@ -914,26 +1055,12 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                         </Select>
                       </div>
                     )}
-
-                    <div>
-                      <Label>Axe X (double)</Label>
-                      <Select value={xAxisField} onValueChange={setXAxisField}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Choisir un champ" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {(MEASURABLE_FIELDS[dataSource] || []).map((f) => (
-                            <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
                   </>
                 )}
 
-                {/* Filters pour la source principale */}
+                {/* Filters */}
                 <div className="space-y-3">
-                  <Label>Filtres - {DATA_SOURCES.find(d => d.value === dataSource)?.label || dataSource}</Label>
+                  <Label>Filtres (optionnel)</Label>
                   
                   {(dataSource === "tasks" || dataSource === "calendar_events") && (
                     <Select 
@@ -984,134 +1111,6 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                     </Select>
                   )}
                 </div>
-
-                {/* Filtres pour les sources additionnelles (générés dynamiquement) */}
-                {supportsMultiSeries && series.slice(1).map((s, idx) => (
-                  <div key={s.id} className="space-y-3 p-3 border rounded-lg bg-muted/30">
-                    <div className="flex items-center justify-between">
-                      <Label className="text-sm font-medium">Serie {idx + 2} - {DATA_SOURCES.find(d => d.value === s.dataSource)?.label || s.dataSource}</Label>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-6 w-6 p-0"
-                        onClick={() => removeSeries(s.id)}
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
-                    </div>
-                    
-                    {/* Source de données */}
-                    <Select 
-                      value={s.dataSource} 
-                      onValueChange={(v) => updateSeries(s.id, { dataSource: v, metric: "", xAxisField: "", filters: {} })}
-                    >
-                      <SelectTrigger className="h-8 text-xs">
-                        <SelectValue placeholder="Source" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {DATA_SOURCES.map((src) => (
-                          <SelectItem key={src.value} value={src.value}>{src.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-
-                    {/* Type de mesure */}
-                    <Select 
-                      value={s.aggregation} 
-                      onValueChange={(v) => updateSeries(s.id, { aggregation: v })}
-                    >
-                      <SelectTrigger className="h-8 text-xs">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="count">Afficher les elements</SelectItem>
-                        <SelectItem value="sum">Additionner</SelectItem>
-                      </SelectContent>
-                    </Select>
-
-                    {/* Axe Y (si sum) */}
-                    {s.aggregation !== "count" && (
-                      <Select 
-                        value={s.metric} 
-                        onValueChange={(v) => updateSeries(s.id, { metric: v })}
-                      >
-                        <SelectTrigger className="h-8 text-xs">
-                          <SelectValue placeholder="Axe Y" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {(MEASURABLE_FIELDS[s.dataSource] || []).map((f) => (
-                            <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-
-                    {/* Axe X (double) */}
-                    <Select 
-                      value={s.xAxisField} 
-                      onValueChange={(v) => updateSeries(s.id, { xAxisField: v })}
-                    >
-                      <SelectTrigger className="h-8 text-xs">
-                        <SelectValue placeholder="Axe X (double)" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(MEASURABLE_FIELDS[s.dataSource] || []).map((f) => (
-                          <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-
-                    {/* Filtres dynamiques pour cette série */}
-                    {(s.dataSource === "tasks" || s.dataSource === "calendar_events") && (
-                      <Select 
-                        value={s.filters.status || "all"} 
-                        onValueChange={(v) => updateSeries(s.id, { filters: {...s.filters, status: v === "all" ? undefined : v} })}
-                      >
-                        <SelectTrigger className="h-8 text-xs">
-                          <SelectValue placeholder="Filtrer par statut" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">Tous les statuts</SelectItem>
-                          <SelectItem value="completed">Completes</SelectItem>
-                          <SelectItem value="pending">En attente</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    )}
-
-                    {categories && Array.isArray(categories) && (s.dataSource === "tasks" || s.dataSource === "calendar_events" || s.dataSource === "notes") && (
-                      <Select 
-                        value={s.filters.categoryId?.toString() || "all"} 
-                        onValueChange={(v) => updateSeries(s.id, { filters: {...s.filters, categoryId: v === "all" ? undefined : parseInt(v)} })}
-                      >
-                        <SelectTrigger className="h-8 text-xs">
-                          <SelectValue placeholder="Filtrer par categorie" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">Toutes les categories</SelectItem>
-                          {categories.map((cat: { id: number; name: string }) => (
-                            <SelectItem key={cat.id} value={cat.id.toString()}>{cat.name}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-
-                    {s.dataSource === "wallet_transactions" && (
-                      <Select 
-                        value={s.filters.transactionType || "all"} 
-                        onValueChange={(v) => updateSeries(s.id, { filters: {...s.filters, transactionType: v === "all" ? undefined : v} })}
-                      >
-                        <SelectTrigger className="h-8 text-xs">
-                          <SelectValue placeholder="Filtrer par type" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">Tous les types</SelectItem>
-                          <SelectItem value="earning">Gains</SelectItem>
-                          <SelectItem value="spending">Depenses</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    )}
-                  </div>
-                ))}
               </div>
             </div>
           )}
