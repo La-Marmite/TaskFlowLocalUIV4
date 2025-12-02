@@ -137,10 +137,10 @@ export class ChartResolver {
     
     for (const dataSource of chartConfig.dataSources) {
       const sourceType = dataSource.sourceType;
-      if (['tasks', 'notes', 'subcategories'].includes(sourceType)) {
+      if (['tasks', 'notes', 'subcategories', 'wallet_transactions', 'calendar_events'].includes(sourceType)) {
         neededLookups.add('categories');
       }
-      if (['tasks', 'notes'].includes(sourceType)) {
+      if (['tasks', 'notes', 'calendar_events'].includes(sourceType)) {
         neededLookups.add('subcategories');
       }
       if (sourceType === 'medications') {
@@ -192,12 +192,12 @@ export class ChartResolver {
     
     if (neededLookups.has('doseOptions')) {
       fetchPromises.push(
-        db.select({ id: doseOptions.id, label: doseOptions.label })
+        db.select({ id: doseOptions.id, name: doseOptions.name })
           .from(doseOptions)
           .then(rows => {
             lookups.doseOptions = {};
             for (const row of rows) {
-              lookups.doseOptions[row.id] = row.label;
+              lookups.doseOptions[row.id] = row.name;
             }
           })
       );

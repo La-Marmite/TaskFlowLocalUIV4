@@ -388,7 +388,17 @@ export default function DynamicChart({
         'completed': 'Terminé',
         'scheduled': 'Planifié',
         'coin': 'Coins',
-        'ticket': 'Tickets'
+        'ticket': 'Tickets',
+        'earn': 'Gain',
+        'spend': 'Dépense',
+        'task': 'Tâche',
+        'reward': 'Récompense',
+        'calendar': 'Calendrier',
+        'owed': 'Je dois',
+        'lent': 'On me doit',
+        'paid': 'Payé',
+        'active': 'Actif',
+        'inactive': 'Inactif'
       };
       
       const lowerValue = strValue.toLowerCase();
