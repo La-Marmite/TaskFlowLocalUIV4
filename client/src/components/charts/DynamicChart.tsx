@@ -258,9 +258,41 @@ export default function DynamicChart({
 
     const { chartType, parameters = {}, echartsConfig = {}, fieldMappings = [] } = config;
     
+    // Récupère le nom du champ depuis fieldMappings (preview) ou parameters (charts sauvegardés)
     const getFieldName = (parameter: string): string => {
+      // 1. Chercher dans fieldMappings (utilisé en mode preview)
       const mapping = (fieldMappings as FieldMapping[]).find(m => m.parameter === parameter);
-      return mapping?.bindingExpression || parameter;
+      if (mapping?.bindingExpression) return mapping.bindingExpression;
+      
+      // 2. Chercher dans parameters (utilisé pour les charts sauvegardés depuis l'API)
+      const param = parameters[parameter];
+      if (param?.binding) return param.binding;
+      
+      // 3. Fallback au nom du paramètre
+      return parameter;
+    };
+    
+    // Récupère le label lisible pour un champ depuis chartDataConfig
+    const getFieldLabel = (parameter: string, dataSourceKey: string): string => {
+      const fieldName = getFieldName(parameter);
+      const dataSourceDef = DATA_SOURCES[dataSourceKey];
+      if (!dataSourceDef) return fieldName;
+      
+      // Chercher dans les metrics
+      const metricDef = dataSourceDef.metrics.find(m => m.field === fieldName || m.key === fieldName);
+      if (metricDef) return metricDef.label;
+      
+      // Chercher dans les categoryFields
+      const categoryDef = dataSourceDef.categoryFields.find(c => c.field === fieldName || c.key === fieldName);
+      if (categoryDef) return categoryDef.label;
+      
+      // Cas spéciaux pour les champs agrégés
+      if (fieldName === 'bucket') return 'Période';
+      if (fieldName === 'count') return 'Nombre';
+      if (fieldName === 'sum') return 'Total';
+      if (fieldName === 'avg') return 'Moyenne';
+      
+      return fieldName;
     };
 
     const xField = getFieldName('xField');
@@ -272,6 +304,9 @@ export default function DynamicChart({
       const param = parameters[key];
       return param?.binding || param;
     };
+    
+    // Obtenir le sourceType du premier dataSource pour les labels
+    const primaryDataSource = config.dataSources?.[0]?.sourceType || '';
 
     const getValue = (item: any, field: string) => {
       return item[field] ?? item[field.toLowerCase()] ?? null;
