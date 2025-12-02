@@ -32,6 +32,7 @@ export const tasks = pgTable("tasks", {
   points: integer("points").notNull().default(1),
   xp: real("xp").notNull().default(10),
   status: text("status").notNull().default('pending'), // 'pending', 'scheduled', 'completed'
+  hasTimer: boolean("has_timer").notNull().default(true), // Whether task has a timer
   timerStatus: text("timer_status").notNull().default('idle'), // 'idle', 'running', 'paused'
   timerElapsedSeconds: integer("timer_elapsed_seconds").notNull().default(0),
   timerStartedAt: timestamp("timer_started_at"),
@@ -47,6 +48,7 @@ export const savedTasks = pgTable("saved_tasks", {
   pointType: text("point_type").notNull(), // 'ticket' or 'coin'
   points: integer("points").notNull().default(1),
   xp: real("xp").notNull().default(10),
+  hasTimer: boolean("has_timer").notNull().default(true), // Whether task has a timer
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -59,6 +61,7 @@ export const savedTaskSubtasks = pgTable("saved_task_subtasks", {
   pointType: text("point_type").notNull(), // 'ticket' or 'coin'
   points: integer("points").notNull().default(1),
   xp: real("xp").notNull().default(10),
+  hasTimer: boolean("has_timer").notNull().default(true), // Whether subtask has a timer
   displayOrder: integer("display_order").notNull().default(0),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
@@ -74,6 +77,7 @@ export const calendarEvents = pgTable("calendar_events", {
   points: integer("points").notNull().default(1),
   xp: real("xp").notNull().default(10),
   completed: boolean("completed").notNull().default(false),
+  hasTimer: boolean("has_timer").notNull().default(true), // Whether event has a timer
   timerStatus: text("timer_status").notNull().default('idle'), // 'idle', 'running', 'paused'
   timerElapsedSeconds: integer("timer_elapsed_seconds").notNull().default(0),
   timerStartedAt: timestamp("timer_started_at"),
@@ -282,6 +286,7 @@ export const subtasks = pgTable("subtasks", {
   points: integer("points").notNull().default(1),
   xp: real("xp").notNull().default(10),
   status: text("status").notNull().default('pending'), // 'pending', 'completed'
+  hasTimer: boolean("has_timer").notNull().default(true), // Whether subtask has a timer
   timerStatus: text("timer_status").notNull().default('idle'), // 'idle', 'running', 'paused'
   timerElapsedSeconds: integer("timer_elapsed_seconds").notNull().default(0),
   timerStartedAt: timestamp("timer_started_at"),
@@ -358,9 +363,12 @@ export const medications = pgTable("medications", {
   medicationTypeId: varchar("medication_type_id").notNull(),
   dose: text("dose").notNull(),
   notes: text("notes"),
+  categoryId: varchar("category_id").references(() => categories.id, { onDelete: 'set null' }),
+  subcategoryId: varchar("subcategory_id").references(() => subcategories.id, { onDelete: 'set null' }),
   pointType: text("point_type").notNull().default('ticket'),
   points: integer("points").notNull().default(1),
   xp: real("xp").notNull().default(5),
+  hasTimer: boolean("has_timer").notNull().default(false), // Medications don't have timer by default
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
