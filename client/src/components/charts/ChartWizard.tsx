@@ -865,11 +865,8 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
               <div className="flex gap-4">
                 {/* Configuration des données - Carte principale */}
                 <Card className="flex-1 border-border/50 bg-card/50">
-                  <CardHeader className="pb-3 pt-4 px-4 flex flex-row items-center justify-between">
+                  <CardHeader className="pb-3 pt-4 px-4">
                     <CardTitle className="text-sm font-medium">Configuration des donnees</CardTitle>
-                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground">
-                      <X className="h-4 w-4" />
-                    </Button>
                   </CardHeader>
                   <CardContent className="space-y-3 px-4 pb-4">
                     {/* Source de données */}
