@@ -88,7 +88,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'categoryId', label: 'Catégorie', field: 'categoryId', hierarchyLevel: 1 },
       { key: 'subcategoryId', label: 'Sous-catégorie', field: 'subcategoryId', hierarchyLevel: 2 },
     ],
-    compatibleCharts: ['line', 'bar', 'area', 'pie', 'donut', 'scatter', 'treemap', 'sunburst', 'gauge', 'funnel', 'radar', 'heatmap', 'effectScatter', 'boxplot', 'parallel', 'pictorialBar', 'themeRiver', 'tree', 'sankey'],
+    compatibleCharts: ['line', 'bar', 'area', 'pie', 'scatter', 'treemap', 'sunburst', 'gauge', 'funnel', 'radar', 'heatmap', 'boxplot', 'pictorialBar', 'themeRiver'],
     granularities: ['day', 'week', 'month', 'year'],
   },
 
@@ -120,7 +120,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'categoryId', label: 'Catégorie', field: 'categoryId', hierarchyLevel: 1 },
       { key: 'subcategoryId', label: 'Sous-catégorie', field: 'subcategoryId', hierarchyLevel: 2 },
     ],
-    compatibleCharts: ['line', 'bar', 'area', 'pie', 'donut', 'treemap', 'sunburst', 'gauge', 'radar', 'heatmap', 'effectScatter', 'boxplot', 'themeRiver'],
+    compatibleCharts: ['line', 'bar', 'area', 'pie', 'treemap', 'sunburst', 'gauge', 'radar', 'heatmap', 'boxplot', 'themeRiver'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -158,7 +158,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'source', label: 'Source', field: 'source' },
       { key: 'categoryId', label: 'Catégorie', field: 'categoryId', hierarchyLevel: 1 },
     ],
-    compatibleCharts: ['line', 'bar', 'area', 'pie', 'donut', 'treemap', 'funnel', 'gauge', 'sankey', 'effectScatter', 'boxplot', 'candlestick', 'pictorialBar', 'themeRiver'],
+    compatibleCharts: ['line', 'bar', 'area', 'pie', 'treemap', 'funnel', 'gauge', 'boxplot', 'pictorialBar', 'themeRiver'],
     granularities: ['day', 'week', 'month', 'year'],
   },
 
@@ -190,21 +190,23 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
     categoryFields: [
       { key: 'pointType', label: 'Type de points', field: 'pointType' },
     ],
-    compatibleCharts: ['line', 'bar', 'area', 'scatter', 'gauge', 'radar', 'heatmap', 'effectScatter', 'boxplot', 'parallel'],
+    compatibleCharts: ['line', 'bar', 'area', 'scatter', 'gauge', 'radar', 'heatmap', 'boxplot'],
     granularities: ['day', 'week', 'month', 'session'],
   },
 
   medications: {
     key: 'medications',
-    label: 'Médicaments',
-    description: 'Suivi des prises de médicaments',
+    label: 'Prises médicaments',
+    description: 'Suivi des prises de médicaments par date et dosage',
     icon: 'Pill',
     dateField: 'medicationDate',
     metrics: [
-      { key: 'count', label: 'Nombre de prises', field: 'id', type: 'quantitative', unit: 'prises', aggregations: ['count'] },
-      { key: 'dose', label: 'Dosage', field: 'dose', type: 'qualitative', aggregations: ['count'], description: 'Grouper par dose' },
+      { key: 'count', label: 'Nombre de prises', field: 'id', type: 'quantitative', unit: 'prises', aggregations: ['count'], description: 'Total des prises' },
+      { key: 'doseCount', label: 'Prises par dosage', field: 'dose', type: 'qualitative', aggregations: ['count'], description: 'Grouper par dose' },
+      { key: 'typeCount', label: 'Prises par type', field: 'medicationTypeId', type: 'qualitative', aggregations: ['count'], description: 'Grouper par médicament' },
       { key: 'points', label: 'Points', field: 'points', type: 'quantitative', unit: 'pts', aggregations: ['sum', 'avg'] },
       { key: 'xp', label: 'XP', field: 'xp', type: 'quantitative', unit: 'XP', aggregations: ['sum', 'avg'] },
+      { key: 'dailyCount', label: 'Prises journalières', field: 'id', type: 'quantitative', unit: 'prises/jour', aggregations: ['count', 'avg'], description: 'Moyenne par jour' },
     ],
     filters: [
       { key: 'medicationTypeId', label: 'Type de médicament', field: 'medicationTypeId', type: 'select', dynamicOptions: 'medicationTypes' },
@@ -213,14 +215,18 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
         { value: 'coin', label: 'Coins' },
         { value: 'ticket', label: 'Tickets' }
       ]},
+      { key: 'categoryId', label: 'Catégorie', field: 'categoryId', type: 'select', dynamicOptions: 'categories' },
+      { key: 'subcategoryId', label: 'Sous-catégorie', field: 'subcategoryId', type: 'select', dynamicOptions: 'subcategories' },
       { key: 'dateRange', label: 'Période', field: 'medicationDate', type: 'daterange' },
     ],
     categoryFields: [
       { key: 'medicationTypeId', label: 'Type de médicament', field: 'medicationTypeId' },
       { key: 'dose', label: 'Dosage', field: 'dose' },
       { key: 'pointType', label: 'Type de points', field: 'pointType' },
+      { key: 'categoryId', label: 'Catégorie', field: 'categoryId', hierarchyLevel: 1 },
+      { key: 'subcategoryId', label: 'Sous-catégorie', field: 'subcategoryId', hierarchyLevel: 2 },
     ],
-    compatibleCharts: ['line', 'bar', 'pie', 'donut', 'scatter', 'gauge', 'radar', 'heatmap', 'boxplot', 'parallel'],
+    compatibleCharts: ['line', 'bar', 'pie', 'scatter', 'gauge', 'radar', 'heatmap', 'boxplot', 'area', 'themeRiver'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -256,7 +262,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'name', label: 'Personne', field: 'name' },
       { key: 'currency', label: 'Devise', field: 'currency' },
     ],
-    compatibleCharts: ['bar', 'pie', 'donut', 'gauge', 'funnel', 'treemap', 'candlestick', 'boxplot', 'pictorialBar'],
+    compatibleCharts: ['bar', 'pie', 'gauge', 'funnel', 'treemap', 'boxplot', 'pictorialBar'],
     granularities: ['day', 'week', 'month', 'year'],
   },
 
@@ -287,8 +293,37 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'isActive', label: 'Actif', field: 'isActive' },
       { key: 'isInfinite', label: 'Infini', field: 'isInfinite' },
     ],
-    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'gauge', 'radar', 'pictorialBar'],
+    compatibleCharts: ['bar', 'pie', 'treemap', 'gauge', 'radar', 'pictorialBar'],
     granularities: ['day', 'week', 'month'],
+  },
+
+  rewards_won: {
+    key: 'rewards_won',
+    label: 'Récompenses gagnées',
+    description: 'Historique des dépenses et achats de récompenses',
+    icon: 'Trophy',
+    dateField: 'createdAt',
+    metrics: [
+      { key: 'count', label: 'Nombre d\'achats', field: 'id', type: 'quantitative', unit: 'achats', aggregations: ['count'] },
+      { key: 'totalSpent', label: 'Total dépensé', field: 'amount', type: 'quantitative', unit: 'pts', aggregations: ['sum', 'avg', 'min', 'max'], description: 'Montant total dépensé' },
+      { key: 'ticketsSpent', label: 'Tickets dépensés', field: 'ticketAmount', type: 'quantitative', unit: 'tickets', aggregations: ['sum', 'avg'], description: 'Filtré sur pointType=ticket' },
+      { key: 'coinsSpent', label: 'Coins dépensés', field: 'coinAmount', type: 'quantitative', unit: 'coins', aggregations: ['sum', 'avg'], description: 'Filtré sur pointType=coin' },
+      { key: 'rewardCost', label: 'Coût unitaire', field: 'cost', type: 'quantitative', unit: 'pts', aggregations: ['avg', 'min', 'max'], description: 'Coût de la récompense' },
+    ],
+    filters: [
+      { key: 'pointType', label: 'Type de points', field: 'pointType', type: 'select', options: [
+        { value: 'coin', label: 'Coins' },
+        { value: 'ticket', label: 'Tickets' }
+      ]},
+      { key: 'rewardId', label: 'Récompense', field: 'sourceId', type: 'select', dynamicOptions: 'rewards' },
+      { key: 'dateRange', label: 'Période', field: 'createdAt', type: 'daterange' },
+    ],
+    categoryFields: [
+      { key: 'pointType', label: 'Type de points', field: 'pointType' },
+      { key: 'rewardName', label: 'Récompense', field: 'rewardName' },
+    ],
+    compatibleCharts: ['line', 'bar', 'pie', 'treemap', 'sunburst', 'gauge', 'scatter', 'area', 'themeRiver', 'pictorialBar'],
+    granularities: ['day', 'week', 'month', 'year'],
   },
 
   notes: {
@@ -312,7 +347,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'categoryId', label: 'Catégorie', field: 'categoryId', hierarchyLevel: 1 },
       { key: 'subcategoryId', label: 'Sous-catégorie', field: 'subcategoryId', hierarchyLevel: 2 },
     ],
-    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'sunburst', 'radar', 'tree'],
+    compatibleCharts: ['bar', 'pie', 'treemap', 'sunburst', 'radar'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -330,7 +365,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
     categoryFields: [
       { key: 'currentStageId', label: 'Stade évolution', field: 'currentStageId' },
     ],
-    compatibleCharts: ['gauge', 'line', 'bar', 'radar', 'effectScatter', 'pictorialBar'],
+    compatibleCharts: ['gauge', 'line', 'bar', 'radar', 'pictorialBar', 'area'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -364,7 +399,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'status', label: 'Statut', field: 'status' },
       { key: 'outcomeLabel', label: 'Résultat', field: 'outcomeLabel' },
     ],
-    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'funnel', 'sankey', 'pictorialBar'],
+    compatibleCharts: ['bar', 'pie', 'treemap', 'funnel', 'pictorialBar'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -382,7 +417,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
     categoryFields: [
       { key: 'name', label: 'Nom', field: 'name' },
     ],
-    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'tree', 'graph', 'sunburst'],
+    compatibleCharts: ['bar', 'pie', 'treemap', 'sunburst'],
     granularities: [],
   },
 
@@ -404,7 +439,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'rewardLabel', label: 'Récompense', field: 'rewardLabel' },
       { key: 'isExpired', label: 'Expiré', field: 'isExpired' },
     ],
-    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'pictorialBar'],
+    compatibleCharts: ['bar', 'pie', 'treemap', 'pictorialBar'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -425,7 +460,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'name', label: 'Nom', field: 'name' },
       { key: 'categoryId', label: 'Catégorie parente', field: 'categoryId' },
     ],
-    compatibleCharts: ['bar', 'pie', 'donut', 'treemap', 'sunburst', 'tree', 'graph'],
+    compatibleCharts: ['bar', 'pie', 'treemap', 'sunburst'],
     granularities: ['day', 'week', 'month'],
   },
 };
