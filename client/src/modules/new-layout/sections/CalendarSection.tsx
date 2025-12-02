@@ -17,7 +17,7 @@ import { DebtsBlock } from "./blocks/DebtsBlock";
 import { MedicationsBlock } from "./blocks/MedicationsBlock";
 import { SleepBlock } from "./blocks/SleepBlock";
 import { PharmacieBlock } from "./blocks/PharmacieBlock";
-import { getCalendarEvents, getCategories, getSubcategories, createCalendarEvent, createTask as createTaskApi, createSavedTask, createDebt, updateDebt, deleteDebt, getDebtPayments, createDebtPayment, deleteMedicationType } from "@/lib/api";
+import { getCalendarEvents, getCategories, getSubcategories, getMedicationTypes, createCalendarEvent, createTask as createTaskApi, createSavedTask, createDebt, updateDebt, deleteDebt, getDebtPayments, createDebtPayment, deleteMedicationType } from "@/lib/api";
 import { queryClient } from "@/lib/queryClient";
 import { useNotification } from "@/hooks/use-notification";
 import type { InsertCalendarEvent, InsertTask, InsertSavedTask, InsertDebt } from "@shared/schema";
@@ -92,6 +92,12 @@ export function CalendarSection() {
   const [todoListCategoryFilter, setTodoListCategoryFilter] = useState<string | null>(null);
   const [todoListSubcategoryFilter, setTodoListSubcategoryFilter] = useState<string | null>(null);
   
+  const [assignedEventTypeFilter, setAssignedEventTypeFilter] = useState<"all" | "task" | "prise">("all");
+  const [assignedPointTypeFilter, setAssignedPointTypeFilter] = useState<"all" | "coin" | "ticket">("all");
+  const [assignedCategoryFilter, setAssignedCategoryFilter] = useState<string | null>(null);
+  const [assignedSubcategoryFilter, setAssignedSubcategoryFilter] = useState<string | null>(null);
+  const [assignedMedicationTypeFilter, setAssignedMedicationTypeFilter] = useState<string | null>(null);
+  
   const [createSavedTaskDialogOpen, setCreateSavedTaskDialogOpen] = useState(false);
   const [savedTasksSelectedCategories, setSavedTasksSelectedCategories] = useState<Set<string>>(new Set());
   const [savedTasksSelectedSubcategories, setSavedTasksSelectedSubcategories] = useState<Set<string>>(new Set());
@@ -144,6 +150,11 @@ export function CalendarSection() {
     queryFn: () => getSubcategories(),
   });
 
+  const { data: medicationTypes = [] } = useQuery({
+    queryKey: ["/api/medication-types"],
+    queryFn: getMedicationTypes,
+  });
+
   const filteredSubcategories = useMemo(() => {
     if (!tasksOverCategoryFilter) return subcategories;
     return subcategories.filter((sub: any) => sub.categoryId === tasksOverCategoryFilter);
@@ -154,14 +165,33 @@ export function CalendarSection() {
     return subcategories.filter((sub: any) => sub.categoryId === todoListCategoryFilter);
   }, [subcategories, todoListCategoryFilter]);
 
+  const assignedFilteredSubcategories = useMemo(() => {
+    if (!assignedCategoryFilter) return subcategories;
+    return subcategories.filter((sub: any) => sub.categoryId === assignedCategoryFilter);
+  }, [subcategories, assignedCategoryFilter]);
+
   const todoListActiveFiltersCount = (todoListPointTypeFilter !== "all" ? 1 : 0) + 
     (todoListCategoryFilter ? 1 : 0) + 
     (todoListSubcategoryFilter ? 1 : 0);
+
+  const assignedActiveFiltersCount = (assignedEventTypeFilter !== "all" ? 1 : 0) +
+    (assignedPointTypeFilter !== "all" ? 1 : 0) + 
+    (assignedCategoryFilter ? 1 : 0) + 
+    (assignedSubcategoryFilter ? 1 : 0) +
+    (assignedMedicationTypeFilter ? 1 : 0);
 
   const resetTodoListFilters = () => {
     setTodoListPointTypeFilter("all");
     setTodoListCategoryFilter(null);
     setTodoListSubcategoryFilter(null);
+  };
+
+  const resetAssignedFilters = () => {
+    setAssignedEventTypeFilter("all");
+    setAssignedPointTypeFilter("all");
+    setAssignedCategoryFilter(null);
+    setAssignedSubcategoryFilter(null);
+    setAssignedMedicationTypeFilter(null);
   };
 
   const createEventMutation = useMutation({
@@ -469,6 +499,173 @@ export function CalendarSection() {
         break;
       case "assigned":
         onAdd = handleAssignedAdd;
+        filterComponent = (
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="relative h-9 sm:h-10 w-9 sm:w-10 touch-manipulation min-w-[36px] min-h-[36px]"
+                title="Filtrer"
+              >
+                <Filter className="w-4 h-4" />
+                {assignedActiveFiltersCount > 0 && (
+                  <Badge 
+                    variant="destructive" 
+                    className="absolute -top-1 -right-1 h-4 min-w-4 px-1 text-[10px] flex items-center justify-center"
+                  >
+                    {assignedActiveFiltersCount}
+                  </Badge>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-72 p-3" align="end">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-medium text-sm">Filtres</h4>
+                  {assignedActiveFiltersCount > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={resetAssignedFilters}
+                      className="h-7 w-7"
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  )}
+                </div>
+                
+                <Separator />
+
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-medium">Type</Label>
+                    <Select
+                      value={assignedEventTypeFilter}
+                      onValueChange={(value) => setAssignedEventTypeFilter(value as "all" | "task" | "prise")}
+                    >
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tous</SelectItem>
+                        <SelectItem value="task">Tâches</SelectItem>
+                        <SelectItem value="prise">Prises</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs font-medium">Type de points</Label>
+                    <Select
+                      value={assignedPointTypeFilter}
+                      onValueChange={(value) => setAssignedPointTypeFilter(value as "all" | "coin" | "ticket")}
+                    >
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tous</SelectItem>
+                        <SelectItem value="coin">Coins</SelectItem>
+                        <SelectItem value="ticket">Tickets</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {assignedEventTypeFilter !== "prise" && (
+                    <>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-medium">Catégorie</Label>
+                        <Select
+                          value={assignedCategoryFilter || "all"}
+                          onValueChange={(value) => {
+                            setAssignedCategoryFilter(value === "all" ? null : value);
+                            setAssignedSubcategoryFilter(null);
+                          }}
+                        >
+                          <SelectTrigger className="h-8 text-xs">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">Toutes les catégories</SelectItem>
+                            {categories.map((category: any) => (
+                              <SelectItem key={category.id} value={category.id}>
+                                <span className="flex items-center gap-2">
+                                  {category.imageUrl ? (
+                                    <img src={category.imageUrl} alt="" className="w-3 h-3 object-contain" />
+                                  ) : category.emoji ? (
+                                    <span className="text-xs">{category.emoji}</span>
+                                  ) : null}
+                                  {category.name}
+                                </span>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {assignedCategoryFilter && assignedFilteredSubcategories.length > 0 && (
+                        <div className="space-y-2">
+                          <Label className="text-xs font-medium">Sous-catégorie</Label>
+                          <Select
+                            value={assignedSubcategoryFilter || "all"}
+                            onValueChange={(value) => setAssignedSubcategoryFilter(value === "all" ? null : value)}
+                          >
+                            <SelectTrigger className="h-8 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">Toutes les sous-catégories</SelectItem>
+                              {assignedFilteredSubcategories.map((subcategory: any) => (
+                                <SelectItem key={subcategory.id} value={subcategory.id}>
+                                  <span className="flex items-center gap-2">
+                                    {subcategory.imageUrl ? (
+                                      <img src={subcategory.imageUrl} alt="" className="w-3 h-3 object-contain" />
+                                    ) : subcategory.emoji ? (
+                                      <span className="text-xs">{subcategory.emoji}</span>
+                                    ) : null}
+                                    {subcategory.name}
+                                  </span>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {assignedEventTypeFilter !== "task" && medicationTypes.length > 0 && (
+                    <div className="space-y-2">
+                      <Label className="text-xs font-medium">Type de médicament</Label>
+                      <Select
+                        value={assignedMedicationTypeFilter || "all"}
+                        onValueChange={(value) => setAssignedMedicationTypeFilter(value === "all" ? null : value)}
+                      >
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Tous les médicaments</SelectItem>
+                          {medicationTypes.map((medType: any) => (
+                            <SelectItem key={medType.id} value={medType.id}>
+                              <span className="flex items-center gap-2">
+                                {medType.imageUrl ? (
+                                  <img src={medType.imageUrl} alt="" className="w-3 h-3 object-contain" />
+                                ) : null}
+                                {medType.name}
+                              </span>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
+        );
         break;
       case "tasksover":
         canAdd = false;
@@ -635,7 +832,15 @@ export function CalendarSection() {
           
           <Block
             config={createBlockConfig("assigned")}
-            componentProps={{ selectedDate, viewMode: "day" }}
+            componentProps={{ 
+              selectedDate, 
+              viewMode: "day",
+              eventTypeFilter: assignedEventTypeFilter,
+              pointTypeFilter: assignedPointTypeFilter,
+              categoryFilter: assignedCategoryFilter,
+              subcategoryFilter: assignedSubcategoryFilter,
+              medicationTypeFilter: assignedMedicationTypeFilter,
+            }}
           />
         </BlockGrid>
 

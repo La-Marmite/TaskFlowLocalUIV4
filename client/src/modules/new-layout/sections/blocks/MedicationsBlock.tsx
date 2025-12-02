@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { getMedications, deleteMedication } from "@/lib/api";
+import { getMedications, deleteMedication, createCalendarEvent } from "@/lib/api";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,19 +10,35 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { MoreVertical, Edit, Trash2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { MoreVertical, Edit, Trash2, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { queryClient } from "@/lib/queryClient";
 import { CreateMedicationDialog } from "@/components/CreateMedicationDialog";
+import { useNotification } from "@/hooks/use-notification";
 
 interface MedicationsBlockProps {
   isFullscreen?: boolean;
+  onTransferToCalendar?: (medication: any) => void;
 }
 
-export function MedicationsBlock({ isFullscreen }: MedicationsBlockProps) {
+export function MedicationsBlock({ isFullscreen, onTransferToCalendar }: MedicationsBlockProps) {
+  const { notify } = useNotification();
   const [editingMedication, setEditingMedication] = useState<any>(null);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [transferDialogOpen, setTransferDialogOpen] = useState(false);
+  const [medicationToTransfer, setMedicationToTransfer] = useState<any>(null);
+  const [transferDate, setTransferDate] = useState(format(new Date(), 'yyyy-MM-dd'));
+  const [transferTime, setTransferTime] = useState("");
 
   const { data: medications = [] } = useQuery({
     queryKey: ["medications"],
@@ -33,6 +49,18 @@ export function MedicationsBlock({ isFullscreen }: MedicationsBlockProps) {
     mutationFn: deleteMedication,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["medications"] });
+    },
+  });
+
+  const transferToCalendarMutation = useMutation({
+    mutationFn: createCalendarEvent,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/calendar-events'] });
+      setTransferDialogOpen(false);
+      setMedicationToTransfer(null);
+      setTransferDate(format(new Date(), 'yyyy-MM-dd'));
+      setTransferTime("");
+      notify({ title: "✓ Prise transférée au calendrier!" });
     },
   });
 
@@ -52,6 +80,32 @@ export function MedicationsBlock({ isFullscreen }: MedicationsBlockProps) {
     if (confirm("Voulez-vous vraiment supprimer cette prise ?")) {
       deleteMutation.mutate(id);
     }
+  };
+
+  const handleTransferClick = (medication: any) => {
+    if (onTransferToCalendar) {
+      onTransferToCalendar(medication);
+    } else {
+      setMedicationToTransfer(medication);
+      setTransferDialogOpen(true);
+    }
+  };
+
+  const handleTransferConfirm = () => {
+    if (!medicationToTransfer || !transferTime) return;
+
+    transferToCalendarMutation.mutate({
+      title: `${medicationToTransfer.medicationType} - ${medicationToTransfer.dose}`,
+      date: new Date(transferDate),
+      time: transferTime,
+      pointType: medicationToTransfer.pointType || 'ticket',
+      points: medicationToTransfer.points || 1,
+      xp: medicationToTransfer.xp || 5,
+      eventType: 'prise',
+      medicationId: medicationToTransfer.id,
+      medicationTypeId: medicationToTransfer.medicationTypeId,
+      medicationDose: medicationToTransfer.dose,
+    } as any);
   };
 
   return (
@@ -90,26 +144,37 @@ export function MedicationsBlock({ isFullscreen }: MedicationsBlockProps) {
                   )}
                 </div>
               </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8">
-                    <MoreVertical className="h-4 w-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => handleEdit(med)}>
-                    <Edit className="h-4 w-4 mr-2" />
-                    Modifier
-                  </DropdownMenuItem>
-                  <DropdownMenuItem 
-                    onClick={() => handleDelete(med.id)}
-                    className="text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Supprimer
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 opacity-50 hover:opacity-100"
+                  onClick={() => handleTransferClick(med)}
+                  title="Transférer vers le calendrier"
+                >
+                  <Calendar className="h-4 w-4" />
+                </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="h-8 w-8">
+                      <MoreVertical className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => handleEdit(med)}>
+                      <Edit className="h-4 w-4 mr-2" />
+                      Modifier
+                    </DropdownMenuItem>
+                    <DropdownMenuItem 
+                      onClick={() => handleDelete(med.id)}
+                      className="text-destructive"
+                    >
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Supprimer
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </div>
           </Card>
           ))
@@ -121,6 +186,50 @@ export function MedicationsBlock({ isFullscreen }: MedicationsBlockProps) {
         onOpenChange={handleDialogChange}
         medication={editingMedication}
       />
+
+      <Dialog open={transferDialogOpen} onOpenChange={setTransferDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Programmer la prise</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            {medicationToTransfer && (
+              <div className="p-3 bg-muted rounded-lg">
+                <p className="font-medium">{medicationToTransfer.medicationType}</p>
+                <p className="text-sm text-muted-foreground">{medicationToTransfer.dose}</p>
+              </div>
+            )}
+            <div className="space-y-2">
+              <Label>Date</Label>
+              <Input
+                type="date"
+                value={transferDate}
+                onChange={(e) => setTransferDate(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Heure</Label>
+              <Input
+                type="time"
+                value={transferTime}
+                onChange={(e) => setTransferTime(e.target.value)}
+                placeholder="HH:MM"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setTransferDialogOpen(false)}>
+              Annuler
+            </Button>
+            <Button 
+              onClick={handleTransferConfirm}
+              disabled={!transferTime || transferToCalendarMutation.isPending}
+            >
+              {transferToCalendarMutation.isPending ? "Transfert..." : "Programmer"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
