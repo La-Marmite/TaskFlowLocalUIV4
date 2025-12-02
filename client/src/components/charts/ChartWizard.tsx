@@ -43,59 +43,39 @@ interface SeriesConfig {
   aggregation: string;
 }
 
-// Types de graphiques groupés par catégorie
+// Types de graphiques groupés par catégorie (4 catégories simplifiées)
 const CHART_CATEGORIES = {
-  trends: {
-    label: "Tendances",
+  temporal: {
+    label: "Temporel",
     charts: [
-      { value: "line", label: "Ligne", description: "Evolution dans le temps", icon: "LineChart" },
-      { value: "bar", label: "Barres", description: "Comparaison de valeurs", icon: "BarChart" },
-      { value: "area", label: "Aire", description: "Tendances et volumes", icon: "AreaChart" },
-      { value: "effectScatter", label: "Points animés", description: "Nuage de points avec effets", icon: "Sparkles" },
-      { value: "themeRiver", label: "Rivière", description: "Flux temporel empilé", icon: "Waves" },
+      { value: "line", label: "Ligne", description: "Évolution dans le temps", icon: "TrendingUp" },
+      { value: "area", label: "Aire", description: "Tendances et volumes empilés", icon: "Activity" },
+      { value: "bar", label: "Barres", description: "Comparaison par période", icon: "BarChart2" },
+      { value: "heatmap", label: "Carte de chaleur", description: "Densité jour/heure", icon: "Grid" },
     ]
   },
   distribution: {
-    label: "Répartition",
+    label: "Distribution",
     charts: [
       { value: "pie", label: "Camembert", description: "Répartition en pourcentages", icon: "PieChart" },
-      { value: "donut", label: "Anneau", description: "Comme camembert avec centre vide", icon: "Donut" },
       { value: "treemap", label: "Treemap", description: "Hiérarchie en rectangles", icon: "LayoutGrid" },
       { value: "sunburst", label: "Sunburst", description: "Hiérarchie en cercles", icon: "Sun" },
-      { value: "tree", label: "Arborescence", description: "Structure en arbre", icon: "GitBranch" },
     ]
   },
-  analysis: {
-    label: "Analyse",
+  comparative: {
+    label: "Comparatif",
     charts: [
-      { value: "scatter", label: "Nuage de points", description: "Correlations entre 2 valeurs", icon: "Circle" },
       { value: "radar", label: "Radar", description: "Comparaison multi-axes", icon: "Radar" },
-      { value: "heatmap", label: "Carte de chaleur", description: "Densité sur grille 2D", icon: "Grid" },
-      { value: "boxplot", label: "Boîte moustaches", description: "Distribution statistique", icon: "AlignVerticalDistributeCenter" },
-      { value: "parallel", label: "Parallèle", description: "Multi-variables", icon: "AlignVerticalJustifyCenter" },
+      { value: "scatter", label: "Nuage de points", description: "Corrélations entre 2 valeurs", icon: "Crosshair" },
     ]
   },
-  kpi: {
+  indicators: {
     label: "Indicateurs",
     charts: [
       { value: "gauge", label: "Jauge", description: "Indicateur de progression", icon: "Gauge" },
-      { value: "funnel", label: "Entonnoir", description: "Etapes d'un processus", icon: "Filter" },
-      { value: "pictorialBar", label: "Pictogrammes", description: "Barres avec symboles", icon: "ImageIcon" },
+      { value: "funnel", label: "Entonnoir", description: "Étapes d'un processus", icon: "Filter" },
     ]
   },
-  network: {
-    label: "Réseau",
-    charts: [
-      { value: "sankey", label: "Sankey", description: "Flux entre nœuds", icon: "GitPullRequest" },
-      { value: "graph", label: "Graphe", description: "Réseau de relations", icon: "Share2" },
-    ]
-  },
-  financial: {
-    label: "Financier",
-    charts: [
-      { value: "candlestick", label: "Chandelier", description: "OHLC financier", icon: "CandlestickChart" },
-    ]
-  }
 };
 
 // Flatten pour l'accès facile
@@ -103,16 +83,17 @@ const ALL_CHART_TYPES = Object.values(CHART_CATEGORIES).flatMap(c => c.charts);
 
 // Sources de données
 const DATA_SOURCES = [
-  { value: "tasks", label: "Taches", description: "To-do et taches completees" },
-  { value: "calendar_events", label: "Evenements", description: "Evenements du calendrier" },
-  { value: "medications", label: "Medicaments", description: "Prises de medicaments" },
+  { value: "tasks", label: "Tâches", description: "To-do et tâches complétées" },
+  { value: "calendar_events", label: "Événements", description: "Événements du calendrier" },
+  { value: "medications", label: "Médicaments", description: "Prises de médicaments" },
   { value: "sleep_sessions", label: "Sommeil", description: "Sessions de sommeil" },
-  { value: "debts", label: "Dettes", description: "Dettes et prets" },
+  { value: "debts", label: "Dettes", description: "Dettes et prêts" },
   { value: "wallet_transactions", label: "Transactions", description: "Historique portefeuille" },
   { value: "notes", label: "Notes", description: "Vos notes" },
-  { value: "rewards", label: "Recompenses", description: "Recompenses disponibles" },
-  { value: "xp_stats", label: "Stats XP", description: "Statistiques d'experience" },
-  { value: "categories", label: "Categories", description: "Categories configurees" },
+  { value: "rewards", label: "Récompenses", description: "Récompenses disponibles" },
+  { value: "rewards_won", label: "Récompenses achetées", description: "Dépenses par récompense" },
+  { value: "xp_stats", label: "Stats XP", description: "Statistiques d'expérience" },
+  { value: "categories", label: "Catégories", description: "Catégories configurées" },
 ];
 
 // Champs mesurables par source
@@ -150,15 +131,21 @@ const MEASURABLE_FIELDS: Record<string, { value: string; label: string }[]> = {
     { value: "timeSpent", label: "Temps passe" },
   ],
   rewards: [
-    { value: "cost", label: "Cout" },
+    { value: "cost", label: "Coût" },
     { value: "xp", label: "Points XP" },
+  ],
+  rewards_won: [
+    { value: "amount", label: "Montant dépensé" },
+    { value: "ticketAmount", label: "Tickets dépensés" },
+    { value: "coinAmount", label: "Coins dépensés" },
+    { value: "cost", label: "Coût de la récompense" },
   ],
   xp_stats: [
     { value: "totalXp", label: "XP Total" },
     { value: "currentLevel", label: "Niveau actuel" },
   ],
   categories: [
-    { value: "defaultXp", label: "XP par defaut" },
+    { value: "defaultXp", label: "XP par défaut" },
   ],
 };
 
@@ -199,6 +186,10 @@ const CATEGORICAL_FIELDS: Record<string, { value: string; label: string }[]> = {
     { value: "pointType", label: "Par type de point" },
     { value: "type", label: "Par type" },
   ],
+  rewards_won: [
+    { value: "pointType", label: "Par type de point" },
+    { value: "sourceId", label: "Par récompense" },
+  ],
 };
 
 // Champs de date
@@ -211,6 +202,7 @@ const DATE_FIELDS: Record<string, string> = {
   wallet_transactions: "createdAt",
   notes: "createdAt",
   rewards: "createdAt",
+  rewards_won: "createdAt",
 };
 
 // Options specifiques par type de graphique

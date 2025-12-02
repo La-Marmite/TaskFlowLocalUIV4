@@ -88,7 +88,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'categoryId', label: 'Catégorie', field: 'categoryId', hierarchyLevel: 1 },
       { key: 'subcategoryId', label: 'Sous-catégorie', field: 'subcategoryId', hierarchyLevel: 2 },
     ],
-    compatibleCharts: ['line', 'bar', 'area', 'pie', 'scatter', 'treemap', 'sunburst', 'gauge', 'funnel', 'radar', 'heatmap', 'boxplot', 'pictorialBar', 'themeRiver'],
+    compatibleCharts: ['line', 'bar', 'area', 'pie', 'scatter', 'treemap', 'sunburst', 'gauge', 'funnel', 'radar', 'heatmap'],
     granularities: ['day', 'week', 'month', 'year'],
   },
 
@@ -120,7 +120,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'categoryId', label: 'Catégorie', field: 'categoryId', hierarchyLevel: 1 },
       { key: 'subcategoryId', label: 'Sous-catégorie', field: 'subcategoryId', hierarchyLevel: 2 },
     ],
-    compatibleCharts: ['line', 'bar', 'area', 'pie', 'treemap', 'sunburst', 'gauge', 'radar', 'heatmap', 'boxplot', 'themeRiver'],
+    compatibleCharts: ['line', 'bar', 'area', 'pie', 'treemap', 'sunburst', 'gauge', 'radar', 'heatmap'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -158,7 +158,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'source', label: 'Source', field: 'source' },
       { key: 'categoryId', label: 'Catégorie', field: 'categoryId', hierarchyLevel: 1 },
     ],
-    compatibleCharts: ['line', 'bar', 'area', 'pie', 'treemap', 'funnel', 'gauge', 'boxplot', 'pictorialBar', 'themeRiver'],
+    compatibleCharts: ['line', 'bar', 'area', 'pie', 'treemap', 'funnel', 'gauge'],
     granularities: ['day', 'week', 'month', 'year'],
   },
 
@@ -190,7 +190,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
     categoryFields: [
       { key: 'pointType', label: 'Type de points', field: 'pointType' },
     ],
-    compatibleCharts: ['line', 'bar', 'area', 'scatter', 'gauge', 'radar', 'heatmap', 'boxplot'],
+    compatibleCharts: ['line', 'bar', 'area', 'scatter', 'gauge', 'radar', 'heatmap'],
     granularities: ['day', 'week', 'month', 'session'],
   },
 
@@ -226,7 +226,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'categoryId', label: 'Catégorie', field: 'categoryId', hierarchyLevel: 1 },
       { key: 'subcategoryId', label: 'Sous-catégorie', field: 'subcategoryId', hierarchyLevel: 2 },
     ],
-    compatibleCharts: ['line', 'bar', 'pie', 'scatter', 'gauge', 'radar', 'heatmap', 'boxplot', 'area', 'themeRiver'],
+    compatibleCharts: ['line', 'bar', 'area', 'pie', 'scatter', 'gauge', 'radar', 'heatmap'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -262,7 +262,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'name', label: 'Personne', field: 'name' },
       { key: 'currency', label: 'Devise', field: 'currency' },
     ],
-    compatibleCharts: ['bar', 'pie', 'gauge', 'funnel', 'treemap', 'boxplot', 'pictorialBar'],
+    compatibleCharts: ['bar', 'pie', 'gauge', 'funnel', 'treemap'],
     granularities: ['day', 'week', 'month', 'year'],
   },
 
@@ -293,7 +293,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'isActive', label: 'Actif', field: 'isActive' },
       { key: 'isInfinite', label: 'Infini', field: 'isInfinite' },
     ],
-    compatibleCharts: ['bar', 'pie', 'treemap', 'gauge', 'radar', 'pictorialBar'],
+    compatibleCharts: ['bar', 'pie', 'treemap', 'gauge', 'radar'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -322,7 +322,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'pointType', label: 'Type de points', field: 'pointType' },
       { key: 'rewardName', label: 'Récompense', field: 'rewardName' },
     ],
-    compatibleCharts: ['line', 'bar', 'pie', 'treemap', 'sunburst', 'gauge', 'scatter', 'area', 'themeRiver', 'pictorialBar'],
+    compatibleCharts: ['line', 'bar', 'area', 'pie', 'treemap', 'sunburst', 'gauge', 'scatter'],
     granularities: ['day', 'week', 'month', 'year'],
   },
 
@@ -365,7 +365,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
     categoryFields: [
       { key: 'currentStageId', label: 'Stade évolution', field: 'currentStageId' },
     ],
-    compatibleCharts: ['gauge', 'line', 'bar', 'radar', 'pictorialBar', 'area'],
+    compatibleCharts: ['line', 'bar', 'area', 'gauge', 'radar'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -399,7 +399,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'status', label: 'Statut', field: 'status' },
       { key: 'outcomeLabel', label: 'Résultat', field: 'outcomeLabel' },
     ],
-    compatibleCharts: ['bar', 'pie', 'treemap', 'funnel', 'pictorialBar'],
+    compatibleCharts: ['bar', 'pie', 'treemap', 'funnel'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -439,7 +439,7 @@ export const DATA_SOURCES: Record<string, DataSourceDefinition> = {
       { key: 'rewardLabel', label: 'Récompense', field: 'rewardLabel' },
       { key: 'isExpired', label: 'Expiré', field: 'isExpired' },
     ],
-    compatibleCharts: ['bar', 'pie', 'treemap', 'pictorialBar'],
+    compatibleCharts: ['bar', 'pie', 'treemap', 'sunburst'],
     granularities: ['day', 'week', 'month'],
   },
 
@@ -501,30 +501,11 @@ export const CHART_TYPES: Record<string, ChartTypeDefinition> = {
     needsNormalization: true,
   },
 
-  themeRiver: {
-    key: 'themeRiver',
-    label: 'Rivière thématique',
-    category: 'temporal',
-    description: 'Flux temporel multi-séries fluide et empilées',
-    icon: 'Waves',
-    multiSeries: true,
-    structure: '{ date, theme, value }',
-    requiredFields: ['date', 'theme', 'value'],
-    optionalFields: ['color'],
-    compatibleDataSources: ['tasks', 'wallet_transactions', 'calendar_events', 'medications', 'rewards_won'],
-    aggregationSupport: ['sum', 'count'],
-    transformations: ['time_bucket', 'stack_themes'],
-    needsNormalization: true,
-  },
-
-  // ============================================
-  // CATÉGORIE: DISTRIBUTION (Répartition)
-  // ============================================
   bar: {
     key: 'bar',
     label: 'Barres',
-    category: 'distribution',
-    description: 'Répartition par catégories ou périodes',
+    category: 'temporal',
+    description: 'Comparaison par catégories ou périodes',
     icon: 'BarChart2',
     multiSeries: true,
     structure: 'Axe X = groupes, Axe Y = valeur',
@@ -535,6 +516,24 @@ export const CHART_TYPES: Record<string, ChartTypeDefinition> = {
     transformations: ['group_by', 'sort', 'ranking'],
   },
 
+  heatmap: {
+    key: 'heatmap',
+    label: 'Carte de chaleur',
+    category: 'temporal',
+    description: 'Densité de données sur grille 2D (jour/heure)',
+    icon: 'Grid',
+    multiSeries: false,
+    structure: '{ x, y, value }',
+    requiredFields: ['x', 'y', 'value'],
+    optionalFields: ['color', 'min', 'max'],
+    compatibleDataSources: ['tasks', 'calendar_events', 'sleep_sessions', 'medications'],
+    aggregationSupport: ['count', 'sum', 'avg'],
+    transformations: ['time_grid', 'category_grid'],
+  },
+
+  // ============================================
+  // CATÉGORIE: DISTRIBUTION (Répartition)
+  // ============================================
   pie: {
     key: 'pie',
     label: 'Camembert',
@@ -615,36 +614,6 @@ export const CHART_TYPES: Record<string, ChartTypeDefinition> = {
     needsNormalization: true,
   },
 
-  heatmap: {
-    key: 'heatmap',
-    label: 'Carte de chaleur',
-    category: 'comparative',
-    description: 'Densité de données sur grille 2D (jour/heure)',
-    icon: 'Grid',
-    multiSeries: false,
-    structure: '{ x, y, value }',
-    requiredFields: ['x', 'y', 'value'],
-    optionalFields: ['color', 'min', 'max'],
-    compatibleDataSources: ['tasks', 'calendar_events', 'sleep_sessions', 'medications'],
-    aggregationSupport: ['count', 'sum', 'avg'],
-    transformations: ['time_grid', 'category_grid'],
-  },
-
-  boxplot: {
-    key: 'boxplot',
-    label: 'Boîte à moustaches',
-    category: 'comparative',
-    description: 'Distribution statistique avec quartiles',
-    icon: 'AlignVerticalDistributeCenter',
-    multiSeries: true,
-    structure: '{ min, q1, median, q3, max, outliers[] }',
-    requiredFields: ['category', 'values'],
-    optionalFields: ['outliers', 'color'],
-    compatibleDataSources: ['tasks', 'sleep_sessions', 'wallet_transactions', 'medications'],
-    aggregationSupport: ['avg', 'min', 'max'],
-    transformations: ['quartile_calc', 'outlier_detection'],
-  },
-
   // ============================================
   // CATÉGORIE: INDICATEURS (KPIs, objectifs)
   // ============================================
@@ -677,21 +646,6 @@ export const CHART_TYPES: Record<string, ChartTypeDefinition> = {
     aggregationSupport: ['sum', 'count'],
     transformations: ['sequential_rates'],
   },
-
-  pictorialBar: {
-    key: 'pictorialBar',
-    label: 'Barres pictographiques',
-    category: 'indicators',
-    description: 'Barres avec symboles visuels représentatifs',
-    icon: 'ImageIcon',
-    multiSeries: true,
-    structure: 'Axe X = catégorie, Axe Y = valeur, Symbol',
-    requiredFields: ['x', 'y'],
-    optionalFields: ['symbol', 'symbolSize', 'color'],
-    compatibleDataSources: ['tasks', 'rewards', 'wallet_transactions', 'xp_stats', 'rewards_won'],
-    aggregationSupport: ['sum', 'count', 'avg'],
-    transformations: ['group_by', 'sort'],
-  },
 };
 
 export const CHART_CATEGORIES = {
@@ -699,25 +653,25 @@ export const CHART_CATEGORIES = {
     label: 'Temporel', 
     description: 'Évolution dans le temps', 
     icon: 'TrendingUp',
-    charts: ['line', 'area', 'themeRiver'],
+    charts: ['line', 'area', 'bar', 'heatmap'],
   },
   distribution: { 
     label: 'Distribution', 
     description: 'Répartition et proportions', 
     icon: 'PieChart',
-    charts: ['bar', 'pie', 'treemap', 'sunburst'],
+    charts: ['pie', 'treemap', 'sunburst'],
   },
   comparative: { 
     label: 'Comparatif', 
     description: 'Analyse multi-dimensionnelle', 
     icon: 'Radar',
-    charts: ['radar', 'scatter', 'heatmap', 'boxplot'],
+    charts: ['radar', 'scatter'],
   },
   indicators: { 
     label: 'Indicateurs', 
     description: 'KPIs et objectifs', 
     icon: 'Gauge',
-    charts: ['gauge', 'funnel', 'pictorialBar'],
+    charts: ['gauge', 'funnel'],
   },
 };
 
