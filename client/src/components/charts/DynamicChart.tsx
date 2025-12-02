@@ -258,6 +258,10 @@ export default function DynamicChart({
 
     const { chartType, parameters = {}, echartsConfig = {}, fieldMappings = [] } = config;
     
+    // Obtenir le sourceType du premier dataSource pour les labels (définir en premier pour les fonctions suivantes)
+    const primaryDataSource = config.dataSources?.[0]?.sourceType || '';
+    const primaryDataSourceDef = DATA_SOURCES[primaryDataSource];
+    
     // Récupère le nom du champ depuis fieldMappings (preview) ou parameters (charts sauvegardés)
     const getFieldName = (parameter: string): string => {
       // 1. Chercher dans fieldMappings (utilisé en mode preview)
@@ -273,10 +277,22 @@ export default function DynamicChart({
     };
     
     // Récupère le label lisible pour un champ depuis chartDataConfig
-    const getFieldLabel = (parameter: string, dataSourceKey: string): string => {
-      const fieldName = getFieldName(parameter);
-      const dataSourceDef = DATA_SOURCES[dataSourceKey];
-      if (!dataSourceDef) return fieldName;
+    const getFieldLabel = (paramOrField: string, dataSourceKey?: string): string => {
+      // Si c'est un paramètre (xField, yField, etc), résoudre d'abord le binding
+      const fieldName = ['xField', 'yField', 'nameField', 'valueField'].includes(paramOrField) 
+        ? getFieldName(paramOrField) 
+        : paramOrField;
+      
+      const sourceKey = dataSourceKey || primaryDataSource;
+      const dataSourceDef = DATA_SOURCES[sourceKey];
+      if (!dataSourceDef) {
+        // Fallback pour les champs agrégés sans source
+        if (fieldName === 'bucket') return 'Période';
+        if (fieldName === 'count') return 'Nombre';
+        if (fieldName === 'sum') return 'Total';
+        if (fieldName === 'avg') return 'Moyenne';
+        return fieldName;
+      }
       
       // Chercher dans les metrics
       const metricDef = dataSourceDef.metrics.find(m => m.field === fieldName || m.key === fieldName);
@@ -288,11 +304,140 @@ export default function DynamicChart({
       
       // Cas spéciaux pour les champs agrégés
       if (fieldName === 'bucket') return 'Période';
-      if (fieldName === 'count') return 'Nombre';
+      if (fieldName === 'count') return `Nombre de ${dataSourceDef.label.toLowerCase()}`;
       if (fieldName === 'sum') return 'Total';
       if (fieldName === 'avg') return 'Moyenne';
       
       return fieldName;
+    };
+    
+    // Traduit une valeur brute (comme "completed") vers son label humain depuis les filters de chartDataConfig
+    const translateValue = (rawValue: any, fieldName: string): string => {
+      if (rawValue === null || rawValue === undefined) return '';
+      
+      // Gérer les booléens
+      if (typeof rawValue === 'boolean') {
+        return rawValue ? 'Oui' : 'Non';
+      }
+      
+      const strValue = String(rawValue);
+      
+      // Chercher dans les filters qui ont des options (avec protection optionnelle)
+      if (primaryDataSourceDef?.filters) {
+        const filterDef = primaryDataSourceDef.filters.find(f => f.field === fieldName || f.key === fieldName);
+        if (filterDef?.options) {
+          // Comparer en utilisant une coercition de type flexible
+          const option = filterDef.options.find(o => String(o.value) === strValue);
+          if (option) return option.label;
+        }
+      }
+      
+      // Traductions communes pour les valeurs booléennes et statuts
+      const commonTranslations: Record<string, string> = {
+        'true': 'Oui',
+        'false': 'Non',
+        'pending': 'En attente',
+        'completed': 'Terminé',
+        'scheduled': 'Planifié',
+        'coin': 'Coins',
+        'ticket': 'Tickets'
+      };
+      
+      const lowerValue = strValue.toLowerCase();
+      if (commonTranslations[lowerValue]) {
+        return commonTranslations[lowerValue];
+      }
+      
+      // Détecter les UUIDs et les tronquer pour un affichage plus propre
+      // Format UUID: 8-4-4-4-12 caractères hexadécimaux
+      if (strValue.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)) {
+        // Retourner les 8 premiers caractères avec préfixe pour indiquer que c'est un ID
+        return `#${strValue.substring(0, 8)}`;
+      }
+      
+      return strValue;
+    };
+    
+    // Obtenir un label descriptif pour la série basé sur l'agrégation
+    const getSeriesLabel = (): string => {
+      const dataSourceDef = DATA_SOURCES[primaryDataSource];
+      if (!dataSourceDef) return 'Valeur';
+      
+      // Extraire l'agrégation depuis le pipeline de transformation
+      const transformPipeline = config.dataSources?.[0]?.transformPipeline || [];
+      const aggregateStep = transformPipeline.find((t: any) => t.op === 'aggregate');
+      
+      if (aggregateStep?.measure) {
+        const match = aggregateStep.measure.match(/^(count|sum|avg|min|max):(.+)$/);
+        if (match) {
+          const [, aggType, field] = match;
+          const metricDef = dataSourceDef.metrics.find(m => m.field === field || m.key === field);
+          
+          if (aggType === 'count') {
+            return `Nombre de ${dataSourceDef.label.toLowerCase()}`;
+          } else if (metricDef) {
+            const aggLabels: Record<string, string> = { sum: 'Total', avg: 'Moyenne', min: 'Min', max: 'Max' };
+            return `${aggLabels[aggType] || ''} ${metricDef.label}`.trim();
+          }
+        }
+      }
+      
+      return getFieldLabel('yField');
+    };
+    
+    // Obtenir un nom d'item lisible pour les charts de type catégorie (pie, funnel, etc.)
+    const getItemLabel = (dataItem: any, index: number): string => {
+      const nameFieldVal = getFieldName('nameField');
+      const xFieldVal = getFieldName('xField');
+      
+      // Vérifier si les champs sont résolus (pas juste le nom du paramètre)
+      const nameFieldResolved = nameFieldVal !== 'nameField';
+      const xFieldResolved = xFieldVal !== 'xField';
+      
+      // 1. Essayer d'obtenir la valeur depuis les données
+      let rawValue = null;
+      let sourceField = '';
+      
+      // Essayer nameField d'abord s'il est résolu
+      if (nameFieldResolved && dataItem[nameFieldVal] !== undefined) {
+        rawValue = dataItem[nameFieldVal];
+        sourceField = nameFieldVal;
+      }
+      // Sinon essayer xField s'il est résolu
+      else if (xFieldResolved && dataItem[xFieldVal] !== undefined) {
+        rawValue = dataItem[xFieldVal];
+        sourceField = xFieldVal;
+      }
+      // Fallback vers les champs communs dans les données
+      else if (dataItem['name'] !== undefined) {
+        rawValue = dataItem['name'];
+        sourceField = 'name';
+      }
+      else if (dataItem['bucket'] !== undefined) {
+        rawValue = dataItem['bucket'];
+        sourceField = 'bucket';
+      }
+      
+      if (rawValue !== null && rawValue !== undefined && rawValue !== '') {
+        // Pour les buckets (dates), formater plutôt que traduire
+        if (sourceField === 'bucket' || (typeof rawValue === 'string' && rawValue.match(/^\d{4}-\d{2}/))) {
+          const timeInterval = echartsConfig.timeInterval || 'month';
+          return formatDateByInterval(String(rawValue), timeInterval);
+        }
+        
+        // Traduire la valeur si c'est une catégorie connue
+        return translateValue(rawValue, sourceField);
+      }
+      
+      // 2. Fallback: utiliser le label du champ depuis chartDataConfig
+      // Chercher le premier categoryField du dataSource
+      if (primaryDataSourceDef?.categoryFields?.length > 0) {
+        const firstCategoryField = primaryDataSourceDef.categoryFields[0];
+        return `${firstCategoryField.label} ${index + 1}`;
+      }
+      
+      // Dernier recours: utiliser le label du dataSource
+      return `${primaryDataSourceDef?.label || 'Élément'} ${index + 1}`;
     };
 
     const xField = getFieldName('xField');
@@ -304,9 +449,6 @@ export default function DynamicChart({
       const param = parameters[key];
       return param?.binding || param;
     };
-    
-    // Obtenir le sourceType du premier dataSource pour les labels
-    const primaryDataSource = config.dataSources?.[0]?.sourceType || '';
 
     const getValue = (item: any, field: string) => {
       return item[field] ?? item[field.toLowerCase()] ?? null;
@@ -439,7 +581,8 @@ export default function DynamicChart({
         });
         const yValues = data.map(d => getValue(d, yField) || 0);
         
-        const seriesName = yAxisLabel || getParam('label') || 'Valeur';
+        // Utiliser le label auto-dérivé basé sur l'agrégation et le dataSource
+        const seriesName = yAxisLabel || getSeriesLabel();
         
         return {
           ...baseOptions,
@@ -494,6 +637,12 @@ export default function DynamicChart({
       case 'donut': {
         const isDonut = chartType === 'donut';
         const pieShowLegend = echartsConfig.showLegend !== undefined ? echartsConfig.showLegend : true;
+        
+        // Obtenir le label de la série depuis le dataSource
+        const pieSeriesLabel = primaryDataSourceDef 
+          ? `Répartition des ${primaryDataSourceDef.label.toLowerCase()}`
+          : getSeriesLabel();
+        
         return {
           ...baseOptions,
           legend: { 
@@ -502,12 +651,12 @@ export default function DynamicChart({
             left: 'left'
           },
           series: [{
-            name: getParam('label') || 'Repartition',
+            name: pieSeriesLabel,
             type: 'pie',
             radius: isDonut ? ['40%', '70%'] : '70%',
             center: ['50%', '50%'],
             data: data.map((d, i) => ({
-              name: getValue(d, nameField) || getValue(d, xField) || `Item ${i + 1}`,
+              name: getItemLabel(d, i),
               value: getValue(d, valueField) || getValue(d, yField) || 0,
               itemStyle: { color: CHART_COLORS[i % CHART_COLORS.length] }
             })),
@@ -528,25 +677,39 @@ export default function DynamicChart({
       }
 
       case 'scatter': {
-        // Auto-dériver labels pour scatter depuis les field mappings
-        const scatterXLabel = getScatterFieldLabel(config, 'xField');
-        const scatterYLabel = getScatterFieldLabel(config, 'yField');
+        // Auto-dériver labels pour scatter depuis les field mappings ou chartDataConfig
+        const scatterXLabel = getScatterFieldLabel(config, 'xField') || getFieldLabel('xField');
+        const scatterYLabel = getScatterFieldLabel(config, 'yField') || getFieldLabel('yField');
         const scatterShowLegend = echartsConfig.showLegend !== undefined ? echartsConfig.showLegend : true;
+        
+        // Label de série basé sur le dataSource
+        const scatterSeriesLabel = primaryDataSourceDef 
+          ? primaryDataSourceDef.label 
+          : getSeriesLabel();
         
         return {
           ...baseOptions,
-          tooltip: { trigger: 'item' },
+          tooltip: { 
+            trigger: 'item',
+            formatter: (params: any) => {
+              return `<strong>${scatterSeriesLabel}</strong><br/>${scatterXLabel}: ${params.value[0]}<br/>${scatterYLabel}: ${params.value[1]}`;
+            }
+          },
           legend: { show: scatterShowLegend },
           xAxis: { 
             type: 'value',
-            name: scatterXLabel
+            name: scatterXLabel,
+            nameLocation: 'middle',
+            nameGap: 30
           },
           yAxis: { 
             type: 'value',
-            name: scatterYLabel
+            name: scatterYLabel,
+            nameLocation: 'middle',
+            nameGap: 40
           },
           series: [{
-            name: getParam('label') || 'Donnees',
+            name: scatterSeriesLabel,
             type: 'scatter',
             symbolSize: echartsConfig.symbolSize || 10,
             data: data.map(d => [getValue(d, xField), getValue(d, yField)]),
@@ -559,6 +722,9 @@ export default function DynamicChart({
         const value = getValue(data[0], valueField) || getValue(data[0], yField) || 0;
         const max = echartsConfig.max || 100;
         const min = echartsConfig.min || 0;
+        
+        // Label auto-dérivé depuis le dataSource
+        const gaugeLabel = getSeriesLabel();
         
         return {
           ...baseOptions,
@@ -581,7 +747,7 @@ export default function DynamicChart({
             },
             data: [{ 
               value,
-              name: getParam('label') || '',
+              name: gaugeLabel,
               itemStyle: { color: echartsConfig.color || CHART_COLORS[0] }
             }]
           }]
@@ -589,12 +755,15 @@ export default function DynamicChart({
       }
 
       case 'radar': {
-        const names = data.map((d, i) => getValue(d, nameField) || getValue(d, xField) || `Dim ${i + 1}`);
+        const names = data.map((d, i) => getItemLabel(d, i));
         const values = data.map(d => getValue(d, valueField) || getValue(d, yField) || 0);
         const maxValue = Math.max(...values, 100);
         
         const indicators = names.map(name => ({ name, max: maxValue }));
         const radarShowLegend = echartsConfig.showLegend !== undefined ? echartsConfig.showLegend : true;
+        
+        // Label auto-dérivé depuis le dataSource
+        const radarLabel = getSeriesLabel();
         
         return {
           ...baseOptions,
@@ -607,7 +776,7 @@ export default function DynamicChart({
             type: 'radar',
             data: [{
               value: values,
-              name: getParam('label') || 'Donnees',
+              name: radarLabel,
               areaStyle: echartsConfig.fillArea ? { opacity: 0.3 } : undefined
             }],
             itemStyle: { color: echartsConfig.color || CHART_COLORS[0] }
@@ -663,10 +832,17 @@ export default function DynamicChart({
 
       case 'funnel': {
         const funnelShowLegend = echartsConfig.showLegend !== undefined ? echartsConfig.showLegend : true;
+        
+        // Label auto-dérivé depuis le dataSource
+        const funnelSeriesName = primaryDataSourceDef 
+          ? `Entonnoir des ${primaryDataSourceDef.label.toLowerCase()}`
+          : getSeriesLabel();
+        
         return {
           ...baseOptions,
           legend: { show: funnelShowLegend },
           series: [{
+            name: funnelSeriesName,
             type: 'funnel',
             left: '10%',
             width: '80%',
@@ -678,7 +854,7 @@ export default function DynamicChart({
               formatter: echartsConfig.showPercentage ? '{b}: {d}%' : '{b}'
             },
             data: data.map((d, i) => ({
-              name: getValue(d, nameField) || getValue(d, xField) || `Etape ${i + 1}`,
+              name: getItemLabel(d, i),
               value: getValue(d, valueField) || getValue(d, yField) || 0,
               itemStyle: { color: CHART_COLORS[i % CHART_COLORS.length] }
             }))
@@ -687,13 +863,19 @@ export default function DynamicChart({
       }
 
       case 'treemap': {
+        // Label auto-dérivé depuis le dataSource
+        const treemapSeriesName = primaryDataSourceDef 
+          ? primaryDataSourceDef.label 
+          : getSeriesLabel();
+        
         return {
           ...baseOptions,
           series: [{
+            name: treemapSeriesName,
             type: 'treemap',
             roam: false,
             data: data.map((d, i) => ({
-              name: getValue(d, nameField) || getValue(d, xField) || `Item ${i + 1}`,
+              name: getItemLabel(d, i),
               value: getValue(d, valueField) || getValue(d, yField) || 0,
               itemStyle: { color: CHART_COLORS[i % CHART_COLORS.length] }
             })),
@@ -707,13 +889,19 @@ export default function DynamicChart({
       }
 
       case 'sunburst': {
+        // Label auto-dérivé depuis le dataSource
+        const sunburstSeriesName = primaryDataSourceDef 
+          ? primaryDataSourceDef.label 
+          : getSeriesLabel();
+        
         return {
           ...baseOptions,
           series: [{
+            name: sunburstSeriesName,
             type: 'sunburst',
             radius: ['15%', '80%'],
             data: data.map((d, i) => ({
-              name: getValue(d, nameField) || getValue(d, xField) || `Item ${i + 1}`,
+              name: getItemLabel(d, i),
               value: getValue(d, valueField) || getValue(d, yField) || 0,
               itemStyle: { color: CHART_COLORS[i % CHART_COLORS.length] }
             })),
@@ -726,19 +914,35 @@ export default function DynamicChart({
       }
 
       case 'effectScatter': {
+        // Auto-dériver labels pour effectScatter depuis chartDataConfig
+        const effectXLabel = getFieldLabel('xField');
+        const effectYLabel = getFieldLabel('yField');
+        const effectSeriesName = primaryDataSourceDef 
+          ? primaryDataSourceDef.label 
+          : getSeriesLabel();
+        
         return {
           ...baseOptions,
-          tooltip: { trigger: 'item' },
+          tooltip: { 
+            trigger: 'item',
+            formatter: (params: any) => {
+              return `<strong>${effectSeriesName}</strong><br/>${effectXLabel}: ${params.value[0]}<br/>${effectYLabel}: ${params.value[1]}`;
+            }
+          },
           xAxis: { 
             type: 'value',
-            name: echartsConfig.xAxisLabel || ''
+            name: effectXLabel,
+            nameLocation: 'middle',
+            nameGap: 30
           },
           yAxis: { 
             type: 'value',
-            name: echartsConfig.yAxisLabel || ''
+            name: effectYLabel,
+            nameLocation: 'middle',
+            nameGap: 40
           },
           series: [{
-            name: getParam('label') || 'Données',
+            name: effectSeriesName,
             type: 'effectScatter',
             symbolSize: (val: any) => Math.min(Math.max(val[2] || 10, 5), 50),
             data: data.map(d => [
