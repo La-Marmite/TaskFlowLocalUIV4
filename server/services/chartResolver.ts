@@ -16,7 +16,9 @@ import {
   categories,
   subcategories,
   wheelSpins,
-  activeRewards
+  activeRewards,
+  medicationTypes,
+  doseOptions
 } from "../../shared/schema";
 import { eq, and, gte, lte, sql, desc, count } from "drizzle-orm";
 import { Parser } from 'expr-eval';
@@ -28,12 +30,24 @@ interface ChartConfigWithRelations {
   fieldMappings: any[];
 }
 
+interface EntityLookup {
+  [id: string]: string;
+}
+
+interface ResolvedLookups {
+  categories?: EntityLookup;
+  subcategories?: EntityLookup;
+  medicationTypes?: EntityLookup;
+  doseOptions?: EntityLookup;
+}
+
 interface ResolvedChartData {
   config: any;
   dataset: any[];
   metadata: {
     totalRecords: number;
     resolvedAt: string;
+    resolvedLookups?: ResolvedLookups;
   };
 }
 
@@ -76,6 +90,8 @@ export class ChartResolver {
     const mappedData = await this.applyFieldMappings(transformedData, chartConfig);
 
     const parameters = this.buildParametersFromMappings(chartConfig.fieldMappings);
+    
+    const resolvedLookups = await this.fetchDynamicLookups(chartConfig);
 
     return {
       config: {
@@ -86,6 +102,7 @@ export class ChartResolver {
       metadata: {
         totalRecords: mappedData.length,
         resolvedAt: new Date().toISOString(),
+        resolvedLookups,
       },
     };
   }
@@ -97,6 +114,8 @@ export class ChartResolver {
     const mappedData = await this.applyFieldMappings(transformedData, tempConfig);
 
     const parameters = this.buildParametersFromMappings(tempConfig.fieldMappings);
+    
+    const resolvedLookups = await this.fetchDynamicLookups(tempConfig);
 
     return {
       config: {
@@ -107,8 +126,86 @@ export class ChartResolver {
       metadata: {
         totalRecords: mappedData.length,
         resolvedAt: new Date().toISOString(),
+        resolvedLookups,
       },
     };
+  }
+  
+  private async fetchDynamicLookups(chartConfig: ChartConfigWithRelations): Promise<ResolvedLookups> {
+    const lookups: ResolvedLookups = {};
+    const neededLookups = new Set<string>();
+    
+    for (const dataSource of chartConfig.dataSources) {
+      const sourceType = dataSource.sourceType;
+      if (['tasks', 'notes', 'subcategories'].includes(sourceType)) {
+        neededLookups.add('categories');
+      }
+      if (['tasks', 'notes'].includes(sourceType)) {
+        neededLookups.add('subcategories');
+      }
+      if (sourceType === 'medications') {
+        neededLookups.add('medicationTypes');
+        neededLookups.add('doseOptions');
+      }
+    }
+    
+    const fetchPromises: Promise<void>[] = [];
+    
+    if (neededLookups.has('categories')) {
+      fetchPromises.push(
+        db.select({ id: categories.id, name: categories.name })
+          .from(categories)
+          .then(rows => {
+            lookups.categories = {};
+            for (const row of rows) {
+              lookups.categories[row.id] = row.name;
+            }
+          })
+      );
+    }
+    
+    if (neededLookups.has('subcategories')) {
+      fetchPromises.push(
+        db.select({ id: subcategories.id, name: subcategories.name })
+          .from(subcategories)
+          .then(rows => {
+            lookups.subcategories = {};
+            for (const row of rows) {
+              lookups.subcategories[row.id] = row.name;
+            }
+          })
+      );
+    }
+    
+    if (neededLookups.has('medicationTypes')) {
+      fetchPromises.push(
+        db.select({ id: medicationTypes.id, name: medicationTypes.name })
+          .from(medicationTypes)
+          .then(rows => {
+            lookups.medicationTypes = {};
+            for (const row of rows) {
+              lookups.medicationTypes[row.id] = row.name;
+            }
+          })
+      );
+    }
+    
+    if (neededLookups.has('doseOptions')) {
+      fetchPromises.push(
+        db.select({ id: doseOptions.id, label: doseOptions.label })
+          .from(doseOptions)
+          .then(rows => {
+            lookups.doseOptions = {};
+            for (const row of rows) {
+              lookups.doseOptions[row.id] = row.label;
+            }
+          })
+      );
+    }
+    
+    await Promise.all(fetchPromises);
+    
+    return lookups;
   }
 
   private buildParametersFromMappings(fieldMappings: any[]): Record<string, any> {

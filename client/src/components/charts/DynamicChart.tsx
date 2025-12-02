@@ -11,6 +11,23 @@ import {
 import { Loader2, MoreVertical, Maximize2, Pencil, Trash2 } from 'lucide-react';
 import { DATA_SOURCES } from '@shared/chartDataConfig';
 
+interface EntityLookup {
+  [id: string]: string;
+}
+
+interface ResolvedLookups {
+  categories?: EntityLookup;
+  subcategories?: EntityLookup;
+  medicationTypes?: EntityLookup;
+  doseOptions?: EntityLookup;
+}
+
+interface ChartMetadata {
+  totalRecords?: number;
+  resolvedAt?: string;
+  resolvedLookups?: ResolvedLookups;
+}
+
 interface DynamicChartProps {
   chartKey?: string;
   chartTitle?: string;
@@ -18,6 +35,7 @@ interface DynamicChartProps {
   previewData?: {
     config: any;
     dataset: any[];
+    metadata?: ChartMetadata;
   };
   onEdit?: () => void;
   onDelete?: () => void;
@@ -211,6 +229,7 @@ export default function DynamicChart({
 }: DynamicChartProps) {
   const [config, setConfig] = useState<any>(null);
   const [data, setData] = useState<any[]>([]);
+  const [metadata, setMetadata] = useState<ChartMetadata>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -218,6 +237,7 @@ export default function DynamicChart({
     if (previewData) {
       setConfig(previewData.config || {});
       setData(previewData.dataset || []);
+      setMetadata(previewData.metadata || {});
       setLoading(false);
       return;
     }
@@ -242,6 +262,7 @@ export default function DynamicChart({
         const chartData = await dataRes.json();
         setConfig(chartData.config || {});
         setData(chartData.dataset || []);
+        setMetadata(chartData.metadata || {});
       } catch (err) {
         console.error('Chart loading error:', err);
         setError(err instanceof Error ? err.message : 'Unknown error');
@@ -311,7 +332,8 @@ export default function DynamicChart({
       return fieldName;
     };
     
-    // Traduit une valeur brute (comme "completed") vers son label humain depuis les filters de chartDataConfig
+    // Traduit une valeur brute (comme "completed" ou un UUID) vers son label humain
+    // Utilise les resolvedLookups du backend pour les options dynamiques
     const translateValue = (rawValue: any, fieldName: string): string => {
       if (rawValue === null || rawValue === undefined) return '';
       
@@ -320,19 +342,41 @@ export default function DynamicChart({
         return rawValue ? 'Oui' : 'Non';
       }
       
-      const strValue = String(rawValue);
+      // Coercer la valeur en string pour les comparaisons de lookup
+      const strValue = String(rawValue).trim();
+      if (!strValue) return '';
       
-      // Chercher dans les filters qui ont des options (avec protection optionnelle)
+      const resolvedLookups = metadata?.resolvedLookups || {};
+      
+      // 1. Résoudre via les lookups dynamiques du backend (priorité haute)
+      // Mapper les noms de champs (bindings) vers les types de lookup
+      const fieldToLookupType: Record<string, keyof ResolvedLookups> = {
+        'categoryId': 'categories',
+        'subcategoryId': 'subcategories', 
+        'medicationTypeId': 'medicationTypes',
+        'dose': 'doseOptions',
+        'doseId': 'doseOptions'
+      };
+      
+      const lookupType = fieldToLookupType[fieldName];
+      if (lookupType) {
+        const lookupMap = resolvedLookups[lookupType];
+        if (lookupMap && typeof lookupMap === 'object') {
+          const lookupValue = lookupMap[strValue];
+          if (lookupValue) return String(lookupValue);
+        }
+      }
+      
+      // 2. Chercher dans les filters statiques de chartDataConfig
       if (primaryDataSourceDef?.filters) {
         const filterDef = primaryDataSourceDef.filters.find(f => f.field === fieldName || f.key === fieldName);
         if (filterDef?.options) {
-          // Comparer en utilisant une coercition de type flexible
           const option = filterDef.options.find(o => String(o.value) === strValue);
           if (option) return option.label;
         }
       }
       
-      // Traductions communes pour les valeurs booléennes et statuts
+      // 3. Traductions communes pour les valeurs booléennes et statuts
       const commonTranslations: Record<string, string> = {
         'true': 'Oui',
         'false': 'Non',
@@ -348,10 +392,8 @@ export default function DynamicChart({
         return commonTranslations[lowerValue];
       }
       
-      // Détecter les UUIDs et les tronquer pour un affichage plus propre
-      // Format UUID: 8-4-4-4-12 caractères hexadécimaux
+      // 4. Détecter les UUIDs non résolus et les tronquer
       if (strValue.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i)) {
-        // Retourner les 8 premiers caractères avec préfixe pour indiquer que c'est un ID
         return `#${strValue.substring(0, 8)}`;
       }
       
@@ -387,56 +429,61 @@ export default function DynamicChart({
     
     // Obtenir un nom d'item lisible pour les charts de type catégorie (pie, funnel, etc.)
     const getItemLabel = (dataItem: any, index: number): string => {
-      const nameFieldVal = getFieldName('nameField');
-      const xFieldVal = getFieldName('xField');
+      const nameFieldBinding = getFieldName('nameField'); // e.g., "categoryId"
+      const xFieldBinding = getFieldName('xField');
       
-      // Vérifier si les champs sont résolus (pas juste le nom du paramètre)
-      const nameFieldResolved = nameFieldVal !== 'nameField';
-      const xFieldResolved = xFieldVal !== 'xField';
+      // Les données API utilisent les noms de paramètres comme clés (nameField, xField, etc.)
+      // mais nous devons connaître le binding pour la résolution des lookups
       
-      // 1. Essayer d'obtenir la valeur depuis les données
       let rawValue = null;
-      let sourceField = '';
+      let lookupField = ''; // Le nom du champ pour le lookup (e.g., "categoryId")
       
-      // Essayer nameField d'abord s'il est résolu
-      if (nameFieldResolved && dataItem[nameFieldVal] !== undefined) {
-        rawValue = dataItem[nameFieldVal];
-        sourceField = nameFieldVal;
+      // 1. Essayer nameField (données catégoriques comme pie, donut, funnel)
+      if (dataItem.nameField !== undefined) {
+        rawValue = dataItem.nameField;
+        lookupField = nameFieldBinding;
       }
-      // Sinon essayer xField s'il est résolu
-      else if (xFieldResolved && dataItem[xFieldVal] !== undefined) {
-        rawValue = dataItem[xFieldVal];
-        sourceField = xFieldVal;
+      // 2. Essayer xField (données séries comme line, bar)
+      else if (dataItem.xField !== undefined) {
+        rawValue = dataItem.xField;
+        lookupField = xFieldBinding;
       }
-      // Fallback vers les champs communs dans les données
-      else if (dataItem['name'] !== undefined) {
-        rawValue = dataItem['name'];
-        sourceField = 'name';
+      // 3. Essayer les bindings directs (pour les données non-normalisées)
+      else if (nameFieldBinding && nameFieldBinding !== 'nameField' && dataItem[nameFieldBinding] !== undefined) {
+        rawValue = dataItem[nameFieldBinding];
+        lookupField = nameFieldBinding;
       }
-      else if (dataItem['bucket'] !== undefined) {
-        rawValue = dataItem['bucket'];
-        sourceField = 'bucket';
+      else if (xFieldBinding && xFieldBinding !== 'xField' && dataItem[xFieldBinding] !== undefined) {
+        rawValue = dataItem[xFieldBinding];
+        lookupField = xFieldBinding;
+      }
+      // 4. Fallback: champs communs
+      else if (dataItem.name !== undefined) {
+        rawValue = dataItem.name;
+        lookupField = 'name';
+      }
+      else if (dataItem.bucket !== undefined) {
+        rawValue = dataItem.bucket;
+        lookupField = 'bucket';
       }
       
       if (rawValue !== null && rawValue !== undefined && rawValue !== '') {
         // Pour les buckets (dates), formater plutôt que traduire
-        if (sourceField === 'bucket' || (typeof rawValue === 'string' && rawValue.match(/^\d{4}-\d{2}/))) {
+        if (lookupField === 'bucket' || (typeof rawValue === 'string' && rawValue.match(/^\d{4}-\d{2}/))) {
           const timeInterval = echartsConfig.timeInterval || 'month';
           return formatDateByInterval(String(rawValue), timeInterval);
         }
         
-        // Traduire la valeur si c'est une catégorie connue
-        return translateValue(rawValue, sourceField);
+        // Traduire la valeur via les lookups (categoryId → categories lookup)
+        return translateValue(rawValue, lookupField);
       }
       
-      // 2. Fallback: utiliser le label du champ depuis chartDataConfig
-      // Chercher le premier categoryField du dataSource
+      // 5. Fallback: utiliser le label du champ depuis chartDataConfig
       if (primaryDataSourceDef?.categoryFields?.length > 0) {
         const firstCategoryField = primaryDataSourceDef.categoryFields[0];
         return `${firstCategoryField.label} ${index + 1}`;
       }
       
-      // Dernier recours: utiliser le label du dataSource
       return `${primaryDataSourceDef?.label || 'Élément'} ${index + 1}`;
     };
 
@@ -1257,7 +1304,7 @@ export default function DynamicChart({
       default:
         return null;
     }
-  }, [config, data]);
+  }, [config, data, metadata]);
 
   if (loading) {
     return (

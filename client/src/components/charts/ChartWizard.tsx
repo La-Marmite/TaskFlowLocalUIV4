@@ -1331,7 +1331,8 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                   <DynamicChart 
                     previewData={{
                       config: { ...generateChartConfig(), echartsConfig: chartOptions },
-                      dataset: previewData.dataset || []
+                      dataset: previewData.dataset || [],
+                      metadata: previewData.metadata || {}
                     }}
                     className="min-h-[300px]"
                   />
