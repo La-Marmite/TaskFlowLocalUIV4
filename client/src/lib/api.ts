@@ -31,6 +31,10 @@ export interface RewardWon {
   color: string;
   rarity?: string;
   totalCount: number;
+  totalSpentTickets: number;
+  totalSpentCoins: number;
+  cost?: number;
+  pointType?: string;
   imageUrl?: string;
   emoji?: string;
   occurrences: {
@@ -39,6 +43,8 @@ export interface RewardWon {
     source: string;
     multiplier: number;
     rarity?: string;
+    cost?: number;
+    pointType?: string;
     isProgressionEnabled: boolean;
     amount?: number;
     progressionGoal?: number;

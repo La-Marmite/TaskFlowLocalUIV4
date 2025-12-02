@@ -3824,6 +3824,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             type: 'purchase',
             rewardId: reward.id,
             amount: transaction.amount,
+            cost: reward.cost,
+            pointType: reward.pointType,
             isProgressionEnabled: reward.isProgressionEnabled,
             progressionGoal: reward.progressionGoal,
             progressionColor1: reward.progressionColor1,
@@ -3848,12 +3850,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
             latestSourceIcon: reward.sourceIcon,
             latestDate: reward.date,
             totalCount: 0,
+            totalSpentTickets: 0,
+            totalSpentCoins: 0,
+            cost: reward.cost || 0,
+            pointType: reward.pointType || null,
             occurrences: [],
           });
         }
         
         const group = groupedRewards.get(key)!;
         group.totalCount++;
+        
+        // Accumulate total spent for purchased rewards
+        if (reward.type === 'purchase' && reward.cost) {
+          if (reward.pointType === 'ticket') {
+            group.totalSpentTickets += reward.cost;
+          } else if (reward.pointType === 'coin') {
+            group.totalSpentCoins += reward.cost;
+          }
+        }
+        
+        // Update cost and pointType from latest reward data
+        if (reward.cost) {
+          group.cost = reward.cost;
+          group.pointType = reward.pointType;
+        }
+        
         group.occurrences.push({
           id: reward.id,
           source: reward.source,
@@ -3863,6 +3885,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           type: reward.type,
           rarity: reward.rarity,
           amount: reward.amount,
+          cost: reward.cost,
+          pointType: reward.pointType,
           isProgressionEnabled: reward.isProgressionEnabled,
           progressionGoal: reward.progressionGoal,
           progressionColor1: reward.progressionColor1,
