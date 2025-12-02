@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -29,19 +30,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createMedication, updateMedication } from "@/lib/api";
+import { createMedication, updateMedication, getCategories, getSubcategories } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { PointLogo } from "@/components/PointLogo";
+import { Clock } from "lucide-react";
 
 const medicationSchema = z.object({
   medicationDate: z.string(),
   medicationTypeId: z.string().min(1, "Type requis"),
   dose: z.string().min(1, "Dose requise"),
   notes: z.string().optional(),
+  categoryId: z.string().optional(),
+  subcategoryId: z.string().optional(),
   pointType: z.string(),
   points: z.number().min(1),
   xp: z.number().min(0),
+  hasTimer: z.boolean(),
 });
 
 type MedicationFormData = z.infer<typeof medicationSchema>;
@@ -81,6 +86,11 @@ export function CreateMedicationDialog({
     },
   });
 
+  const { data: categories = [] } = useQuery({
+    queryKey: ['/api/categories'],
+    queryFn: getCategories,
+  });
+
   const form = useForm<MedicationFormData>({
     resolver: zodResolver(medicationSchema),
     defaultValues: {
@@ -88,10 +98,21 @@ export function CreateMedicationDialog({
       medicationTypeId: "",
       dose: "",
       notes: "",
+      categoryId: "",
+      subcategoryId: "",
       pointType: "ticket",
       points: 1,
       xp: 0.25,
+      hasTimer: false,
     },
+  });
+
+  const watchedCategoryId = form.watch("categoryId");
+
+  const { data: subcategories = [] } = useQuery({
+    queryKey: ['/api/subcategories', watchedCategoryId],
+    queryFn: () => getSubcategories(watchedCategoryId || undefined),
+    enabled: !!watchedCategoryId,
   });
 
   useEffect(() => {
@@ -102,9 +123,12 @@ export function CreateMedicationDialog({
         medicationTypeId: medication.medicationTypeId,
         dose: medication.dose,
         notes: medication.notes || "",
+        categoryId: medication.categoryId || "",
+        subcategoryId: medication.subcategoryId || "",
         pointType: medication.pointType || "ticket",
         points: medication.points || 1,
         xp: medication.xp || 0.25,
+        hasTimer: medication.hasTimer ?? false,
       });
     } else {
       const now = new Date();
@@ -118,9 +142,12 @@ export function CreateMedicationDialog({
         medicationTypeId: "",
         dose: "",
         notes: "",
+        categoryId: "",
+        subcategoryId: "",
         pointType: "ticket",
         points: 1,
         xp: 0.25,
+        hasTimer: false,
       });
     }
   }, [medication, form, open, selectedDate]);
@@ -283,6 +310,83 @@ export function CreateMedicationDialog({
               )}
             />
 
+            <FormField
+              control={form.control}
+              name="categoryId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Catégorie (optionnel)</FormLabel>
+                  <Select
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      form.setValue("subcategoryId", "");
+                    }}
+                    value={field.value || ""}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sans catégorie" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="">Sans catégorie</SelectItem>
+                      {categories.map((cat: any) => (
+                        <SelectItem key={cat.id} value={cat.id}>
+                          <div className="flex items-center gap-2">
+                            {cat.imageUrl ? (
+                              <img src={cat.imageUrl} alt={cat.name} className="w-4 h-4 object-contain" />
+                            ) : (
+                              <span>{cat.emoji}</span>
+                            )}
+                            <span>{cat.name}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {watchedCategoryId && subcategories.length > 0 && (
+              <FormField
+                control={form.control}
+                name="subcategoryId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Sous-catégorie (optionnel)</FormLabel>
+                    <Select
+                      onValueChange={field.onChange}
+                      value={field.value || ""}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Sans sous-catégorie" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="">Sans sous-catégorie</SelectItem>
+                        {subcategories.map((sub: any) => (
+                          <SelectItem key={sub.id} value={sub.id}>
+                            <div className="flex items-center gap-2">
+                              {sub.imageUrl ? (
+                                <img src={sub.imageUrl} alt={sub.name} className="w-4 h-4 object-contain" />
+                              ) : (
+                                <span>{sub.emoji}</span>
+                              )}
+                              <span>{sub.name}</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
@@ -367,6 +471,25 @@ export function CreateMedicationDialog({
                     />
                   </FormControl>
                   <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="hasTimer"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center space-x-2 space-y-0">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormLabel className="flex items-center gap-2 cursor-pointer font-normal">
+                    <Clock className="w-4 h-4" />
+                    Chronomètre
+                  </FormLabel>
                 </FormItem>
               )}
             />

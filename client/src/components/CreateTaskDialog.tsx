@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Select,
   SelectContent,
@@ -17,7 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Plus } from "lucide-react";
+import { Plus, Clock } from "lucide-react";
 import type { Category } from "@shared/schema";
 import { PointLogo } from "@/components/PointLogo";
 import { getSubcategories } from "@/lib/api";
@@ -44,6 +45,7 @@ export function CreateTaskDialog({ categories, onCreateTask, initialDate, initia
   const [xp, setXp] = useState("10");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
+  const [hasTimer, setHasTimer] = useState(true);
 
   const { data: subcategories = [] } = useQuery({
     queryKey: ['/api/subcategories', categoryId],
@@ -90,6 +92,7 @@ export function CreateTaskDialog({ categories, onCreateTask, initialDate, initia
     setXp("10");
     setDate("");
     setTime("");
+    setHasTimer(true);
   };
 
   const handleCreate = () => {
@@ -104,6 +107,7 @@ export function CreateTaskDialog({ categories, onCreateTask, initialDate, initia
       xp: parseFloat(xp),
       date: date || null,
       time: time || null,
+      hasTimer,
     });
 
     resetForm();
@@ -271,6 +275,19 @@ export function CreateTaskDialog({ categories, onCreateTask, initialDate, initia
               onChange={(e) => setXp(e.target.value)}
               data-testid="input-xp"
             />
+          </div>
+
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id="hasTimer"
+              checked={hasTimer}
+              onCheckedChange={(checked) => setHasTimer(checked as boolean)}
+              data-testid="checkbox-has-timer"
+            />
+            <Label htmlFor="hasTimer" className="flex items-center gap-2 cursor-pointer">
+              <Clock className="w-4 h-4" />
+              Chronomètre
+            </Label>
           </div>
 
           <Button onClick={handleCreate} className="w-full" data-testid="button-submit-task" disabled={!title || (!!date && !time)}>
