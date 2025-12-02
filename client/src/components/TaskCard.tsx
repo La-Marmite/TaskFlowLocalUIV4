@@ -33,6 +33,7 @@ interface TaskCardProps {
   pointType: "ticket" | "coin";
   points: number;
   completed?: boolean;
+  hasTimer?: boolean;
   timerStatus?: 'idle' | 'running' | 'paused';
   timerElapsedSeconds?: number;
   timerStartedAt?: string | null;
@@ -51,6 +52,7 @@ export function TaskCard({
   pointType,
   points,
   completed = false,
+  hasTimer = true,
   timerStatus = 'idle',
   timerElapsedSeconds = 0,
   timerStartedAt,
@@ -261,8 +263,8 @@ export function TaskCard({
                 </Button>
               )}
 
-              {/* Timer button */}
-              {onTimerControl && (
+              {/* Timer button - only show if hasTimer is true */}
+              {hasTimer && onTimerControl && (
                 <Button
                   size="sm"
                   variant="outline"
@@ -287,7 +289,7 @@ export function TaskCard({
               )}
 
               {/* Menu dropdown */}
-              {(onEdit || onDelete || onTimerControl) && (
+              {(onEdit || onDelete || (hasTimer && onTimerControl)) && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
@@ -310,7 +312,7 @@ export function TaskCard({
                         Modifier
                       </DropdownMenuItem>
                     )}
-                    {onTimerControl && timerStatus !== 'idle' && (
+                    {hasTimer && onTimerControl && timerStatus !== 'idle' && (
                       <DropdownMenuItem 
                         onClick={() => onTimerControl('reset')}
                         data-testid="menu-reset-timer"

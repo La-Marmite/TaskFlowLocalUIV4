@@ -36,6 +36,7 @@ interface CalendarEvent {
   pointType: string;
   points: number;
   completed: boolean;
+  hasTimer?: boolean;
   timerStatus?: 'idle' | 'running' | 'paused';
   timerElapsedSeconds?: number;
   timerStartedAt?: string | null;
@@ -305,6 +306,7 @@ export function CalendarView({ events, tasks, categories, onDateClick, onEventCl
                           category={category}
                           bgColor={bgColor}
                           scaleFactor={scaleFactor}
+                          hasTimer={event.hasTimer ?? true}
                           isHovering={isHovering}
                           onHoverChange={(hovering) => setHoveringId(hovering ? event.id : null)}
                           onValidate={() => handleValidateTask(event.id)}
@@ -407,6 +409,7 @@ export function CalendarView({ events, tasks, categories, onDateClick, onEventCl
                       bgColor={bgColor}
                       scaleFactor={scaleFactor}
                       showDate={true}
+                      hasTimer={event.hasTimer ?? true}
                       isHovering={isHovering}
                       onHoverChange={(hovering) => setHoveringId(hovering ? event.id : null)}
                       onValidate={() => handleValidateTask(event.id)}
@@ -476,6 +479,7 @@ export function CalendarView({ events, tasks, categories, onDateClick, onEventCl
                       category={category}
                       bgColor={bgColor}
                       scaleFactor={scaleFactor}
+                      hasTimer={event.hasTimer ?? true}
                       isHovering={isHovering}
                       onHoverChange={(hovering) => setHoveringId(hovering ? event.id : null)}
                       onValidate={() => handleValidateTask(event.id)}

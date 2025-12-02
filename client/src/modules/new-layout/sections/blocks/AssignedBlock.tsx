@@ -308,6 +308,7 @@ export function AssignedBlock({
                           pointType={event.pointType as "ticket" | "coin"}
                           points={event.points}
                           completed={event.completed}
+                          hasTimer={event.hasTimer ?? true}
                           timerStatus={event.timerStatus as 'idle' | 'running' | 'paused'}
                           timerElapsedSeconds={event.timerElapsedSeconds}
                           timerStartedAt={event.timerStartedAt}

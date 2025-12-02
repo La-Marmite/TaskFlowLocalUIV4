@@ -194,6 +194,7 @@ export function TodoListBlock({
                       pointType={task.pointType as "ticket" | "coin"}
                       points={task.points}
                       completed={task.status === 'completed'}
+                      hasTimer={task.hasTimer ?? true}
                       timerStatus={task.timerStatus as 'idle' | 'running' | 'paused'}
                       timerElapsedSeconds={task.timerElapsedSeconds}
                       timerStartedAt={task.timerStartedAt}

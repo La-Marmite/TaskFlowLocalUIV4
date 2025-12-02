@@ -318,10 +318,10 @@ export function CreateMedicationDialog({
                   <FormLabel>Catégorie (optionnel)</FormLabel>
                   <Select
                     onValueChange={(value) => {
-                      field.onChange(value);
+                      field.onChange(value === "__none__" ? "" : value);
                       form.setValue("subcategoryId", "");
                     }}
-                    value={field.value || ""}
+                    value={field.value || "__none__"}
                   >
                     <FormControl>
                       <SelectTrigger>
@@ -329,7 +329,7 @@ export function CreateMedicationDialog({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="">Sans catégorie</SelectItem>
+                      <SelectItem value="__none__">Sans catégorie</SelectItem>
                       {categories.map((cat: any) => (
                         <SelectItem key={cat.id} value={cat.id}>
                           <div className="flex items-center gap-2">
@@ -357,8 +357,8 @@ export function CreateMedicationDialog({
                   <FormItem>
                     <FormLabel>Sous-catégorie (optionnel)</FormLabel>
                     <Select
-                      onValueChange={field.onChange}
-                      value={field.value || ""}
+                      onValueChange={(value) => field.onChange(value === "__none__" ? "" : value)}
+                      value={field.value || "__none__"}
                     >
                       <FormControl>
                         <SelectTrigger>
@@ -366,7 +366,7 @@ export function CreateMedicationDialog({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="">Sans sous-catégorie</SelectItem>
+                        <SelectItem value="__none__">Sans sous-catégorie</SelectItem>
                         {subcategories.map((sub: any) => (
                           <SelectItem key={sub.id} value={sub.id}>
                             <div className="flex items-center gap-2">

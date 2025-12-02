@@ -21,6 +21,7 @@ interface EventCardProps {
   bgColor: string;
   scaleFactor?: number;
   showDate?: boolean;
+  hasTimer?: boolean;
   isHovering: boolean;
   onHoverChange: (hovering: boolean) => void;
   onValidate: () => void;
@@ -44,6 +45,7 @@ export function EventCard({
   bgColor,
   scaleFactor = 1,
   showDate = false,
+  hasTimer = true,
   isHovering,
   onHoverChange,
   onValidate,
@@ -160,8 +162,8 @@ export function EventCard({
           </div>
           
           <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-            {/* Timer button */}
-            {onTimerControl && (
+            {/* Timer button - only show if hasTimer is true */}
+            {hasTimer && onTimerControl && (
               <Button
                 size="sm"
                 variant="outline"
@@ -209,7 +211,7 @@ export function EventCard({
                     <Pencil className="w-4 h-4 mr-2" />
                     Modifier
                   </DropdownMenuItem>
-                  {onTimerControl && event.timerStatus !== 'idle' && (
+                  {hasTimer && onTimerControl && event.timerStatus !== 'idle' && (
                     <DropdownMenuItem onClick={() => onTimerControl('reset')}>
                       <RotateCcw className="w-4 h-4 mr-2" />
                       Réinitialiser le chronomètre
