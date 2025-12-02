@@ -1330,7 +1330,11 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                 {previewData ? (
                   <DynamicChart 
                     previewData={{
-                      config: { ...generateChartConfig(), echartsConfig: chartOptions },
+                      config: { 
+                        ...generateChartConfig(),
+                        ...previewData.config,
+                        echartsConfig: chartOptions 
+                      },
                       dataset: previewData.dataset || [],
                       metadata: previewData.metadata || {}
                     }}

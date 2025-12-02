@@ -287,11 +287,15 @@ export default function DynamicChart({
     const getFieldName = (parameter: string): string => {
       // 1. Chercher dans fieldMappings (utilisé en mode preview)
       const mapping = (fieldMappings as FieldMapping[]).find(m => m.parameter === parameter);
-      if (mapping?.bindingExpression) return mapping.bindingExpression;
+      if (mapping?.bindingExpression) {
+        return mapping.bindingExpression;
+      }
       
       // 2. Chercher dans parameters (utilisé pour les charts sauvegardés depuis l'API)
       const param = parameters[parameter];
-      if (param?.binding) return param.binding;
+      if (param?.binding) {
+        return param.binding;
+      }
       
       // 3. Fallback au nom du paramètre
       return parameter;
