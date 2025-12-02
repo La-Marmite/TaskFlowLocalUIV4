@@ -35,10 +35,15 @@ interface BlockProps {
 
 export function Block({ config, alternativeBlocks, onBlockChange, componentProps }: BlockProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isScrollLocked, setIsScrollLocked] = useState(false);
   const BlockComponent = config.component;
 
   const toggleFullscreen = () => {
     setIsFullscreen(!isFullscreen);
+  };
+
+  const toggleScrollLock = () => {
+    setIsScrollLocked(!isScrollLocked);
   };
 
   return (
@@ -117,11 +122,23 @@ export function Block({ config, alternativeBlocks, onBlockChange, componentProps
               )}
             </Button>
           )}
+          
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleScrollLock}
+            title={isScrollLocked ? "Déverrouiller le scroll" : "Verrouiller le scroll"}
+            className="h-9 w-9 sm:h-10 sm:w-10 min-w-[36px] touch-manipulation text-base"
+          >
+            {isScrollLocked ? "🔒" : "🔓"}
+          </Button>
         </div>
       </div>
 
       {/* Block Content */}
-      <div className="flex-1 overflow-auto">
+      <div 
+        className={`${isFullscreen ? 'flex-1' : 'max-h-[300px]'} ${isScrollLocked ? 'overflow-hidden' : 'overflow-auto'}`}
+      >
         <BlockComponent {...componentProps} isFullscreen={isFullscreen} />
       </div>
     </Card>
