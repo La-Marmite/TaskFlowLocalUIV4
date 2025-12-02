@@ -79,6 +79,10 @@ export const calendarEvents = pgTable("calendar_events", {
   timerStartedAt: timestamp("timer_started_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   completedAt: timestamp("completed_at"),
+  eventType: text("event_type").notNull().default('task'), // 'task' or 'prise'
+  medicationId: varchar("medication_id"),
+  medicationTypeId: varchar("medication_type_id"),
+  medicationDose: text("medication_dose"),
 });
 
 export const rewards = pgTable("rewards", {
