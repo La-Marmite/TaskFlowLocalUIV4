@@ -860,50 +860,48 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
 
           {/* Step 2: Data Configuration */}
           {step === 2 && (
-            <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-4">
-                <div>
-                  <Label>Source de donnees *</Label>
-                  <Select value={dataSource} onValueChange={setDataSource}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {DATA_SOURCES.map((src) => (
-                        <SelectItem key={src.value} value={src.value}>
-                          <div className="flex flex-col">
-                            <span>{src.label}</span>
-                            <span className="text-xs text-muted-foreground">{src.description}</span>
-                          </div>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+            <div className="space-y-4">
+              <Label className="text-sm text-muted-foreground">Source de donnees *</Label>
+              <div className="flex gap-4">
+                {/* Configuration des données - Carte principale */}
+                <Card className="flex-1 border-border/50 bg-card/50">
+                  <CardHeader className="pb-3 pt-4 px-4 flex flex-row items-center justify-between">
+                    <CardTitle className="text-sm font-medium">Configuration des donnees</CardTitle>
+                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground">
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </CardHeader>
+                  <CardContent className="space-y-3 px-4 pb-4">
+                    {/* Source de données */}
+                    <Select value={dataSource} onValueChange={setDataSource}>
+                      <SelectTrigger className="bg-background/50">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {DATA_SOURCES.map((src) => (
+                          <SelectItem key={src.value} value={src.value}>
+                            {src.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
 
-                {/* Axis config for Line/Bar/Area - Configuration unifiée des axes */}
-                {needsAxisConfig && (
-                  <div className="space-y-4">
-                    {/* Axe X - Combinaison dynamique des options disponibles */}
-                    <div>
-                      <Label>Axe X *</Label>
+                    {/* Axe X - pour graphiques avec axes */}
+                    {needsAxisConfig && (
                       <Select value={xAxisField} onValueChange={setXAxisField}>
-                        <SelectTrigger>
+                        <SelectTrigger className="bg-background/50">
                           <SelectValue placeholder="Choisir le champ pour l'axe X" />
                         </SelectTrigger>
                         <SelectContent>
-                          {/* Options temporelles (Intervalle) */}
                           <SelectItem value="time:day">Par jour</SelectItem>
                           <SelectItem value="time:week">Par semaine</SelectItem>
                           <SelectItem value="time:month">Par mois</SelectItem>
                           <SelectItem value="time:year">Par année</SelectItem>
-                          {/* Options catégorielles (Regrouper par) */}
                           {(CATEGORICAL_FIELDS[dataSource] || []).map((f) => (
                             <SelectItem key={`category:${f.value}`} value={`category:${f.value}`}>
                               {f.label}
                             </SelectItem>
                           ))}
-                          {/* Champs mesurables */}
                           {(MEASURABLE_FIELDS[dataSource] || []).map((f) => (
                             <SelectItem key={f.value} value={f.value}>
                               {f.label}
@@ -911,17 +909,15 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                           ))}
                         </SelectContent>
                       </Select>
-                    </div>
+                    )}
 
-                    {/* Axe Y - Même structure que Axe X */}
-                    <div>
-                      <Label>Axe Y</Label>
+                    {/* Axe Y - pour graphiques avec axes */}
+                    {needsAxisConfig && (
                       <Select value={yAxisField} onValueChange={setYAxisField}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Choisir le champ pour l'axe Y (optionnel)" />
+                        <SelectTrigger className="bg-background/50">
+                          <SelectValue placeholder="Choisir le champ pour l'axe Y" />
                         </SelectTrigger>
                         <SelectContent>
-                          {/* Champs mesurables */}
                           {(MEASURABLE_FIELDS[dataSource] || []).map((f) => (
                             <SelectItem key={f.value} value={f.value}>
                               {f.label}
@@ -929,164 +925,28 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                           ))}
                         </SelectContent>
                       </Select>
-                    </div>
-
-                    {/* Multi-series pour Line/Bar/Area */}
-                    {supportsMultiSeries && series.length > 1 && (
-                      <div className="space-y-3 pt-2">
-                        <div className="flex items-center justify-between">
-                          <Label className="text-sm font-medium">Sources additionnelles</Label>
-                        </div>
-                        {series.slice(1).map((s, idx) => (
-                          <div key={s.id} className="p-3 border rounded-lg space-y-2 bg-muted/30">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-medium text-muted-foreground">Serie {idx + 2}</span>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-6 w-6 p-0"
-                                onClick={() => removeSeries(s.id)}
-                              >
-                                <X className="h-3 w-3" />
-                              </Button>
-                            </div>
-                            <Select 
-                              value={s.dataSource} 
-                              onValueChange={(v) => updateSeries(s.id, { dataSource: v, metric: "" })}
-                            >
-                              <SelectTrigger className="h-8 text-xs">
-                                <SelectValue placeholder="Source" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {DATA_SOURCES.map((src) => (
-                                  <SelectItem key={src.value} value={src.value}>{src.label}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                            <div className="grid grid-cols-2 gap-2">
-                              <Select 
-                                value={s.aggregation} 
-                                onValueChange={(v) => updateSeries(s.id, { aggregation: v })}
-                              >
-                                <SelectTrigger className="h-8 text-xs">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="count">Afficher</SelectItem>
-                                  <SelectItem value="sum">Additionner</SelectItem>
-                                  <SelectItem value="avg">Moyenne</SelectItem>
-                                </SelectContent>
-                              </Select>
-                              {s.aggregation !== "count" && (
-                                <Select 
-                                  value={s.metric} 
-                                  onValueChange={(v) => updateSeries(s.id, { metric: v })}
-                                >
-                                  <SelectTrigger className="h-8 text-xs">
-                                    <SelectValue placeholder="Champ" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {(MEASURABLE_FIELDS[s.dataSource] || []).map((f) => (
-                                      <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
                     )}
 
-                    {/* Bouton ajouter série */}
-                    {supportsMultiSeries && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full mt-2"
-                        onClick={addSeries}
-                      >
-                        <Plus className="h-4 w-4 mr-2" />
-                        Ajouter une source
-                      </Button>
-                    )}
-                  </div>
-                )}
-
-                {/* Category field for distribution charts */}
-                {needsCategoryField && !needsAxisConfig && (
-                  <div>
-                    <Label>Regrouper par *</Label>
-                    <Select value={categoryField} onValueChange={setCategoryField}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choisir un champ" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {(CATEGORICAL_FIELDS[dataSource] || []).map((f) => (
-                          <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                )}
-
-                {/* Scatter fields */}
-                {needsScatterFields && (
-                  <div className="space-y-4">
-                    <div>
-                      <Label>Champ X (horizontal) *</Label>
-                      <Select value={scatterXField} onValueChange={setScatterXField}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Choisir" />
+                    {/* Regrouper par - pour graphiques de distribution */}
+                    {needsCategoryField && !needsAxisConfig && (
+                      <Select value={categoryField} onValueChange={setCategoryField}>
+                        <SelectTrigger className="bg-background/50">
+                          <SelectValue placeholder="Regrouper par" />
                         </SelectTrigger>
                         <SelectContent>
-                          {(MEASURABLE_FIELDS[dataSource] || []).map((f) => (
+                          {(CATEGORICAL_FIELDS[dataSource] || []).map((f) => (
                             <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
-                    </div>
-                    <div>
-                      <Label>Champ Y (vertical) *</Label>
-                      <Select value={scatterYField} onValueChange={setScatterYField}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Choisir" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {(MEASURABLE_FIELDS[dataSource] || []).map((f) => (
-                            <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                )}
-              </div>
+                    )}
 
-              <div className="space-y-4">
-                {/* Aggregation config */}
-                {!needsScatterFields && (
-                  <>
-                    <div>
-                      <Label>Type de mesure</Label>
-                      <Select value={aggregationType} onValueChange={setAggregationType}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="count">Afficher les éléments</SelectItem>
-                          <SelectItem value="sum">Additionner</SelectItem>
-                          <SelectItem value="avg">Moyenne</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    {aggregationType !== "count" && (
-                      <div>
-                        <Label>Champ a mesurer</Label>
-                        <Select value={measureField} onValueChange={setMeasureField}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Choisir un champ" />
+                    {/* Scatter fields */}
+                    {needsScatterFields && (
+                      <>
+                        <Select value={scatterXField} onValueChange={setScatterXField}>
+                          <SelectTrigger className="bg-background/50">
+                            <SelectValue placeholder="Champ X (horizontal)" />
                           </SelectTrigger>
                           <SelectContent>
                             {(MEASURABLE_FIELDS[dataSource] || []).map((f) => (
@@ -1094,64 +954,182 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                             ))}
                           </SelectContent>
                         </Select>
+                        <Select value={scatterYField} onValueChange={setScatterYField}>
+                          <SelectTrigger className="bg-background/50">
+                            <SelectValue placeholder="Champ Y (vertical)" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {(MEASURABLE_FIELDS[dataSource] || []).map((f) => (
+                              <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </>
+                    )}
+
+                    {/* Type de mesure section */}
+                    {!needsScatterFields && (
+                      <div className="pt-2 space-y-2">
+                        <Label className="text-xs text-muted-foreground">Type de mesure</Label>
+                        <Select value={aggregationType} onValueChange={setAggregationType}>
+                          <SelectTrigger className="bg-background/50">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="count">Afficher les elements</SelectItem>
+                            <SelectItem value="sum">Additionner</SelectItem>
+                            <SelectItem value="avg">Moyenne</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                     )}
-                  </>
+
+                    {/* Champ à mesurer si sum/avg */}
+                    {!needsScatterFields && aggregationType !== "count" && (
+                      <Select value={measureField} onValueChange={setMeasureField}>
+                        <SelectTrigger className="bg-background/50">
+                          <SelectValue placeholder="Champ a mesurer" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {(MEASURABLE_FIELDS[dataSource] || []).map((f) => (
+                            <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+
+                    {/* Filtres section */}
+                    <div className="pt-2 space-y-2">
+                      <Label className="text-xs text-muted-foreground">
+                        Filtres - {DATA_SOURCES.find(s => s.value === dataSource)?.label || dataSource}
+                      </Label>
+                      
+                      {(dataSource === "tasks" || dataSource === "calendar_events") && (
+                        <Select 
+                          value={filters.status || "all"} 
+                          onValueChange={(v) => setFilters({...filters, status: v === "all" ? undefined : v})}
+                        >
+                          <SelectTrigger className="bg-background/50">
+                            <SelectValue placeholder="Tous les statuts" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">Tous les statuts</SelectItem>
+                            <SelectItem value="completed">Completes</SelectItem>
+                            <SelectItem value="pending">En attente</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      )}
+
+                      {categories && Array.isArray(categories) && (dataSource === "tasks" || dataSource === "calendar_events" || dataSource === "notes") && (
+                        <Select 
+                          value={filters.categoryId?.toString() || "all"} 
+                          onValueChange={(v) => setFilters({...filters, categoryId: v === "all" ? undefined : parseInt(v)})}
+                        >
+                          <SelectTrigger className="bg-background/50">
+                            <SelectValue placeholder="Toutes les categories" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">Toutes les categories</SelectItem>
+                            {categories.map((cat: { id: number; name: string }) => (
+                              <SelectItem key={cat.id} value={cat.id.toString()}>{cat.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+
+                      {dataSource === "wallet_transactions" && (
+                        <Select 
+                          value={filters.transactionType || "all"} 
+                          onValueChange={(v) => setFilters({...filters, transactionType: v === "all" ? undefined : v})}
+                        >
+                          <SelectTrigger className="bg-background/50">
+                            <SelectValue placeholder="Tous les types" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">Tous les types</SelectItem>
+                            <SelectItem value="earning">Gains</SelectItem>
+                            <SelectItem value="spending">Depenses</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Colonne droite - Ajouter une source (multi-séries) */}
+                {supportsMultiSeries && (
+                  <div className="w-64 space-y-3">
+                    {/* Séries additionnelles */}
+                    {series.slice(1).map((s, idx) => (
+                      <Card key={s.id} className="border-border/50 bg-card/50">
+                        <CardHeader className="pb-2 pt-3 px-3 flex flex-row items-center justify-between">
+                          <span className="text-xs font-medium text-muted-foreground">Serie {idx + 2}</span>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-5 w-5 p-0"
+                            onClick={() => removeSeries(s.id)}
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </CardHeader>
+                        <CardContent className="space-y-2 px-3 pb-3">
+                          <Select 
+                            value={s.dataSource} 
+                            onValueChange={(v) => updateSeries(s.id, { dataSource: v, metric: "" })}
+                          >
+                            <SelectTrigger className="h-8 text-xs bg-background/50">
+                              <SelectValue placeholder="Source" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {DATA_SOURCES.map((src) => (
+                                <SelectItem key={src.value} value={src.value}>{src.label}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Select 
+                            value={s.aggregation} 
+                            onValueChange={(v) => updateSeries(s.id, { aggregation: v })}
+                          >
+                            <SelectTrigger className="h-8 text-xs bg-background/50">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="count">Compter</SelectItem>
+                              <SelectItem value="sum">Additionner</SelectItem>
+                              <SelectItem value="avg">Moyenne</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          {s.aggregation !== "count" && (
+                            <Select 
+                              value={s.metric} 
+                              onValueChange={(v) => updateSeries(s.id, { metric: v })}
+                            >
+                              <SelectTrigger className="h-8 text-xs bg-background/50">
+                                <SelectValue placeholder="Champ" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {(MEASURABLE_FIELDS[s.dataSource] || []).map((f) => (
+                                  <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )}
+                        </CardContent>
+                      </Card>
+                    ))}
+
+                    {/* Bouton Ajouter une source */}
+                    <Button
+                      variant="outline"
+                      className="w-full h-12 border-dashed"
+                      onClick={addSeries}
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Ajouter une source
+                    </Button>
+                  </div>
                 )}
-
-                {/* Filters */}
-                <div className="space-y-3">
-                  <Label>Filtres (optionnel)</Label>
-                  
-                  {(dataSource === "tasks" || dataSource === "calendar_events") && (
-                    <Select 
-                      value={filters.status || "all"} 
-                      onValueChange={(v) => setFilters({...filters, status: v === "all" ? undefined : v})}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Filtrer par statut" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">Tous les statuts</SelectItem>
-                        <SelectItem value="completed">Completes</SelectItem>
-                        <SelectItem value="pending">En attente</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  )}
-
-                  {categories && Array.isArray(categories) && (dataSource === "tasks" || dataSource === "calendar_events" || dataSource === "notes") && (
-                    <Select 
-                      value={filters.categoryId?.toString() || "all"} 
-                      onValueChange={(v) => setFilters({...filters, categoryId: v === "all" ? undefined : parseInt(v)})}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Filtrer par categorie" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">Toutes les categories</SelectItem>
-                        {categories.map((cat: { id: number; name: string }) => (
-                          <SelectItem key={cat.id} value={cat.id.toString()}>{cat.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-
-                  {dataSource === "wallet_transactions" && (
-                    <Select 
-                      value={filters.transactionType || "all"} 
-                      onValueChange={(v) => setFilters({...filters, transactionType: v === "all" ? undefined : v})}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Filtrer par type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">Tous les types</SelectItem>
-                        <SelectItem value="earning">Gains</SelectItem>
-                        <SelectItem value="spending">Depenses</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  )}
-                </div>
               </div>
             </div>
           )}
