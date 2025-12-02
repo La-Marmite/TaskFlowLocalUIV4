@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { getTasks, getCompletedCalendarEvents, getCategories, getSubcategories, deleteTask, restoreTask, deleteCalendarEvent, restoreCalendarEvent } from "@/lib/api";
+import { getTasks, getCompletedCalendarEvents, getCategories, getSubcategories, getMedicationTypes, deleteTask, restoreTask, deleteCalendarEvent, restoreCalendarEvent } from "@/lib/api";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,16 +27,20 @@ import { usePointLogos } from "@/hooks/use-point-logos";
 
 interface TasksOverBlockProps {
   isFullscreen?: boolean;
+  eventTypeFilter?: "all" | "task" | "prise";
   pointTypeFilter?: "all" | "coin" | "ticket";
   categoryFilter?: string | null;
   subcategoryFilter?: string | null;
+  medicationTypeFilter?: string | null;
 }
 
 export function TasksOverBlock({ 
   isFullscreen, 
+  eventTypeFilter = "all",
   pointTypeFilter = "all", 
   categoryFilter = null, 
-  subcategoryFilter = null 
+  subcategoryFilter = null,
+  medicationTypeFilter = null,
 }: TasksOverBlockProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<any>(null);
@@ -63,6 +67,11 @@ export function TasksOverBlock({
   const { data: subcategories = [] } = useQuery({
     queryKey: ['/api/subcategories'],
     queryFn: () => getSubcategories(),
+  });
+
+  const { data: medicationTypes = [] } = useQuery({
+    queryKey: ['/api/medication-types'],
+    queryFn: getMedicationTypes,
   });
 
   const restoreTaskMutation = useMutation({
@@ -157,15 +166,25 @@ export function TasksOverBlock({
     const taskItems = tasks.map(task => ({
       ...task,
       type: 'task' as const,
+      isPrise: false,
     }));
     
     const eventItems = completedEvents.map(event => ({
       ...event,
       type: 'event' as const,
       status: 'completed' as const,
+      isPrise: event.eventType === 'prise',
     }));
     
     let combined = [...taskItems, ...eventItems];
+    
+    if (eventTypeFilter !== "all") {
+      if (eventTypeFilter === "task") {
+        combined = combined.filter(item => !item.isPrise);
+      } else if (eventTypeFilter === "prise") {
+        combined = combined.filter(item => item.isPrise);
+      }
+    }
     
     if (pointTypeFilter !== "all") {
       combined = combined.filter(item => item.pointType === pointTypeFilter);
@@ -173,6 +192,7 @@ export function TasksOverBlock({
     
     if (categoryFilter) {
       combined = combined.filter(item => {
+        if (item.isPrise) return false;
         if (item.categoryId === categoryFilter) return true;
         if (item.subcategoryId) {
           const subcategory = subcategories.find((s: any) => s.id === item.subcategoryId);
@@ -183,7 +203,17 @@ export function TasksOverBlock({
     }
     
     if (subcategoryFilter) {
-      combined = combined.filter(item => item.subcategoryId === subcategoryFilter);
+      combined = combined.filter(item => {
+        if (item.isPrise) return false;
+        return item.subcategoryId === subcategoryFilter;
+      });
+    }
+    
+    if (medicationTypeFilter) {
+      combined = combined.filter(item => {
+        if (!item.isPrise) return false;
+        return (item as any).medicationTypeId === medicationTypeFilter;
+      });
     }
     
     return combined.sort((a, b) => {
@@ -191,7 +221,7 @@ export function TasksOverBlock({
       const dateB = b.completedAt ? new Date(b.completedAt).getTime() : 0;
       return dateB - dateA;
     });
-  }, [tasks, completedEvents, pointTypeFilter, categoryFilter, subcategoryFilter, subcategories]);
+  }, [tasks, completedEvents, eventTypeFilter, pointTypeFilter, categoryFilter, subcategoryFilter, medicationTypeFilter, subcategories]);
 
   const handleRestore = (item: any) => {
     if (item.type === 'task') {
@@ -225,7 +255,10 @@ export function TasksOverBlock({
           allItems.map((item) => {
             const category = categories.find(c => c.id === item.categoryId);
             const subcategory = subcategories.find(s => s.id === item.subcategoryId);
-            const categoryColor = category?.color || 'hsl(var(--muted))';
+            const medicationType = item.isPrise ? medicationTypes.find((mt: any) => mt.id === (item as any).medicationTypeId) : null;
+            const categoryColor = item.isPrise 
+              ? (medicationType?.color || '#8b5cf6') 
+              : (category?.color || 'hsl(var(--muted))');
             const pointLogo = item.pointType === 'ticket' ? ticketLogo : coinLogo;
 
             return (
@@ -241,18 +274,31 @@ export function TasksOverBlock({
                   <div className="flex-1 min-w-0">
                     <h3 className="font-medium text-sm mb-2">{item.title}</h3>
                     <div className="flex items-center gap-2 flex-wrap mb-2">
-                      <Badge variant="secondary" className="gap-1 text-xs">
-                        {category?.imageUrl ? (
-                          <img src={category.imageUrl} alt={category.name} className="w-3 h-3 object-contain" />
-                        ) : (
-                          <span className="text-xs">{category?.emoji}</span>
-                        )}
-                        <span>{category?.name}</span>
-                      </Badge>
-                      {subcategory && (
-                        <Badge variant="outline" className="text-xs">
-                          {subcategory.name}
+                      {item.isPrise ? (
+                        <Badge variant="secondary" className="gap-1 text-xs bg-purple-500/20 text-purple-300 border-purple-500/30">
+                          {medicationType?.imageUrl ? (
+                            <img src={medicationType.imageUrl} alt={medicationType.name} className="w-3 h-3 object-contain" />
+                          ) : (
+                            <span className="text-xs">💊</span>
+                          )}
+                          <span>{medicationType?.name || 'Prise'}</span>
                         </Badge>
+                      ) : (
+                        <>
+                          <Badge variant="secondary" className="gap-1 text-xs">
+                            {category?.imageUrl ? (
+                              <img src={category.imageUrl} alt={category.name} className="w-3 h-3 object-contain" />
+                            ) : (
+                              <span className="text-xs">{category?.emoji}</span>
+                            )}
+                            <span>{category?.name}</span>
+                          </Badge>
+                          {subcategory && (
+                            <Badge variant="outline" className="text-xs">
+                              {subcategory.name}
+                            </Badge>
+                          )}
+                        </>
                       )}
                     </div>
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">

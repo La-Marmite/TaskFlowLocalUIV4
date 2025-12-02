@@ -82,10 +82,11 @@ export function CalendarSection() {
   const [createTaskInitialDate, setCreateTaskInitialDate] = useState<Date | null>(null);
   const [createTaskInitialTime, setCreateTaskInitialTime] = useState<string | null>(null);
   
-  const [tasksOverFilterOpen, setTasksOverFilterOpen] = useState(false);
+  const [tasksOverEventTypeFilter, setTasksOverEventTypeFilter] = useState<"all" | "task" | "prise">("all");
   const [tasksOverPointTypeFilter, setTasksOverPointTypeFilter] = useState<"all" | "coin" | "ticket">("all");
   const [tasksOverCategoryFilter, setTasksOverCategoryFilter] = useState<string | null>(null);
   const [tasksOverSubcategoryFilter, setTasksOverSubcategoryFilter] = useState<string | null>(null);
+  const [tasksOverMedicationTypeFilter, setTasksOverMedicationTypeFilter] = useState<string | null>(null);
   
   const [todoListFilterOpen, setTodoListFilterOpen] = useState(false);
   const [todoListPointTypeFilter, setTodoListPointTypeFilter] = useState<"all" | "coin" | "ticket">("all");
@@ -180,6 +181,12 @@ export function CalendarSection() {
     (assignedSubcategoryFilter ? 1 : 0) +
     (assignedMedicationTypeFilter ? 1 : 0);
 
+  const tasksOverActiveFiltersCount = (tasksOverEventTypeFilter !== "all" ? 1 : 0) +
+    (tasksOverPointTypeFilter !== "all" ? 1 : 0) + 
+    (tasksOverCategoryFilter ? 1 : 0) + 
+    (tasksOverSubcategoryFilter ? 1 : 0) +
+    (tasksOverMedicationTypeFilter ? 1 : 0);
+
   const resetTodoListFilters = () => {
     setTodoListPointTypeFilter("all");
     setTodoListCategoryFilter(null);
@@ -192,6 +199,14 @@ export function CalendarSection() {
     setAssignedCategoryFilter(null);
     setAssignedSubcategoryFilter(null);
     setAssignedMedicationTypeFilter(null);
+  };
+
+  const resetTasksOverFilters = () => {
+    setTasksOverEventTypeFilter("all");
+    setTasksOverPointTypeFilter("all");
+    setTasksOverCategoryFilter(null);
+    setTasksOverSubcategoryFilter(null);
+    setTasksOverMedicationTypeFilter(null);
   };
 
   const createEventMutation = useMutation({
@@ -669,7 +684,173 @@ export function CalendarSection() {
         break;
       case "tasksover":
         canAdd = false;
-        onFilter = () => setTasksOverFilterOpen(true);
+        filterComponent = (
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="relative h-9 sm:h-10 w-9 sm:w-10 touch-manipulation min-w-[36px] min-h-[36px]"
+                title="Filtrer"
+              >
+                <Filter className="w-4 h-4" />
+                {tasksOverActiveFiltersCount > 0 && (
+                  <Badge 
+                    variant="destructive" 
+                    className="absolute -top-1 -right-1 h-4 min-w-4 px-1 text-[10px] flex items-center justify-center"
+                  >
+                    {tasksOverActiveFiltersCount}
+                  </Badge>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-72 p-3" align="end">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-medium text-sm">Filtres</h4>
+                  {tasksOverActiveFiltersCount > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={resetTasksOverFilters}
+                      className="h-7 w-7"
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  )}
+                </div>
+                
+                <Separator />
+
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-medium">Type</Label>
+                    <Select
+                      value={tasksOverEventTypeFilter}
+                      onValueChange={(value) => setTasksOverEventTypeFilter(value as "all" | "task" | "prise")}
+                    >
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tous</SelectItem>
+                        <SelectItem value="task">Tâches</SelectItem>
+                        <SelectItem value="prise">Prises</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs font-medium">Type de points</Label>
+                    <Select
+                      value={tasksOverPointTypeFilter}
+                      onValueChange={(value) => setTasksOverPointTypeFilter(value as "all" | "coin" | "ticket")}
+                    >
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tous</SelectItem>
+                        <SelectItem value="coin">Coins</SelectItem>
+                        <SelectItem value="ticket">Tickets</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {tasksOverEventTypeFilter !== "prise" && (
+                    <>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-medium">Catégorie</Label>
+                        <Select
+                          value={tasksOverCategoryFilter || "all"}
+                          onValueChange={(value) => {
+                            setTasksOverCategoryFilter(value === "all" ? null : value);
+                            setTasksOverSubcategoryFilter(null);
+                          }}
+                        >
+                          <SelectTrigger className="h-8 text-xs">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="all">Toutes les catégories</SelectItem>
+                            {categories.map((category: any) => (
+                              <SelectItem key={category.id} value={category.id}>
+                                <span className="flex items-center gap-2">
+                                  {category.imageUrl ? (
+                                    <img src={category.imageUrl} alt="" className="w-3 h-3 object-contain" />
+                                  ) : category.emoji ? (
+                                    <span className="text-xs">{category.emoji}</span>
+                                  ) : null}
+                                  {category.name}
+                                </span>
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {tasksOverCategoryFilter && filteredSubcategories.length > 0 && (
+                        <div className="space-y-2">
+                          <Label className="text-xs font-medium">Sous-catégorie</Label>
+                          <Select
+                            value={tasksOverSubcategoryFilter || "all"}
+                            onValueChange={(value) => setTasksOverSubcategoryFilter(value === "all" ? null : value)}
+                          >
+                            <SelectTrigger className="h-8 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="all">Toutes les sous-catégories</SelectItem>
+                              {filteredSubcategories.map((subcategory: any) => (
+                                <SelectItem key={subcategory.id} value={subcategory.id}>
+                                  <span className="flex items-center gap-2">
+                                    {subcategory.imageUrl ? (
+                                      <img src={subcategory.imageUrl} alt="" className="w-3 h-3 object-contain" />
+                                    ) : subcategory.emoji ? (
+                                      <span className="text-xs">{subcategory.emoji}</span>
+                                    ) : null}
+                                    {subcategory.name}
+                                  </span>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+                    </>
+                  )}
+
+                  {tasksOverEventTypeFilter !== "task" && medicationTypes.length > 0 && (
+                    <div className="space-y-2">
+                      <Label className="text-xs font-medium">Type de médicament</Label>
+                      <Select
+                        value={tasksOverMedicationTypeFilter || "all"}
+                        onValueChange={(value) => setTasksOverMedicationTypeFilter(value === "all" ? null : value)}
+                      >
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Tous les médicaments</SelectItem>
+                          {medicationTypes.map((medType: any) => (
+                            <SelectItem key={medType.id} value={medType.id}>
+                              <span className="flex items-center gap-2">
+                                {medType.imageUrl ? (
+                                  <img src={medType.imageUrl} alt="" className="w-3 h-3 object-contain" />
+                                ) : null}
+                                {medType.name}
+                              </span>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
+        );
         break;
       case "savedtasks":
         onAdd = () => setCreateSavedTaskDialogOpen(true);
@@ -850,9 +1031,11 @@ export function CalendarSection() {
             config={createBlockConfig("tasksover")}
             componentProps={{ 
               selectedDate,
+              eventTypeFilter: tasksOverEventTypeFilter,
               pointTypeFilter: tasksOverPointTypeFilter,
               categoryFilter: tasksOverCategoryFilter,
               subcategoryFilter: tasksOverSubcategoryFilter,
+              medicationTypeFilter: tasksOverMedicationTypeFilter,
             }}
           />
           
@@ -950,94 +1133,6 @@ export function CalendarSection() {
         open={createTaskDialogOpen}
         onOpenChange={setCreateTaskDialogOpen}
       />
-
-      <Dialog open={tasksOverFilterOpen} onOpenChange={setTasksOverFilterOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Filtrer Tasks Over</DialogTitle>
-          </DialogHeader>
-          
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label>Type de points</Label>
-              <Select 
-                value={tasksOverPointTypeFilter} 
-                onValueChange={(value: "all" | "coin" | "ticket") => setTasksOverPointTypeFilter(value)}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tous</SelectItem>
-                  <SelectItem value="coin">Coin</SelectItem>
-                  <SelectItem value="ticket">Jeton</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label>Catégorie</Label>
-              <Select 
-                value={tasksOverCategoryFilter || "all"} 
-                onValueChange={(value) => {
-                  setTasksOverCategoryFilter(value === "all" ? null : value);
-                  setTasksOverSubcategoryFilter(null);
-                }}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Toutes les catégories</SelectItem>
-                  {categories.map((cat: any) => (
-                    <SelectItem key={cat.id} value={cat.id}>
-                      {cat.emoji} {cat.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {tasksOverCategoryFilter && filteredSubcategories.length > 0 && (
-              <div className="space-y-2">
-                <Label>Sous-catégorie</Label>
-                <Select 
-                  value={tasksOverSubcategoryFilter || "all"} 
-                  onValueChange={(value) => setTasksOverSubcategoryFilter(value === "all" ? null : value)}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Toutes les sous-catégories</SelectItem>
-                    {filteredSubcategories.map((sub: any) => (
-                      <SelectItem key={sub.id} value={sub.id}>
-                        {sub.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            )}
-          </div>
-
-          <DialogFooter>
-            <Button 
-              variant="outline" 
-              onClick={() => {
-                setTasksOverPointTypeFilter("all");
-                setTasksOverCategoryFilter(null);
-                setTasksOverSubcategoryFilter(null);
-              }}
-            >
-              Réinitialiser
-            </Button>
-            <Button onClick={() => setTasksOverFilterOpen(false)}>
-              Appliquer
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       <CreateSavedTaskDialog
         open={createSavedTaskDialogOpen}
