@@ -49,7 +49,7 @@ export function MedicationsBlock({ isFullscreen }: MedicationsBlockProps) {
   };
 
   const handleDelete = (id: string) => {
-    if (confirm("Voulez-vous vraiment supprimer ce médicament ?")) {
+    if (confirm("Voulez-vous vraiment supprimer cette prise ?")) {
       deleteMutation.mutate(id);
     }
   };
@@ -58,7 +58,7 @@ export function MedicationsBlock({ isFullscreen }: MedicationsBlockProps) {
     <>
       <div className={`p-2 sm:p-4 space-y-2 sm:space-y-3 ${isFullscreen ? 'h-full overflow-auto' : ''}`}>
         {medications.length === 0 ? (
-          <p className="text-center text-muted-foreground py-4 sm:py-8 text-sm sm:text-base">Aucune prise de médicament</p>
+          <p className="text-center text-muted-foreground py-4 sm:py-8 text-sm sm:text-base">Aucune prise</p>
         ) : (
           medications.map((med: any) => (
           <Card key={med.id} className="p-3 hover-elevate">

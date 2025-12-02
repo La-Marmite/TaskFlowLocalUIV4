@@ -55,9 +55,9 @@ const BLOCK_LABELS: Record<BlockType, string> = {
   todolist: "To-Do List",
   assigned: "Assigné",
   tasksover: "Tasks Done",
-  savedtasks: "Save Tasks",
+  savedtasks: "Tâches sauvegardées",
   debts: "Dettes",
-  medications: "Médicaments",
+  medications: "Prises",
   sleep: "Sommeil",
   pharmacie: "Pharmacie",
 };
@@ -66,9 +66,9 @@ const ALTERNATIVE_BLOCKS: BlockOption[] = [
   { id: "todolist", label: "To-Do List" },
   { id: "assigned", label: "Assigné" },
   { id: "tasksover", label: "Tasks Done" },
-  { id: "savedtasks", label: "Save Tasks" },
+  { id: "savedtasks", label: "Tâches sauvegardées" },
   { id: "debts", label: "Dettes" },
-  { id: "medications", label: "Médicaments" },
+  { id: "medications", label: "Prises" },
   { id: "sleep", label: "Sommeil" },
   { id: "pharmacie", label: "Pharmacie" },
 ];
