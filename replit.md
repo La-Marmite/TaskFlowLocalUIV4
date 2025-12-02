@@ -41,6 +41,7 @@ TaskFlow is built as a full-stack application using a modern web technology stac
 - **Dashboard**:
   - Human stats tracking (XP, level, sleep, medication, debts).
   - **Dynamic Chart System**: Configuration-driven architecture supporting 11 data sources (e.g., Tasks, XP stats, Sleep sessions, Medications) and 11 chart types (Line, Bar, Area, Pie, Donut, Treemap, Sunburst, Scatter, Radar, Gauge, Funnel). Features include a backend/frontend contract for canonical data keys, security through named query catalogs and sandboxed expression evaluation, a transform pipeline (groupBy, aggregations, formulas), and flexible field mappings. The system includes an intuitive 3-step Chart Wizard for creation, supporting multiple data sources per chart, dynamic filters, and real-time preview functionality.
+    - **Automatic Metadata Derivation**: Chart labels, units, and legends are auto-derived from chartDataConfig based on the selected data source and aggregation type. Display options in the wizard are simplified to UI-only parameters (color, label rotation, preview) while metadata is dynamically resolved.
 - **Medication Management**: Enhanced editing dialog for medication types.
 - **Data Export**: Streamlined export options for notes.
 
