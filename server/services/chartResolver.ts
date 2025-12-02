@@ -858,20 +858,62 @@ export class ChartResolver {
         m => !m.seriesId
       );
       
-      const sourceId = chartConfig.dataSources[0]?.id;
-      if (!sourceId) return result;
+      // Group mappings by dataSourceId for multi-source support
+      const mappingsBySource = new Map<string | null, typeof chartLevelMappings>();
       
-      const sourceData = dataMap.get(sourceId) || [];
-      
-      for (const dataItem of sourceData) {
-        const mappedItem: any = {};
-        
-        for (const mapping of chartLevelMappings) {
-          const value = this.extractValue(dataItem, mapping.bindingExpression);
-          mappedItem[mapping.parameter] = this.formatValue(value, mapping.formatter);
+      for (const mapping of chartLevelMappings) {
+        const sourceId = mapping.dataSourceId || null;
+        if (!mappingsBySource.has(sourceId)) {
+          mappingsBySource.set(sourceId, []);
         }
+        mappingsBySource.get(sourceId)!.push(mapping);
+      }
+      
+      // If we have multiple sources with explicit dataSourceIds, process each separately
+      if (chartConfig.dataSources.length > 1 && mappingsBySource.size > 1) {
+        // Multi-source chart: process each source and tag with seriesKey
+        for (const dataSource of chartConfig.dataSources) {
+          const sourceMappings = mappingsBySource.get(dataSource.id) || chartLevelMappings;
+          const sourceData = dataMap.get(dataSource.id) || [];
+          
+          // Find the source label from dataSource or use sourceType
+          const seriesLabel = dataSource.seriesLabel || dataSource.sourceKey || dataSource.sourceType;
+          
+          for (const dataItem of sourceData) {
+            const mappedItem: any = {
+              seriesKey: dataSource.sourceKey || dataSource.id,
+              seriesLabel: seriesLabel,
+              _sourceId: dataSource.id,
+            };
+            
+            for (const mapping of sourceMappings) {
+              // Only apply mappings for this source or mappings without sourceId
+              if (!mapping.dataSourceId || mapping.dataSourceId === dataSource.id) {
+                const value = this.extractValue(dataItem, mapping.bindingExpression);
+                mappedItem[mapping.parameter] = this.formatValue(value, mapping.formatter);
+              }
+            }
+            
+            result.push(mappedItem);
+          }
+        }
+      } else {
+        // Single source or fallback: use first source
+        const sourceId = chartConfig.dataSources[0]?.id;
+        if (!sourceId) return result;
         
-        result.push(mappedItem);
+        const sourceData = dataMap.get(sourceId) || [];
+        
+        for (const dataItem of sourceData) {
+          const mappedItem: any = {};
+          
+          for (const mapping of chartLevelMappings) {
+            const value = this.extractValue(dataItem, mapping.bindingExpression);
+            mappedItem[mapping.parameter] = this.formatValue(value, mapping.formatter);
+          }
+          
+          result.push(mappedItem);
+        }
       }
     }
 
