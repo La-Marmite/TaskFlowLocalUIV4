@@ -22,6 +22,7 @@ TaskFlow is built as a full-stack application using a modern web technology stac
     - Task card controls feature separate calendar and three-dot action menus.
     - Dynamic color gradient in calendar cells reflecting task completion percentage.
     - Full responsiveness across mobile, tablet, and desktop, with a `xs: 400px` Tailwind breakpoint and mobile-first approach. All interactive elements meet minimum 36px touch targets.
+    - **Calendar Section Blocks**: Height limited to 490px (~7 embeds) with internal scroll. Lock button (🔒/🔓) to prevent scroll interference on mobile. To-Do List block now has filter popover with point type, category, and subcategory options (similar to Tasks Done block).
 
 **Backend:**
 - Powered by Express and Node.js 20, providing a robust API layer.

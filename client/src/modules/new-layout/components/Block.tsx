@@ -137,7 +137,7 @@ export function Block({ config, alternativeBlocks, onBlockChange, componentProps
 
       {/* Block Content */}
       <div 
-        className={`${isFullscreen ? 'flex-1' : 'max-h-[300px]'} ${isScrollLocked ? 'overflow-hidden' : 'overflow-auto'}`}
+        className={`${isFullscreen ? 'flex-1' : 'max-h-[490px]'} ${isScrollLocked ? 'overflow-hidden' : 'overflow-auto'}`}
       >
         <BlockComponent {...componentProps} isFullscreen={isFullscreen} />
       </div>

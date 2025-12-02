@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getTasks, getCategories, getSubcategories, validateTask, controlTaskTimer, deleteTask, transferTaskToCalendar, updateTask } from "@/lib/api";
 import { TaskCard } from "@/components/TaskCard";
@@ -10,9 +10,17 @@ import { parseISO } from "date-fns";
 interface TodoListBlockProps {
   isFullscreen?: boolean;
   selectedDate?: Date | null;
+  pointTypeFilter?: "all" | "coin" | "ticket";
+  categoryFilter?: string | null;
+  subcategoryFilter?: string | null;
 }
 
-export function TodoListBlock({ isFullscreen }: TodoListBlockProps) {
+export function TodoListBlock({ 
+  isFullscreen, 
+  pointTypeFilter = "all",
+  categoryFilter = null,
+  subcategoryFilter = null,
+}: TodoListBlockProps) {
   const queryClient = useQueryClient();
   const { playSound } = useSound();
   
@@ -84,7 +92,32 @@ export function TodoListBlock({ isFullscreen }: TodoListBlockProps) {
     },
   });
 
-  const groupedTasks = tasks.reduce((acc: any, task: any) => {
+  const filteredTasks = useMemo(() => {
+    let result = [...tasks];
+    
+    if (pointTypeFilter !== "all") {
+      result = result.filter(task => task.pointType === pointTypeFilter);
+    }
+    
+    if (categoryFilter) {
+      result = result.filter(task => {
+        if (task.categoryId === categoryFilter) return true;
+        if (task.subcategoryId) {
+          const subcategory = subcategories.find((s: any) => s.id === task.subcategoryId);
+          return subcategory?.categoryId === categoryFilter;
+        }
+        return false;
+      });
+    }
+    
+    if (subcategoryFilter) {
+      result = result.filter(task => task.subcategoryId === subcategoryFilter);
+    }
+    
+    return result;
+  }, [tasks, pointTypeFilter, categoryFilter, subcategoryFilter, subcategories]);
+
+  const groupedTasks = filteredTasks.reduce((acc: any, task: any) => {
     let mainCategoryId = task.categoryId;
     
     if (!mainCategoryId && task.subcategoryId) {
@@ -104,8 +137,10 @@ export function TodoListBlock({ isFullscreen }: TodoListBlockProps) {
 
   return (
     <div className={`p-2 sm:p-4 space-y-2 sm:space-y-4 ${isFullscreen ? 'h-full overflow-auto' : ''}`}>
-      {tasks.length === 0 ? (
-        <p className="text-center text-muted-foreground py-4 sm:py-8 text-sm sm:text-base">Aucune tâche en attente</p>
+      {filteredTasks.length === 0 ? (
+        <p className="text-center text-muted-foreground py-4 sm:py-8 text-sm sm:text-base">
+          {tasks.length === 0 ? "Aucune tâche en attente" : "Aucune tâche correspondant aux filtres"}
+        </p>
       ) : (
         Object.entries(groupedTasks).map(([categoryId, categoryTasks]: [string, any]) => {
           const category = categories.find((c: any) => c.id === categoryId) || {

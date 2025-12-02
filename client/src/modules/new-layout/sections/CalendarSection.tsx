@@ -87,6 +87,11 @@ export function CalendarSection() {
   const [tasksOverCategoryFilter, setTasksOverCategoryFilter] = useState<string | null>(null);
   const [tasksOverSubcategoryFilter, setTasksOverSubcategoryFilter] = useState<string | null>(null);
   
+  const [todoListFilterOpen, setTodoListFilterOpen] = useState(false);
+  const [todoListPointTypeFilter, setTodoListPointTypeFilter] = useState<"all" | "coin" | "ticket">("all");
+  const [todoListCategoryFilter, setTodoListCategoryFilter] = useState<string | null>(null);
+  const [todoListSubcategoryFilter, setTodoListSubcategoryFilter] = useState<string | null>(null);
+  
   const [createSavedTaskDialogOpen, setCreateSavedTaskDialogOpen] = useState(false);
   const [savedTasksSelectedCategories, setSavedTasksSelectedCategories] = useState<Set<string>>(new Set());
   const [savedTasksSelectedSubcategories, setSavedTasksSelectedSubcategories] = useState<Set<string>>(new Set());
@@ -143,6 +148,21 @@ export function CalendarSection() {
     if (!tasksOverCategoryFilter) return subcategories;
     return subcategories.filter((sub: any) => sub.categoryId === tasksOverCategoryFilter);
   }, [subcategories, tasksOverCategoryFilter]);
+
+  const todoListFilteredSubcategories = useMemo(() => {
+    if (!todoListCategoryFilter) return subcategories;
+    return subcategories.filter((sub: any) => sub.categoryId === todoListCategoryFilter);
+  }, [subcategories, todoListCategoryFilter]);
+
+  const todoListActiveFiltersCount = (todoListPointTypeFilter !== "all" ? 1 : 0) + 
+    (todoListCategoryFilter ? 1 : 0) + 
+    (todoListSubcategoryFilter ? 1 : 0);
+
+  const resetTodoListFilters = () => {
+    setTodoListPointTypeFilter("all");
+    setTodoListCategoryFilter(null);
+    setTodoListSubcategoryFilter(null);
+  };
 
   const createEventMutation = useMutation({
     mutationFn: createCalendarEvent,
@@ -327,6 +347,125 @@ export function CalendarSection() {
     switch (blockType) {
       case "todolist":
         onAdd = handleTodoListAdd;
+        filterComponent = (
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="relative h-9 w-9 sm:h-10 sm:w-10 min-w-[36px] touch-manipulation"
+                title="Filtrer"
+              >
+                <Filter className="w-4 h-4" />
+                {todoListActiveFiltersCount > 0 && (
+                  <Badge 
+                    variant="destructive" 
+                    className="absolute -top-1 -right-1 h-4 min-w-4 px-1 text-[10px] flex items-center justify-center"
+                  >
+                    {todoListActiveFiltersCount}
+                  </Badge>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-72 p-3" align="end">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-medium text-sm">Filtres To-Do List</h4>
+                  {todoListActiveFiltersCount > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={resetTodoListFilters}
+                      className="h-7 w-7"
+                    >
+                      <X className="w-3 h-3" />
+                    </Button>
+                  )}
+                </div>
+                
+                <Separator />
+
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-medium">Type de points</Label>
+                    <Select
+                      value={todoListPointTypeFilter}
+                      onValueChange={(value) => setTodoListPointTypeFilter(value as "all" | "coin" | "ticket")}
+                    >
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Tous</SelectItem>
+                        <SelectItem value="coin">Coins</SelectItem>
+                        <SelectItem value="ticket">Tickets</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs font-medium">Catégorie</Label>
+                    <Select
+                      value={todoListCategoryFilter || "all"}
+                      onValueChange={(value) => {
+                        setTodoListCategoryFilter(value === "all" ? null : value);
+                        setTodoListSubcategoryFilter(null);
+                      }}
+                    >
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Toutes les catégories</SelectItem>
+                        {categories.map((category: any) => (
+                          <SelectItem key={category.id} value={category.id}>
+                            <span className="flex items-center gap-2">
+                              {category.imageUrl ? (
+                                <img src={category.imageUrl} alt="" className="w-4 h-4 object-contain" />
+                              ) : category.emoji ? (
+                                <span>{category.emoji}</span>
+                              ) : null}
+                              {category.name}
+                            </span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {todoListCategoryFilter && todoListFilteredSubcategories.length > 0 && (
+                    <div className="space-y-2">
+                      <Label className="text-xs font-medium">Sous-catégorie</Label>
+                      <Select
+                        value={todoListSubcategoryFilter || "all"}
+                        onValueChange={(value) => setTodoListSubcategoryFilter(value === "all" ? null : value)}
+                      >
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Toutes les sous-catégories</SelectItem>
+                          {todoListFilteredSubcategories.map((subcategory: any) => (
+                            <SelectItem key={subcategory.id} value={subcategory.id}>
+                              <span className="flex items-center gap-2">
+                                {subcategory.imageUrl ? (
+                                  <img src={subcategory.imageUrl} alt="" className="w-3 h-3 object-contain" />
+                                ) : subcategory.emoji ? (
+                                  <span className="text-xs">{subcategory.emoji}</span>
+                                ) : null}
+                                {subcategory.name}
+                              </span>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
+        );
         break;
       case "assigned":
         onAdd = handleAssignedAdd;
@@ -486,7 +625,12 @@ export function CalendarSection() {
         <BlockGrid columns={2}>
           <Block
             config={createBlockConfig("todolist")}
-            componentProps={{ selectedDate }}
+            componentProps={{ 
+              selectedDate,
+              pointTypeFilter: todoListPointTypeFilter,
+              categoryFilter: todoListCategoryFilter,
+              subcategoryFilter: todoListSubcategoryFilter,
+            }}
           />
           
           <Block
