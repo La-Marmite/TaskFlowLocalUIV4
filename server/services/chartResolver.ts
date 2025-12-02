@@ -39,6 +39,7 @@ interface ResolvedLookups {
   subcategories?: EntityLookup;
   medicationTypes?: EntityLookup;
   doseOptions?: EntityLookup;
+  rewards?: EntityLookup;
 }
 
 interface ResolvedChartData {
@@ -137,15 +138,18 @@ export class ChartResolver {
     
     for (const dataSource of chartConfig.dataSources) {
       const sourceType = dataSource.sourceType;
-      if (['tasks', 'notes', 'subcategories', 'wallet_transactions', 'calendar_events'].includes(sourceType)) {
+      if (['tasks', 'notes', 'subcategories', 'wallet_transactions', 'calendar_events', 'medications'].includes(sourceType)) {
         neededLookups.add('categories');
       }
-      if (['tasks', 'notes', 'calendar_events'].includes(sourceType)) {
+      if (['tasks', 'notes', 'calendar_events', 'medications'].includes(sourceType)) {
         neededLookups.add('subcategories');
       }
       if (sourceType === 'medications') {
         neededLookups.add('medicationTypes');
         neededLookups.add('doseOptions');
+      }
+      if (sourceType === 'rewards_won') {
+        neededLookups.add('rewards');
       }
     }
     
@@ -198,6 +202,19 @@ export class ChartResolver {
             lookups.doseOptions = {};
             for (const row of rows) {
               lookups.doseOptions[row.id] = row.name;
+            }
+          })
+      );
+    }
+    
+    if (neededLookups.has('rewards')) {
+      fetchPromises.push(
+        db.select({ id: rewards.id, name: rewards.name })
+          .from(rewards)
+          .then(rows => {
+            lookups.rewards = {};
+            for (const row of rows) {
+              lookups.rewards[row.id] = row.name;
             }
           })
       );
@@ -271,6 +288,8 @@ export class ChartResolver {
         return this.fetchWheelSpins(queryParams);
       case 'active_rewards':
         return this.fetchActiveRewards(queryParams);
+      case 'rewards_won':
+        return this.fetchRewardsWon(queryParams);
       case 'custom':
         return this.fetchCustomData(queryParams);
       default:
@@ -644,6 +663,59 @@ export class ChartResolver {
     return await query;
   }
 
+  private async fetchRewardsWon(params: any): Promise<any[]> {
+    const conditions: any[] = [
+      eq(walletTransactions.type, 'spend'),
+      eq(walletTransactions.source, 'reward')
+    ];
+    
+    if (params.pointType) {
+      conditions.push(eq(walletTransactions.pointType, params.pointType));
+    }
+    
+    if (params.rewardId || params.sourceId) {
+      conditions.push(eq(walletTransactions.sourceId, params.rewardId || params.sourceId));
+    }
+    
+    if (params.dateRange) {
+      const range = this.parseDateRange(params.dateRange);
+      if (range.start && range.end) {
+        conditions.push(gte(walletTransactions.createdAt, range.start));
+        conditions.push(lte(walletTransactions.createdAt, range.end));
+      }
+    }
+
+    const transactions = await db.select({
+      id: walletTransactions.id,
+      amount: walletTransactions.amount,
+      pointType: walletTransactions.pointType,
+      sourceId: walletTransactions.sourceId,
+      createdAt: walletTransactions.createdAt,
+    })
+    .from(walletTransactions)
+    .where(and(...conditions));
+
+    const allRewards = await db.select({
+      id: rewards.id,
+      name: rewards.name,
+      cost: rewards.cost,
+      pointType: rewards.pointType,
+    }).from(rewards);
+    
+    const rewardsMap = new Map(allRewards.map(r => [r.id, r]));
+
+    return transactions.map(tx => {
+      const reward = rewardsMap.get(tx.sourceId || '');
+      return {
+        ...tx,
+        rewardName: reward?.name || 'Unknown',
+        cost: reward?.cost || 0,
+        ticketAmount: tx.pointType === 'ticket' ? tx.amount : 0,
+        coinAmount: tx.pointType === 'coin' ? tx.amount : 0,
+      };
+    });
+  }
+
   private parseDateRange(rangeConfig: any): { start: Date | null; end: Date | null } {
     const now = new Date();
     
@@ -700,7 +772,74 @@ export class ChartResolver {
       transformedMap.set(dataSource.id, transformed);
     }
 
+    if (chartConfig.dataSources.length > 1) {
+      const chartType = chartConfig.config.chartType;
+      const needsNormalization = this.chartTypeNeedsNormalization(chartType);
+      
+      if (needsNormalization) {
+        return this.applyMultiSourceNormalization(transformedMap, chartConfig);
+      }
+    }
+
     return transformedMap;
+  }
+
+  private chartTypeNeedsNormalization(chartType: string): boolean {
+    const temporalCharts = ['line', 'area', 'themeRiver'];
+    const comparativeCharts = ['radar', 'scatter'];
+    return temporalCharts.includes(chartType) || comparativeCharts.includes(chartType);
+  }
+
+  private applyMultiSourceNormalization(
+    dataMap: Map<string, any[]>,
+    chartConfig: ChartConfigWithRelations
+  ): Map<string, any[]> {
+    const normalizedMap = new Map<string, any[]>();
+    const numericFields = ['points', 'xp', 'amount', 'count', 'totalSpent', 'value', 'cost', 
+                          'sleepQuality', 'wakeQuality', 'dayEnergy', 'timerElapsedSeconds',
+                          'ticketsSpent', 'coinsSpent', 'totalXp', 'currentLevel'];
+    
+    const globalStats = new Map<string, { min: number; max: number }>();
+    
+    for (const [sourceId, data] of Array.from(dataMap.entries())) {
+      for (const item of data) {
+        for (const field of numericFields) {
+          if (item[field] !== undefined && typeof item[field] === 'number') {
+            const current = globalStats.get(field) || { min: Infinity, max: -Infinity };
+            globalStats.set(field, {
+              min: Math.min(current.min, item[field]),
+              max: Math.max(current.max, item[field]),
+            });
+          }
+        }
+      }
+    }
+
+    for (const [sourceId, data] of Array.from(dataMap.entries())) {
+      const normalizedData = data.map(item => {
+        const normalized: any = { ...item };
+        
+        for (const field of numericFields) {
+          if (item[field] !== undefined && typeof item[field] === 'number') {
+            const stats = globalStats.get(field);
+            if (stats && stats.max !== stats.min) {
+              const range = stats.max - stats.min;
+              if (range > 100) {
+                normalized[`${field}_normalized`] = 
+                  ((item[field] - stats.min) / range) * 100;
+                normalized[`${field}_original`] = item[field];
+              }
+            }
+          }
+        }
+        
+        return normalized;
+      });
+      
+      normalizedMap.set(sourceId, normalizedData);
+    }
+
+    return normalizedMap;
   }
 
   private async applyTransformationStep(data: any[], step: any): Promise<any[]> {
