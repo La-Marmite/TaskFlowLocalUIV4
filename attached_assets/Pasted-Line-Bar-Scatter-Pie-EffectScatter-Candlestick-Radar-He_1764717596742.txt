@@ -1,0 +1,54 @@
+Line
+Bar
+Scatter
+Pie
+EffectScatter
+Candlestick
+Radar
+Heatmap
+Tree
+Treemap
+Sunburst
+Map
+Lines
+Graph
+Boxplot
+Parallel
+Gauge
+Funnel
+Sankey
+ThemeRiver
+PictorialBar
+
+Scan l'integralité de la DB, prends en compte les combinaisons dynamiques générés au préalables selon les limitations techniques des chartes integrés mais égallement celle des catégories d'Echarts listés ci dessus, je prevois une refonte des chartes a integrer dans le dashboard mais j'veux conserver l'output (parametrage dynamique automatisé au fur et a mesur des datas affichables selon la catégories de charte pendant l'étape 1 de la création du graph dans la section dashboard)
+
+De mon coté j'ai trouvé ca :
+Linéaire :
+Single line 'line-race' -> spaghetti quand source ajoutée
+https://echarts.apache.org/examples/en/editor.html?c=line-race
+Line-Gradient
+https://echarts.apache.org/examples/en/editor.html?c=line-gradient
+Large Area Chart
+https://echarts.apache.org/examples/en/editor.html?c=area-simple
+Stacked-Area Chart
+https://echarts.apache.org/examples/en/editor.html?c=area-stack
+Distribution :
+Simple Bar
+https://echarts.apache.org/examples/en/editor.html?c=bar-simple
+Pie with pad angles
+https://echarts.apache.org/examples/en/editor.html?c=pie-padAngle
+Grade gauge
+https://echarts.apache.org/examples/en/editor.html?c=gauge-grade
+Radar Chart
+https://echarts.apache.org/examples/en/editor.html?c=radar 
+
+Mon objectif est d'integrer 3 ou 4 catégories maximum de chartes, exemple ci dessus avec linéaire/distribution, ces categories remplaceront Tendances, Repartition, Analyse, Indicateurs, Réseau etc..
+Il me semble égallement que l'ajout d'une source, meme dans notre model actuel de combinaisons précises n'est pas toujours compatible avec la source principal, si cette derniere est linéaire avec X pour data de temps, alors une autre source qui l'est égallement se retrouvera flat, il faudrait un systeme de moyenne automatique lorsqu'il y a un trop grand écart.
+Il faudrait egallement (probablement?) regenerer des combinaisons prennant en compte la somme depensée par win prize et les prises par dates/dosages du médicament.
+
+En resumé :
+-Scan la DB
+-Utilise les outputs parametrables, combinaisons affichables selon limitations techniques des graphes et liens ci dessus envoyés comme leviers pour determiner une selection de chartes qui fit les critères et remplacer leur catégories (quelques unes maximum qui fonctionnent) dans la page 1 de parametrages de chartes
+- Il s'agit d'optimisation pas de refonte total
+
+Dis moi comment tu comptes proceder avant de te lancer
