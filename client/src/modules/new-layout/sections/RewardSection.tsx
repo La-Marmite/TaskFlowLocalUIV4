@@ -13,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { useNotification } from "@/hooks/use-notification";
 import { useSound } from "@/hooks/use-sound";
+import { PointLogo } from "@/components/PointLogo";
 import type { Reward } from "@shared/schema";
 import {
   Popover,
@@ -111,6 +112,16 @@ export function RewardSection() {
     
     return result;
   }, [rewardsWon, searchQuery, selectedSources]);
+
+  const globalTotals = useMemo(() => {
+    return filteredWinPrize.reduce(
+      (acc, reward) => ({
+        tickets: acc.tickets + (reward.totalSpentTickets || 0),
+        coins: acc.coins + (reward.totalSpentCoins || 0),
+      }),
+      { tickets: 0, coins: 0 }
+    );
+  }, [filteredWinPrize]);
 
   const toggleSource = (source: string) => {
     setSelectedSources(prev => 
@@ -264,9 +275,27 @@ export function RewardSection() {
               </Button>
             )}
 
-            <span className="text-sm text-muted-foreground ml-auto">
-              {filteredWinPrize.length} récompense{filteredWinPrize.length > 1 ? 's' : ''}
-            </span>
+            <div className="flex items-center gap-3 ml-auto">
+              <span className="text-sm text-muted-foreground">
+                {filteredWinPrize.length} récompense{filteredWinPrize.length > 1 ? 's' : ''}
+              </span>
+              {(globalTotals.tickets > 0 || globalTotals.coins > 0) && (
+                <div className="flex items-center gap-2">
+                  {globalTotals.tickets > 0 && (
+                    <div className="flex items-center gap-1 text-sm font-medium">
+                      <PointLogo type="ticket" className="w-4 h-4" />
+                      <span>{globalTotals.tickets}</span>
+                    </div>
+                  )}
+                  {globalTotals.coins > 0 && (
+                    <div className="flex items-center gap-1 text-sm font-medium">
+                      <PointLogo type="coin" className="w-4 h-4" />
+                      <span>{globalTotals.coins}</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
@@ -315,6 +344,22 @@ export function RewardSection() {
                           <Badge variant="default" className="text-[10px]">
                             ×{reward.totalCount}
                           </Badge>
+                        )}
+                        {(reward.totalSpentTickets > 0 || reward.totalSpentCoins > 0) && (
+                          <div className="flex items-center gap-1">
+                            {reward.totalSpentTickets > 0 && (
+                              <div className="flex items-center gap-0.5 text-[10px] font-medium">
+                                <PointLogo type="ticket" className="w-3 h-3" />
+                                <span>{reward.totalSpentTickets}</span>
+                              </div>
+                            )}
+                            {reward.totalSpentCoins > 0 && (
+                              <div className="flex items-center gap-0.5 text-[10px] font-medium">
+                                <PointLogo type="coin" className="w-3 h-3" />
+                                <span>{reward.totalSpentCoins}</span>
+                              </div>
+                            )}
+                          </div>
                         )}
                       </div>
                     </div>
