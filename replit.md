@@ -44,13 +44,19 @@ TaskFlow is built as a full-stack application using a modern web technology stac
   - **Dynamic Chart System**: Configuration-driven architecture supporting 11 data sources (e.g., Tasks, XP stats, Sleep sessions, Medications) and 11 chart types (Line, Bar, Area, Pie, Donut, Treemap, Sunburst, Scatter, Radar, Gauge, Funnel). Features include a backend/frontend contract for canonical data keys, security through named query catalogs and sandboxed expression evaluation, a transform pipeline (groupBy, aggregations, formulas), and flexible field mappings. The system includes an intuitive 3-step Chart Wizard for creation, supporting multiple data sources per chart, dynamic filters, and real-time preview functionality.
     - **Automatic Metadata Derivation**: Chart labels, units, and legends are auto-derived from chartDataConfig based on the selected data source and aggregation type. Display options in the wizard are simplified to UI-only parameters (color, label rotation, preview) while metadata is dynamically resolved.
     - **Dynamic Label Resolution**: Foreign key IDs and enumerated values are automatically resolved to human-readable names across ALL data sources. The ChartResolver fetches dynamic lookups (categories, subcategories, medicationTypes, doseOptions) based on the chart's data sources. The frontend's translateValue() function uses a multi-layer resolution: 1) Backend resolvedLookups for dynamic IDs, 2) Static filter options from chartDataConfig, 3) Common translations for enums (status, pointType, transaction type/source, debt type/status), 4) UUID truncation fallback. Supported sources: tasks, notes, calendar_events, wallet_transactions, medications, debts, rewards, sleep_sessions, xp_stats.
-- **Medication Management**: Enhanced editing dialog for medication types.
+- **Medication Management**: Enhanced editing dialog for medication types with optional category/subcategory classification.
 - **Prises (Medication Intakes)**: 
   - Prises function as task-like entities that can be scheduled, assigned, and validated similarly to regular tasks.
   - Calendar button on each prise in MedicationsBlock allows scheduling directly to calendar.
   - AssignedBlock displays prises alongside regular tasks with unified filtering (event type, point type, category, subcategory, medication type).
   - TasksOverBlock (Tasks Done) aggregates validated prises with completed tasks, supporting the same unified filtering system.
   - Filter popovers for both blocks include medication type selection when "Prise" or "Tous" event type is selected.
+- **Timer System**:
+  - Tasks and Prises support optional timer functionality (hasTimer boolean field).
+  - Tasks default to timer enabled (hasTimer=true), medications default to timer disabled (hasTimer=false).
+  - Timer checkbox available in CreateTaskDialog and CreateMedicationDialog for customization at creation.
+  - TaskCard and EventCard components conditionally show/hide timer controls based on hasTimer prop.
+  - Backward compatibility maintained: existing entries without hasTimer default to showing timer.
 - **Data Export**: Streamlined export options for notes.
 
 ## External Dependencies
