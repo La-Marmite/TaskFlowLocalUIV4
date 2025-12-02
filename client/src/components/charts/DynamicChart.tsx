@@ -511,8 +511,16 @@ export default function DynamicChart({
       return param?.binding || param;
     };
 
+    // Helper pour récupérer une valeur du dataset
+    // Les données API utilisent les noms de paramètres (xField, yField) comme clés
+    // Le binding (bucket, categoryId) est un fallback pour les anciennes données
     const getValue = (item: any, field: string) => {
       return item[field] ?? item[field.toLowerCase()] ?? null;
+    };
+    
+    // Helper spécialisé pour les champs mappés (essaie le paramètre puis le binding)
+    const getFieldValue = (item: any, paramName: string, bindingName: string) => {
+      return getValue(item, paramName) ?? getValue(item, bindingName) ?? null;
     };
 
     const baseOptions: any = {
@@ -558,7 +566,7 @@ export default function DynamicChart({
           const allXValues = new Set<string>();
           Array.from(seriesMap.values()).forEach(seriesData => {
             for (const d of seriesData.data) {
-              const rawX = getValue(d, xField) || '';
+              const rawX = getFieldValue(d, 'xField', xField) || '';
               const formattedX = timeInterval ? formatDateByInterval(String(rawX), timeInterval) : String(rawX);
               allXValues.add(formattedX);
             }
@@ -570,9 +578,9 @@ export default function DynamicChart({
             // Map X values to their corresponding Y values
             const xToY = new Map<string, number>();
             for (const d of seriesData.data) {
-              const rawX = getValue(d, xField) || '';
+              const rawX = getFieldValue(d, 'xField', xField) || '';
               const formattedX = timeInterval ? formatDateByInterval(String(rawX), timeInterval) : String(rawX);
-              xToY.set(formattedX, getValue(d, yField) || 0);
+              xToY.set(formattedX, getFieldValue(d, 'yField', yField) || 0);
             }
             
             // Align data to sorted X values (fill nulls for missing)
@@ -637,10 +645,10 @@ export default function DynamicChart({
         
         // Single series (fallback original behavior)
         const xValues = data.map(d => {
-          const rawValue = getValue(d, xField) || '';
+          const rawValue = getFieldValue(d, 'xField', xField) || '';
           return timeInterval ? formatDateByInterval(String(rawValue), timeInterval) : rawValue;
         });
-        const yValues = data.map(d => getValue(d, yField) || 0);
+        const yValues = data.map(d => getFieldValue(d, 'yField', yField) || 0);
         
         // Utiliser le label auto-dérivé basé sur l'agrégation et le dataSource
         const seriesName = yAxisLabel || getSeriesLabel();
@@ -718,7 +726,7 @@ export default function DynamicChart({
             center: ['50%', '50%'],
             data: data.map((d, i) => ({
               name: getItemLabel(d, i),
-              value: getValue(d, valueField) || getValue(d, yField) || 0,
+              value: getFieldValue(d, 'valueField', valueField) || getFieldValue(d, 'yField', yField) || 0,
               itemStyle: { color: CHART_COLORS[i % CHART_COLORS.length] }
             })),
             emphasis: {
@@ -773,14 +781,14 @@ export default function DynamicChart({
             name: scatterSeriesLabel,
             type: 'scatter',
             symbolSize: echartsConfig.symbolSize || 10,
-            data: data.map(d => [getValue(d, xField), getValue(d, yField)]),
+            data: data.map(d => [getFieldValue(d, 'xField', xField), getFieldValue(d, 'yField', yField)]),
             itemStyle: { color: echartsConfig.color || CHART_COLORS[0] }
           }]
         };
       }
 
       case 'gauge': {
-        const value = getValue(data[0], valueField) || getValue(data[0], yField) || 0;
+        const value = getFieldValue(data[0], 'valueField', valueField) || getFieldValue(data[0], 'yField', yField) || 0;
         const max = echartsConfig.max || 100;
         const min = echartsConfig.min || 0;
         
@@ -817,7 +825,7 @@ export default function DynamicChart({
 
       case 'radar': {
         const names = data.map((d, i) => getItemLabel(d, i));
-        const values = data.map(d => getValue(d, valueField) || getValue(d, yField) || 0);
+        const values = data.map(d => getFieldValue(d, 'valueField', valueField) || getFieldValue(d, 'yField', yField) || 0);
         const maxValue = Math.max(...values, 100);
         
         const indicators = names.map(name => ({ name, max: maxValue }));
@@ -846,9 +854,9 @@ export default function DynamicChart({
       }
 
       case 'heatmap': {
-        const xCategories = Array.from(new Set(data.map(d => getValue(d, xField)))).filter(Boolean);
-        const yCategories = Array.from(new Set(data.map(d => getValue(d, yField)))).filter(Boolean);
-        const maxVal = Math.max(...data.map(d => getValue(d, valueField) || 0), 1);
+        const xCategories = Array.from(new Set(data.map(d => getFieldValue(d, 'xField', xField)))).filter(Boolean);
+        const yCategories = Array.from(new Set(data.map(d => getFieldValue(d, 'yField', yField)))).filter(Boolean);
+        const maxVal = Math.max(...data.map(d => getFieldValue(d, 'valueField', valueField) || 0), 1);
         const heatmapShowValues = echartsConfig.showValues !== undefined ? echartsConfig.showValues : true;
         
         return {
@@ -879,9 +887,9 @@ export default function DynamicChart({
           series: [{
             type: 'heatmap',
             data: data.map(d => [
-              xCategories.indexOf(getValue(d, xField)),
-              yCategories.indexOf(getValue(d, yField)),
-              getValue(d, valueField) || 0
+              xCategories.indexOf(getFieldValue(d, 'xField', xField)),
+              yCategories.indexOf(getFieldValue(d, 'yField', yField)),
+              getFieldValue(d, 'valueField', valueField) || 0
             ]),
             label: { show: heatmapShowValues },
             emphasis: {
@@ -916,7 +924,7 @@ export default function DynamicChart({
             },
             data: data.map((d, i) => ({
               name: getItemLabel(d, i),
-              value: getValue(d, valueField) || getValue(d, yField) || 0,
+              value: getFieldValue(d, 'valueField', valueField) || getFieldValue(d, 'yField', yField) || 0,
               itemStyle: { color: CHART_COLORS[i % CHART_COLORS.length] }
             }))
           }]
@@ -937,7 +945,7 @@ export default function DynamicChart({
             roam: false,
             data: data.map((d, i) => ({
               name: getItemLabel(d, i),
-              value: getValue(d, valueField) || getValue(d, yField) || 0,
+              value: getFieldValue(d, 'valueField', valueField) || getFieldValue(d, 'yField', yField) || 0,
               itemStyle: { color: CHART_COLORS[i % CHART_COLORS.length] }
             })),
             label: {
@@ -963,7 +971,7 @@ export default function DynamicChart({
             radius: ['15%', '80%'],
             data: data.map((d, i) => ({
               name: getItemLabel(d, i),
-              value: getValue(d, valueField) || getValue(d, yField) || 0,
+              value: getFieldValue(d, 'valueField', valueField) || getFieldValue(d, 'yField', yField) || 0,
               itemStyle: { color: CHART_COLORS[i % CHART_COLORS.length] }
             })),
             label: {
@@ -1007,9 +1015,9 @@ export default function DynamicChart({
             type: 'effectScatter',
             symbolSize: (val: any) => Math.min(Math.max(val[2] || 10, 5), 50),
             data: data.map(d => [
-              getValue(d, xField) || 0,
-              getValue(d, yField) || 0,
-              getValue(d, valueField) || 10
+              getFieldValue(d, 'xField', xField) || 0,
+              getFieldValue(d, 'yField', yField) || 0,
+              getFieldValue(d, 'valueField', valueField) || 10
             ]),
             rippleEffect: {
               brushType: 'stroke',
@@ -1025,11 +1033,11 @@ export default function DynamicChart({
       }
 
       case 'boxplot': {
-        const categories = Array.from(new Set(data.map(d => getValue(d, xField) || getValue(d, nameField))));
+        const categories = Array.from(new Set(data.map(d => getFieldValue(d, 'xField', xField) || getFieldValue(d, 'nameField', nameField))));
         const boxplotData = categories.map(cat => {
           const values = data
-            .filter(d => (getValue(d, xField) || getValue(d, nameField)) === cat)
-            .map(d => getValue(d, yField) || getValue(d, valueField) || 0)
+            .filter(d => (getFieldValue(d, 'xField', xField) || getFieldValue(d, 'nameField', nameField)) === cat)
+            .map(d => getFieldValue(d, 'yField', yField) || getFieldValue(d, 'valueField', valueField) || 0)
             .sort((a, b) => a - b);
           
           if (values.length === 0) return [0, 0, 0, 0, 0];
@@ -1071,7 +1079,7 @@ export default function DynamicChart({
           getValue(d, 'low') || getValue(d, 'high') || 0,
           getValue(d, 'high') || getValue(d, 'low') || 0
         ]);
-        const dates = data.map(d => getValue(d, xField) || getValue(d, 'date') || '');
+        const dates = data.map(d => getFieldValue(d, 'xField', xField) || getValue(d, 'date') || '');
 
         return {
           ...baseOptions,
@@ -1137,8 +1145,8 @@ export default function DynamicChart({
         const nodeSet = new Set<string>();
         
         data.forEach(d => {
-          const source = getValue(d, 'source') || getValue(d, xField);
-          const target = getValue(d, 'target') || getValue(d, yField);
+          const source = getValue(d, 'source') || getFieldValue(d, 'xField', xField);
+          const target = getValue(d, 'target') || getFieldValue(d, 'yField', yField);
           if (source && !nodeSet.has(source)) {
             nodeSet.add(source);
             nodes.push({ name: source });
@@ -1150,9 +1158,9 @@ export default function DynamicChart({
         });
 
         const links = data.map(d => ({
-          source: getValue(d, 'source') || getValue(d, xField) || '',
-          target: getValue(d, 'target') || getValue(d, yField) || '',
-          value: getValue(d, valueField) || getValue(d, 'value') || 1
+          source: getValue(d, 'source') || getFieldValue(d, 'xField', xField) || '',
+          target: getValue(d, 'target') || getFieldValue(d, 'yField', yField) || '',
+          value: getFieldValue(d, 'valueField', valueField) || getValue(d, 'value') || 1
         })).filter(l => l.source && l.target);
 
         return {
@@ -1171,10 +1179,10 @@ export default function DynamicChart({
 
       case 'graph': {
         const graphNodes = data.map((d, i) => ({
-          id: String(getValue(d, 'id') || getValue(d, nameField) || i),
-          name: getValue(d, nameField) || getValue(d, 'name') || `Node ${i + 1}`,
-          value: getValue(d, valueField) || 10,
-          symbolSize: Math.min(Math.max(getValue(d, valueField) || 20, 10), 50),
+          id: String(getValue(d, 'id') || getFieldValue(d, 'nameField', nameField) || i),
+          name: getFieldValue(d, 'nameField', nameField) || getValue(d, 'name') || `Node ${i + 1}`,
+          value: getFieldValue(d, 'valueField', valueField) || 10,
+          symbolSize: Math.min(Math.max(getFieldValue(d, 'valueField', valueField) || 20, 10), 50),
           itemStyle: { color: CHART_COLORS[i % CHART_COLORS.length] }
         }));
 
@@ -1211,8 +1219,8 @@ export default function DynamicChart({
       }
 
       case 'pictorialBar': {
-        const xValues = data.map(d => getValue(d, xField) || getValue(d, nameField) || '');
-        const yValues = data.map(d => getValue(d, yField) || getValue(d, valueField) || 0);
+        const xValues = data.map(d => getFieldValue(d, 'xField', xField) || getFieldValue(d, 'nameField', nameField) || '');
+        const yValues = data.map(d => getFieldValue(d, 'yField', yField) || getFieldValue(d, 'valueField', valueField) || 0);
         const maxVal = Math.max(...yValues, 1);
 
         return {
@@ -1244,11 +1252,11 @@ export default function DynamicChart({
       }
 
       case 'themeRiver': {
-        const themes = Array.from(new Set(data.map(d => getValue(d, 'theme') || getValue(d, nameField))));
+        const themes = Array.from(new Set(data.map(d => getValue(d, 'theme') || getFieldValue(d, 'nameField', nameField))));
         const riverData = data.map(d => [
-          getValue(d, xField) || getValue(d, 'date') || '',
-          getValue(d, valueField) || getValue(d, yField) || 0,
-          getValue(d, 'theme') || getValue(d, nameField) || ''
+          getFieldValue(d, 'xField', xField) || getValue(d, 'date') || '',
+          getFieldValue(d, 'valueField', valueField) || getFieldValue(d, 'yField', yField) || 0,
+          getValue(d, 'theme') || getFieldValue(d, 'nameField', nameField) || ''
         ]);
 
         return {
@@ -1273,8 +1281,8 @@ export default function DynamicChart({
           return items
             .filter(item => getValue(item, 'parentId') === parentId)
             .map((item, i) => ({
-              name: getValue(item, nameField) || getValue(item, 'name') || `Node ${i + 1}`,
-              value: getValue(item, valueField) || 1,
+              name: getFieldValue(item, 'nameField', nameField) || getValue(item, 'name') || `Node ${i + 1}`,
+              value: getFieldValue(item, 'valueField', valueField) || 1,
               children: buildTree(items, getValue(item, 'id'))
             }));
         };
@@ -1282,8 +1290,8 @@ export default function DynamicChart({
         const treeData = data.length > 0 && getValue(data[0], 'parentId') !== undefined
           ? buildTree(data)
           : data.map((d, i) => ({
-              name: getValue(d, nameField) || getValue(d, xField) || `Node ${i + 1}`,
-              value: getValue(d, valueField) || getValue(d, yField) || 1,
+              name: getFieldValue(d, 'nameField', nameField) || getFieldValue(d, 'xField', xField) || `Node ${i + 1}`,
+              value: getFieldValue(d, 'valueField', valueField) || getFieldValue(d, 'yField', yField) || 1,
               children: []
             }));
 
