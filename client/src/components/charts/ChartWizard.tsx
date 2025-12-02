@@ -319,11 +319,12 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
   const supportsMultiSeries = ["line", "bar", "area"].includes(chartType);
 
   // Step 3: Chart-specific options
+  // Note: showValues, showLegend sont toujours true - les labels/unités sont auto-dérivés du chartDataConfig
   const [chartOptions, setChartOptions] = useState<ChartSpecificOptions>({
     orientation: "vertical",
     stacked: false,
     smooth: true,
-    showValues: false,
+    showValues: true,
     rotateLabels: 0,
     color: DEFAULT_COLORS[0],
     yAxisLabel: "",
@@ -1160,24 +1161,6 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                       </div>
                     )}
 
-                    {chartType === "line" && (
-                      <div className="flex items-center justify-between">
-                        <Label>Courbe lissee</Label>
-                        <Switch 
-                          checked={chartOptions.smooth} 
-                          onCheckedChange={(v) => updateOption("smooth", v)} 
-                        />
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between">
-                      <Label>Afficher les valeurs</Label>
-                      <Switch 
-                        checked={chartOptions.showValues} 
-                        onCheckedChange={(v) => updateOption("showValues", v)} 
-                      />
-                    </div>
-
                     <div>
                       <Label>Rotation des labels ({chartOptions.rotateLabels}deg)</Label>
                       <Slider
@@ -1187,24 +1170,6 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                         max={90}
                         step={15}
                         className="mt-2"
-                      />
-                    </div>
-
-                    <div>
-                      <Label>Libelle axe vertical</Label>
-                      <Input
-                        value={chartOptions.yAxisLabel || ""}
-                        onChange={(e) => updateOption("yAxisLabel", e.target.value)}
-                        placeholder="Ex: Nombre de taches, XP gagne..."
-                      />
-                    </div>
-
-                    <div>
-                      <Label>Unite des valeurs</Label>
-                      <Input
-                        value={chartOptions.yAxisUnit || ""}
-                        onChange={(e) => updateOption("yAxisUnit", e.target.value)}
-                        placeholder="Ex: pts, h, EUR, taches..."
                       />
                     </div>
                   </>
@@ -1294,35 +1259,17 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
 
                 {/* Scatter options */}
                 {chartType === "scatter" && (
-                  <>
-                    <div>
-                      <Label>Taille des points ({chartOptions.symbolSize}px)</Label>
-                      <Slider
-                        value={[chartOptions.symbolSize || 10]}
-                        onValueChange={([v]) => updateOption("symbolSize", v)}
-                        min={5}
-                        max={30}
-                        step={1}
-                        className="mt-2"
-                      />
-                    </div>
-                    <div>
-                      <Label>Label axe X</Label>
-                      <Input
-                        value={chartOptions.xAxisLabel}
-                        onChange={(e) => updateOption("xAxisLabel", e.target.value)}
-                        placeholder="Label horizontal"
-                      />
-                    </div>
-                    <div>
-                      <Label>Label axe Y</Label>
-                      <Input
-                        value={chartOptions.yAxisLabel}
-                        onChange={(e) => updateOption("yAxisLabel", e.target.value)}
-                        placeholder="Label vertical"
-                      />
-                    </div>
-                  </>
+                  <div>
+                    <Label>Taille des points ({chartOptions.symbolSize}px)</Label>
+                    <Slider
+                      value={[chartOptions.symbolSize || 10]}
+                      onValueChange={([v]) => updateOption("symbolSize", v)}
+                      min={5}
+                      max={30}
+                      step={1}
+                      className="mt-2"
+                    />
+                  </div>
                 )}
 
                 {/* Funnel options */}
@@ -1353,15 +1300,7 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                   </div>
                 )}
 
-                {/* Common options */}
-                <div className="flex items-center justify-between">
-                  <Label>Afficher la legende</Label>
-                  <Switch 
-                    checked={chartOptions.showLegend} 
-                    onCheckedChange={(v) => updateOption("showLegend", v)} 
-                  />
-                </div>
-
+                {/* Couleur principale */}
                 <div>
                   <Label>Couleur principale</Label>
                   <div className="flex gap-2 mt-2 flex-wrap">

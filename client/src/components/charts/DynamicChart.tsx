@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Loader2, MoreVertical, Maximize2, Pencil, Trash2 } from 'lucide-react';
+import { DATA_SOURCES } from '@shared/chartDataConfig';
 
 interface DynamicChartProps {
   chartKey?: string;
@@ -110,6 +111,95 @@ const formatValue = (value: any, unit?: string): string => {
   return unit ? `${formatted} ${unit}` : formatted;
 };
 
+/**
+ * Auto-dérive les labels et unités depuis chartDataConfig
+ * basé sur le dataSource et le metric/aggregation du config
+ */
+const getMetadataFromConfig = (config: any): { yAxisLabel: string; yAxisUnit: string; xAxisLabel: string } => {
+  if (!config) return { yAxisLabel: '', yAxisUnit: '', xAxisLabel: '' };
+  
+  const dataSourceKey = config.dataSources?.[0]?.sourceType || '';
+  const dataSourceDef = DATA_SOURCES[dataSourceKey];
+  
+  if (!dataSourceDef) return { yAxisLabel: '', yAxisUnit: '', xAxisLabel: '' };
+  
+  // Extraire l'aggregation et le metric field du pipeline de transformation
+  // Note: le pipeline utilise "op" et non "type" pour l'opération
+  const transformPipeline = config.dataSources?.[0]?.transformPipeline || [];
+  const aggregateStep = transformPipeline.find((t: any) => t.op === 'aggregate');
+  
+  let metricField = '';
+  let aggregationType = 'count';
+  
+  if (aggregateStep?.measure) {
+    const measure = aggregateStep.measure;
+    // Format: "count:id", "sum:points", "avg:xp"
+    const match = measure.match(/^(count|sum|avg|min|max):(.+)$/);
+    if (match) {
+      aggregationType = match[1];
+      metricField = match[2];
+    }
+  }
+  
+  // Trouver la définition du metric
+  const metricDef = dataSourceDef.metrics.find(m => m.field === metricField || m.key === metricField);
+  
+  // Construire le label de l'axe Y
+  let yAxisLabel = '';
+  let yAxisUnit = '';
+  
+  if (aggregationType === 'count') {
+    // Pour count, pas d'unité spécifique (les valeurs sont des nombres entiers)
+    yAxisLabel = `Nombre de ${dataSourceDef.label.toLowerCase()}`;
+    yAxisUnit = ''; // Pas d'unité pour count - juste des nombres
+  } else if (metricDef) {
+    const aggLabels: Record<string, string> = {
+      sum: 'Total',
+      avg: 'Moyenne',
+      min: 'Min',
+      max: 'Max'
+    };
+    yAxisLabel = `${aggLabels[aggregationType] || ''} ${metricDef.label}`.trim();
+    yAxisUnit = metricDef.unit || '';
+  }
+  
+  return { 
+    yAxisLabel, 
+    yAxisUnit, 
+    xAxisLabel: '' // L'axe X utilise généralement des dates ou catégories, pas besoin de label manuel
+  };
+};
+
+/**
+ * Auto-dérive le label d'un champ scatter depuis chartDataConfig
+ */
+const getScatterFieldLabel = (config: any, parameterName: string): string => {
+  if (!config) return '';
+  
+  const dataSourceKey = config.dataSources?.[0]?.sourceType || '';
+  const dataSourceDef = DATA_SOURCES[dataSourceKey];
+  if (!dataSourceDef) return '';
+  
+  // Trouver le field mapping pour ce paramètre
+  const fieldMappings = config.fieldMappings || [];
+  const mapping = fieldMappings.find((m: any) => m.parameter === parameterName);
+  if (!mapping) return '';
+  
+  const fieldName = mapping.bindingExpression;
+  
+  // Chercher le label dans les metrics
+  const metricDef = dataSourceDef.metrics.find(m => m.field === fieldName || m.key === fieldName);
+  if (metricDef) {
+    return metricDef.unit ? `${metricDef.label} (${metricDef.unit})` : metricDef.label;
+  }
+  
+  // Chercher dans les category fields
+  const categoryDef = dataSourceDef.categoryFields.find(c => c.field === fieldName || c.key === fieldName);
+  if (categoryDef) return categoryDef.label;
+  
+  return fieldName; // Fallback au nom du champ
+};
+
 export default function DynamicChart({ 
   chartKey, 
   chartTitle, 
@@ -193,6 +283,9 @@ export default function DynamicChart({
       animationDuration: 500,
     };
 
+    // Auto-dériver les labels et unités depuis chartDataConfig
+    const autoMetadata = getMetadataFromConfig(config);
+
     switch (chartType) {
       case 'line':
       case 'bar':
@@ -201,8 +294,12 @@ export default function DynamicChart({
         const isStacked = echartsConfig.stacked;
         const isSmooth = echartsConfig.smooth !== false;
         const timeInterval = echartsConfig.timeInterval;
-        const yAxisLabel = echartsConfig.yAxisLabel || '';
-        const yAxisUnit = echartsConfig.yAxisUnit || '';
+        // Utiliser les métadonnées auto-dérivées, avec fallback vers les valeurs manuelles si présentes
+        const yAxisLabel = echartsConfig.yAxisLabel || autoMetadata.yAxisLabel;
+        const yAxisUnit = echartsConfig.yAxisUnit || autoMetadata.yAxisUnit;
+        // showValues et showLegend par défaut à true pour les nouvelles chartes
+        const showValues = echartsConfig.showValues !== undefined ? echartsConfig.showValues : true;
+        const showLegend = echartsConfig.showLegend !== undefined ? echartsConfig.showLegend : true;
         
         // Détection multi-séries : data avec seriesKey ou seriesLabel
         const hasMultiSeries = data.some(d => d.seriesKey || d.seriesLabel);
@@ -253,7 +350,7 @@ export default function DynamicChart({
               itemStyle: { color: CHART_COLORS[idx % CHART_COLORS.length] },
               emphasis: { focus: 'series' },
               label: {
-                show: echartsConfig.showValues,
+                show: showValues,
                 position: chartType === 'bar' ? (isHorizontal ? 'right' : 'top') : 'top',
                 formatter: (params: any) => formatValue(params.value, yAxisUnit)
               }
@@ -276,7 +373,7 @@ export default function DynamicChart({
                 return tooltip;
               }
             },
-            legend: { show: true },
+            legend: { show: showLegend },
             grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
             xAxis: {
               type: isHorizontal ? 'value' : 'category',
@@ -320,7 +417,7 @@ export default function DynamicChart({
               return `<strong>${p.name}</strong><br/>${p.seriesName}: ${value}`;
             }
           },
-          legend: { show: echartsConfig.showLegend !== false },
+          legend: { show: showLegend },
           grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
           xAxis: {
             type: isHorizontal ? 'value' : 'category',
@@ -350,7 +447,7 @@ export default function DynamicChart({
             itemStyle: { color: echartsConfig.color || CHART_COLORS[0] },
             emphasis: { focus: 'series' },
             label: {
-              show: echartsConfig.showValues,
+              show: showValues,
               position: chartType === 'bar' ? (isHorizontal ? 'right' : 'top') : 'top',
               formatter: (params: any) => formatValue(params.value, yAxisUnit)
             }
@@ -361,10 +458,11 @@ export default function DynamicChart({
       case 'pie':
       case 'donut': {
         const isDonut = chartType === 'donut';
+        const pieShowLegend = echartsConfig.showLegend !== undefined ? echartsConfig.showLegend : true;
         return {
           ...baseOptions,
           legend: { 
-            show: echartsConfig.showLegend !== false,
+            show: pieShowLegend,
             orient: 'vertical',
             left: 'left'
           },
@@ -395,16 +493,22 @@ export default function DynamicChart({
       }
 
       case 'scatter': {
+        // Auto-dériver labels pour scatter depuis les field mappings
+        const scatterXLabel = getScatterFieldLabel(config, 'xField');
+        const scatterYLabel = getScatterFieldLabel(config, 'yField');
+        const scatterShowLegend = echartsConfig.showLegend !== undefined ? echartsConfig.showLegend : true;
+        
         return {
           ...baseOptions,
           tooltip: { trigger: 'item' },
+          legend: { show: scatterShowLegend },
           xAxis: { 
             type: 'value',
-            name: echartsConfig.xAxisLabel || ''
+            name: scatterXLabel
           },
           yAxis: { 
             type: 'value',
-            name: echartsConfig.yAxisLabel || ''
+            name: scatterYLabel
           },
           series: [{
             name: getParam('label') || 'Donnees',
@@ -455,10 +559,11 @@ export default function DynamicChart({
         const maxValue = Math.max(...values, 100);
         
         const indicators = names.map(name => ({ name, max: maxValue }));
+        const radarShowLegend = echartsConfig.showLegend !== undefined ? echartsConfig.showLegend : true;
         
         return {
           ...baseOptions,
-          legend: { show: echartsConfig.showLegend !== false },
+          legend: { show: radarShowLegend },
           radar: {
             indicator: indicators,
             shape: echartsConfig.shape || 'polygon'
@@ -479,6 +584,7 @@ export default function DynamicChart({
         const xCategories = Array.from(new Set(data.map(d => getValue(d, xField)))).filter(Boolean);
         const yCategories = Array.from(new Set(data.map(d => getValue(d, yField)))).filter(Boolean);
         const maxVal = Math.max(...data.map(d => getValue(d, valueField) || 0), 1);
+        const heatmapShowValues = echartsConfig.showValues !== undefined ? echartsConfig.showValues : true;
         
         return {
           ...baseOptions,
@@ -512,7 +618,7 @@ export default function DynamicChart({
               yCategories.indexOf(getValue(d, yField)),
               getValue(d, valueField) || 0
             ]),
-            label: { show: echartsConfig.showValues },
+            label: { show: heatmapShowValues },
             emphasis: {
               itemStyle: { shadowBlur: 10, shadowColor: 'rgba(0, 0, 0, 0.5)' }
             }
@@ -521,9 +627,10 @@ export default function DynamicChart({
       }
 
       case 'funnel': {
+        const funnelShowLegend = echartsConfig.showLegend !== undefined ? echartsConfig.showLegend : true;
         return {
           ...baseOptions,
-          legend: { show: echartsConfig.showLegend !== false },
+          legend: { show: funnelShowLegend },
           series: [{
             type: 'funnel',
             left: '10%',
