@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Calendar, Search, Filter, ArrowUpDown, X } from "lucide-react";
+import { PointLogo } from "@/components/PointLogo";
 import {
   Select,
   SelectContent,
@@ -147,6 +148,17 @@ export function WinPrizeTab() {
   const hasActiveFilters = selectedSources.length > 0 || searchQuery !== "";
   const uniqueSources = useMemo(() => Array.from(new Set(rewardsWon.map(r => r.latestSource))), [rewardsWon]);
 
+  // Calculate global totals from filtered rewards
+  const globalTotals = useMemo(() => {
+    return filteredAndSortedRewards.reduce(
+      (acc, reward) => ({
+        tickets: acc.tickets + (reward.totalSpentTickets || 0),
+        coins: acc.coins + (reward.totalSpentCoins || 0),
+      }),
+      { tickets: 0, coins: 0 }
+    );
+  }, [filteredAndSortedRewards]);
+
   return (
     <>
       {/* Search & Filters Bar */}
@@ -238,10 +250,28 @@ export function WinPrizeTab() {
             </Button>
           )}
 
-          {/* Results Count */}
-          <span className="text-sm text-muted-foreground ml-auto">
-            {filteredAndSortedRewards.length} récompense{filteredAndSortedRewards.length > 1 ? 's' : ''}
-          </span>
+          {/* Results Count & Global Totals */}
+          <div className="flex items-center gap-3 ml-auto">
+            <span className="text-sm text-muted-foreground">
+              {filteredAndSortedRewards.length} récompense{filteredAndSortedRewards.length > 1 ? 's' : ''}
+            </span>
+            {(globalTotals.tickets > 0 || globalTotals.coins > 0) && (
+              <div className="flex items-center gap-2">
+                {globalTotals.tickets > 0 && (
+                  <div className="flex items-center gap-1 text-sm font-medium">
+                    <PointLogo type="ticket" className="w-4 h-4" />
+                    <span>{globalTotals.tickets}</span>
+                  </div>
+                )}
+                {globalTotals.coins > 0 && (
+                  <div className="flex items-center gap-1 text-sm font-medium">
+                    <PointLogo type="coin" className="w-4 h-4" />
+                    <span>{globalTotals.coins}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -292,10 +322,27 @@ export function WinPrizeTab() {
                           </Badge>
                         )}
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
                         <div className="flex items-center gap-1">
                           <span>{format(new Date(reward.latestDate), 'dd/MM/yyyy HH:mm')}</span>
                         </div>
+                        {/* Total spent for this reward */}
+                        {(reward.totalSpentTickets > 0 || reward.totalSpentCoins > 0) && (
+                          <div className="flex items-center gap-2">
+                            {reward.totalSpentTickets > 0 && (
+                              <div className="flex items-center gap-1 text-foreground font-medium">
+                                <PointLogo type="ticket" className="w-3.5 h-3.5" />
+                                <span>{reward.totalSpentTickets}</span>
+                              </div>
+                            )}
+                            {reward.totalSpentCoins > 0 && (
+                              <div className="flex items-center gap-1 text-foreground font-medium">
+                                <PointLogo type="coin" className="w-3.5 h-3.5" />
+                                <span>{reward.totalSpentCoins}</span>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
 
