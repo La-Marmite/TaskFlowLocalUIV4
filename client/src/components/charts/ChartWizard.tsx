@@ -957,18 +957,36 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                       </>
                     )}
 
-                    {/* Type de mesure section */}
+                    {/* Type de mesure section - calcul sur l'axe Y */}
                     {!needsScatterFields && (
                       <div className="pt-2 space-y-2">
-                        <Label className="text-xs text-muted-foreground">Type de mesure</Label>
+                        <div className="flex items-center gap-2">
+                          <Label className="text-xs text-muted-foreground">Calcul (axe Y)</Label>
+                          <span className="text-[10px] text-muted-foreground/60 italic">valeur affichée verticalement</span>
+                        </div>
                         <Select value={aggregationType} onValueChange={setAggregationType}>
                           <SelectTrigger className="bg-background/50">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="count">Afficher les elements</SelectItem>
-                            <SelectItem value="sum">Additionner</SelectItem>
-                            <SelectItem value="avg">Moyenne</SelectItem>
+                            <SelectItem value="count">
+                              <div className="flex flex-col">
+                                <span>Comptage</span>
+                                <span className="text-[10px] text-muted-foreground">Nombre d'éléments (ex: 15 tâches)</span>
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="sum">
+                              <div className="flex flex-col">
+                                <span>Somme</span>
+                                <span className="text-[10px] text-muted-foreground">Total cumulé (ex: 150 XP gagnés)</span>
+                              </div>
+                            </SelectItem>
+                            <SelectItem value="avg">
+                              <div className="flex flex-col">
+                                <span>Moyenne</span>
+                                <span className="text-[10px] text-muted-foreground">Valeur moyenne (ex: 10 XP/tâche)</span>
+                              </div>
+                            </SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
