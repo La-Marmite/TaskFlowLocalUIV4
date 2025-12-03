@@ -876,7 +876,7 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                       </SelectContent>
                     </Select>
 
-                    {/* Axe X - pour graphiques avec axes */}
+                    {/* Axe X - pour graphiques avec axes (temporel ou catégoriel seulement) */}
                     {needsAxisConfig && (
                       <Select value={xAxisField} onValueChange={setXAxisField}>
                         <SelectTrigger className="bg-background/50">
@@ -889,27 +889,6 @@ export default function ChartWizard({ open, onOpenChange, chartId, onSuccess }: 
                           <SelectItem value="time:year">Par année</SelectItem>
                           {(CATEGORICAL_FIELDS[dataSource] || []).map((f) => (
                             <SelectItem key={`category:${f.value}`} value={`category:${f.value}`}>
-                              {f.label}
-                            </SelectItem>
-                          ))}
-                          {(MEASURABLE_FIELDS[dataSource] || []).map((f) => (
-                            <SelectItem key={f.value} value={f.value}>
-                              {f.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-
-                    {/* Axe Y - pour graphiques avec axes */}
-                    {needsAxisConfig && (
-                      <Select value={yAxisField} onValueChange={setYAxisField}>
-                        <SelectTrigger className="bg-background/50">
-                          <SelectValue placeholder="Choisir le champ pour l'axe Y" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {(MEASURABLE_FIELDS[dataSource] || []).map((f) => (
-                            <SelectItem key={f.value} value={f.value}>
                               {f.label}
                             </SelectItem>
                           ))}
