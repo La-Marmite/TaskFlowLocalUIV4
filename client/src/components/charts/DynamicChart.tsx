@@ -20,6 +20,7 @@ interface ResolvedLookups {
   subcategories?: EntityLookup;
   medicationTypes?: EntityLookup;
   doseOptions?: EntityLookup;
+  rewards?: EntityLookup;
 }
 
 interface ChartMetadata {
@@ -56,25 +57,23 @@ const CHART_COLORS = [
 const formatDateByInterval = (dateStr: string, interval?: string): string => {
   if (!dateStr) return '';
   
-  const months = ['Jan', 'Fev', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Aout', 'Sept', 'Oct', 'Nov', 'Dec'];
+  const months = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'];
   const str = String(dateStr);
   
   try {
     // Handle ISO week format: "2025-W48" or "2025-W08"
     const weekMatch = str.match(/^(\d{4})-W(\d{1,2})$/);
     if (weekMatch) {
-      const year = weekMatch[1].slice(-2);
       const week = parseInt(weekMatch[2], 10);
-      return `S${week} ${year}`;
+      return `S${week}`;
     }
     
     // Handle ISO month format: "2025-01" or "2025-11"
     const monthMatch = str.match(/^(\d{4})-(\d{2})$/);
     if (monthMatch) {
-      const year = monthMatch[1].slice(-2);
       const monthIndex = parseInt(monthMatch[2], 10) - 1;
       if (monthIndex >= 0 && monthIndex < 12) {
-        return `${months[monthIndex]} ${year}`;
+        return months[monthIndex];
       }
     }
     
@@ -92,9 +91,9 @@ const formatDateByInterval = (dateStr: string, interval?: string): string => {
           return `${date.getDate()} ${months[date.getMonth()]}`;
         case 'week':
           const weekNum = getWeekNumber(date);
-          return `S${weekNum} ${date.getFullYear().toString().slice(-2)}`;
+          return `S${weekNum}`;
         case 'month':
-          return `${months[date.getMonth()]} ${date.getFullYear().toString().slice(-2)}`;
+          return months[date.getMonth()];
         case 'year':
           return date.getFullYear().toString();
         default:
@@ -356,10 +355,17 @@ export default function DynamicChart({
       // Mapper les noms de champs (bindings) vers les types de lookup
       const fieldToLookupType: Record<string, keyof ResolvedLookups> = {
         'categoryId': 'categories',
-        'subcategoryId': 'subcategories', 
+        'category': 'categories',
+        'subcategoryId': 'subcategories',
+        'subcategory': 'subcategories',
         'medicationTypeId': 'medicationTypes',
+        'medicationType': 'medicationTypes',
         'dose': 'doseOptions',
-        'doseId': 'doseOptions'
+        'doseId': 'doseOptions',
+        'rewardId': 'rewards',
+        'reward': 'rewards',
+        'name': 'rewards', // Pour rewards_won qui utilise 'name' comme binding vers reward.name
+        'nameField': 'rewards' // Pour les pie/funnel charts avec rewards
       };
       
       const lookupType = fieldToLookupType[fieldName];
@@ -367,6 +373,15 @@ export default function DynamicChart({
         const lookupMap = resolvedLookups[lookupType];
         if (lookupMap && typeof lookupMap === 'object') {
           const lookupValue = lookupMap[strValue];
+          if (lookupValue) return String(lookupValue);
+        }
+      }
+      
+      // 1b. Essayer tous les lookups disponibles si le champ n'est pas mappé explicitement
+      // (utile pour les IDs qui ne suivent pas la convention de nommage)
+      for (const [, lookupMap] of Object.entries(resolvedLookups)) {
+        if (lookupMap && typeof lookupMap === 'object') {
+          const lookupValue = (lookupMap as EntityLookup)[strValue];
           if (lookupValue) return String(lookupValue);
         }
       }
@@ -452,17 +467,25 @@ export default function DynamicChart({
       let rawValue = null;
       let lookupField = ''; // Le nom du champ pour le lookup (e.g., "categoryId")
       
-      // 1. Essayer nameField (données catégoriques comme pie, donut, funnel)
-      if (dataItem.nameField !== undefined) {
+      // 1. Essayer 'category' directement (format standard du dataset)
+      if (dataItem.category !== undefined) {
+        if (dataItem.category === '' || dataItem.category === null) {
+          return 'Non catégorisé';
+        }
+        rawValue = dataItem.category;
+        lookupField = 'category';
+      }
+      // 2. Essayer nameField (données catégoriques comme pie, donut, funnel)
+      else if (dataItem.nameField !== undefined) {
         rawValue = dataItem.nameField;
         lookupField = nameFieldBinding;
       }
-      // 2. Essayer xField (données séries comme line, bar)
+      // 3. Essayer xField (données séries comme line, bar)
       else if (dataItem.xField !== undefined) {
         rawValue = dataItem.xField;
         lookupField = xFieldBinding;
       }
-      // 3. Essayer les bindings directs (pour les données non-normalisées)
+      // 4. Essayer les bindings directs (pour les données non-normalisées)
       else if (nameFieldBinding && nameFieldBinding !== 'nameField' && dataItem[nameFieldBinding] !== undefined) {
         rawValue = dataItem[nameFieldBinding];
         lookupField = nameFieldBinding;
@@ -471,7 +494,7 @@ export default function DynamicChart({
         rawValue = dataItem[xFieldBinding];
         lookupField = xFieldBinding;
       }
-      // 4. Fallback: champs communs
+      // 5. Fallback: champs communs
       else if (dataItem.name !== undefined) {
         rawValue = dataItem.name;
         lookupField = 'name';
@@ -489,10 +512,18 @@ export default function DynamicChart({
         }
         
         // Traduire la valeur via les lookups (categoryId → categories lookup)
-        return translateValue(rawValue, lookupField);
+        const translated = translateValue(rawValue, lookupField);
+        
+        // Si la traduction n'a pas fonctionné et c'est une valeur vide ou un UUID non résolu
+        if (translated === rawValue && String(rawValue).match(/^[0-9a-f]{8}-/i)) {
+          // Fallback: chercher dans toutes les catégories de lookups disponibles
+          return `#${String(rawValue).substring(0, 8)}`;
+        }
+        
+        return translated;
       }
       
-      // 5. Fallback: utiliser le label du champ depuis chartDataConfig
+      // 6. Fallback: utiliser le label du champ depuis chartDataConfig
       if (primaryDataSourceDef?.categoryFields?.length > 0) {
         const firstCategoryField = primaryDataSourceDef.categoryFields[0];
         return `${firstCategoryField.label} ${index + 1}`;
@@ -563,8 +594,9 @@ export default function DynamicChart({
         // Utiliser les métadonnées auto-dérivées, avec fallback vers les valeurs manuelles si présentes
         const yAxisLabel = echartsConfig.yAxisLabel || autoMetadata.yAxisLabel;
         const yAxisUnit = echartsConfig.yAxisUnit || autoMetadata.yAxisUnit;
-        // showValues et showLegend par défaut à true pour les nouvelles chartes
-        const showValues = echartsConfig.showValues !== undefined ? echartsConfig.showValues : true;
+        const xAxisLabel = echartsConfig.xAxisLabel || autoMetadata.xAxisLabel || 'Période';
+        // showValues désactivé par défaut pour line/area, activé pour bar
+        const showValues = echartsConfig.showValues !== undefined ? echartsConfig.showValues : (chartType === 'bar');
         const showLegend = echartsConfig.showLegend !== undefined ? echartsConfig.showLegend : true;
         
         // Détection multi-séries : data avec seriesKey ou seriesLabel
@@ -639,11 +671,19 @@ export default function DynamicChart({
                 return tooltip;
               }
             },
-            legend: { show: showLegend },
-            grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+            legend: { 
+              show: showLegend,
+              bottom: 0,
+              left: 'center',
+              type: 'scroll'
+            },
+            grid: { left: '3%', right: '4%', bottom: '15%', top: '10%', containLabel: true },
             xAxis: {
               type: isHorizontal ? 'value' : 'category',
               data: isHorizontal ? undefined : sortedXValues,
+              name: isHorizontal ? '' : xAxisLabel,
+              nameLocation: 'middle',
+              nameGap: 25,
               axisLabel: { 
                 rotate: echartsConfig.rotateLabels || 0,
                 fontSize: 11
@@ -652,11 +692,11 @@ export default function DynamicChart({
             yAxis: {
               type: isHorizontal ? 'category' : 'value',
               data: isHorizontal ? sortedXValues : undefined,
-              name: isHorizontal ? '' : yAxisLabel,
+              name: isHorizontal ? '' : (yAxisUnit ? `${yAxisLabel} (${yAxisUnit})` : yAxisLabel),
               nameLocation: 'middle',
-              nameGap: 40,
+              nameGap: 50,
               axisLabel: {
-                formatter: (value: number) => yAxisUnit ? `${value} ${yAxisUnit}` : value
+                formatter: (value: number) => value
               }
             },
             series: echartsSeries
@@ -684,11 +724,19 @@ export default function DynamicChart({
               return `<strong>${p.name}</strong><br/>${p.seriesName}: ${value}`;
             }
           },
-          legend: { show: showLegend },
-          grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+          legend: { 
+            show: showLegend,
+            bottom: 0,
+            left: 'center',
+            type: 'scroll'
+          },
+          grid: { left: '3%', right: '4%', bottom: '15%', top: '10%', containLabel: true },
           xAxis: {
             type: isHorizontal ? 'value' : 'category',
             data: isHorizontal ? undefined : xValues,
+            name: isHorizontal ? '' : xAxisLabel,
+            nameLocation: 'middle',
+            nameGap: 25,
             axisLabel: { 
               rotate: echartsConfig.rotateLabels || 0,
               fontSize: 11
@@ -697,11 +745,11 @@ export default function DynamicChart({
           yAxis: {
             type: isHorizontal ? 'category' : 'value',
             data: isHorizontal ? xValues : undefined,
-            name: isHorizontal ? '' : yAxisLabel,
+            name: isHorizontal ? '' : (yAxisUnit ? `${yAxisLabel} (${yAxisUnit})` : yAxisLabel),
             nameLocation: 'middle',
-            nameGap: 40,
+            nameGap: 50,
             axisLabel: {
-              formatter: (value: number) => yAxisUnit ? `${value} ${yAxisUnit}` : value
+              formatter: (value: number) => value
             }
           },
           series: [{
