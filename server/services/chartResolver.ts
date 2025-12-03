@@ -754,6 +754,41 @@ export class ChartResolver {
     return { start: null, end: null };
   }
 
+  private normalizePipeline(rawPipeline: any[], queryParams: any): any[] {
+    const normalizedSteps: any[] = [];
+    let pendingGroupBy: any = null;
+    const dateField = queryParams?.dateField;
+    const granularity = queryParams?.granularity;
+    
+    for (let i = 0; i < rawPipeline.length; i++) {
+      const step = rawPipeline[i];
+      
+      if (step.groupBy) {
+        if (step.groupBy === 'date' && dateField && granularity) {
+          normalizedSteps.push({ op: 'bucket', field: dateField, interval: granularity });
+          pendingGroupBy = { op: 'groupBy', by: 'bucket', aggregations: step.aggregations };
+        } else {
+          pendingGroupBy = { op: 'groupBy', by: step.groupBy, aggregations: step.aggregations };
+        }
+        
+        const nextStep = rawPipeline[i + 1];
+        if (nextStep && nextStep.aggregations && !step.aggregations) {
+          pendingGroupBy.aggregations = nextStep.aggregations;
+          i++;
+        }
+        
+        normalizedSteps.push(pendingGroupBy);
+        pendingGroupBy = null;
+      } else if (step.aggregations && !pendingGroupBy) {
+        normalizedSteps.push({ op: 'aggregations', aggregations: step.aggregations });
+      } else if (step.op) {
+        normalizedSteps.push(step);
+      }
+    }
+    
+    return normalizedSteps;
+  }
+
   private async applyTransformations(
     dataMap: Map<string, any[]>,
     chartConfig: ChartConfigWithRelations
@@ -762,7 +797,9 @@ export class ChartResolver {
 
     for (const dataSource of chartConfig.dataSources) {
       const data = dataMap.get(dataSource.id) || [];
-      const pipeline = dataSource.transformPipeline || [];
+      const rawPipeline = dataSource.transformPipeline || [];
+      
+      const pipeline = this.normalizePipeline(rawPipeline, dataSource.queryParams);
       
       let transformed = data;
       for (const step of pipeline) {
@@ -843,9 +880,14 @@ export class ChartResolver {
   }
 
   private async applyTransformationStep(data: any[], step: any): Promise<any[]> {
-    switch (step.op) {
+    const op = step.op || (step.groupBy ? 'groupBy' : null) || (step.aggregations ? 'aggregations' : null) || (step.filter ? 'filter' : null) || (step.sort ? 'sort' : null);
+    
+    switch (op) {
       case 'groupBy':
-        return this.groupBy(data, step);
+        const groupByField = step.by || step.groupBy;
+        return this.groupBy(data, { by: groupByField, aggregations: step.aggregations });
+      case 'aggregations':
+        return this.applyAggregationsOnly(data, step.aggregations);
       case 'bucket':
         return this.bucket(data, step);
       case 'filter':
@@ -855,6 +897,25 @@ export class ChartResolver {
       default:
         return data;
     }
+  }
+  
+  private applyAggregationsOnly(data: any[], aggregations: Record<string, string>): any[] {
+    if (!aggregations || data.length === 0) return data;
+    
+    const aggregated: any = {};
+    
+    for (const [field, aggSpec] of Object.entries(aggregations)) {
+      const aggSpecStr = aggSpec as string;
+      
+      if (aggSpecStr.includes(':')) {
+        const [aggType, aggField] = aggSpecStr.split(':', 2);
+        aggregated[field] = this.aggregate(data, aggField, aggType);
+      } else {
+        aggregated[field] = this.aggregate(data, field, aggSpecStr);
+      }
+    }
+    
+    return [aggregated];
   }
 
   private groupBy(data: any[], step: any): any[] {
@@ -1065,7 +1126,13 @@ export class ChartResolver {
       return evaluated;
     }
     
-    return this.getFieldValue(data, expression);
+    let value = this.getFieldValue(data, expression);
+    
+    if (value === undefined && expression === 'date' && data.bucket !== undefined) {
+      value = data.bucket;
+    }
+    
+    return value;
   }
 
   private evaluateExpression(data: any, expression: string): any {
