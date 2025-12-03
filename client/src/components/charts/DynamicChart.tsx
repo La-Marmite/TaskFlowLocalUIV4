@@ -501,10 +501,10 @@ export default function DynamicChart({
       return `${primaryDataSourceDef?.label || 'Élément'} ${index + 1}`;
     };
 
-    const xField = getFieldName('xField');
-    const yField = getFieldName('yField');
-    const nameField = getFieldName('nameField');
-    const valueField = getFieldName('valueField');
+    const xField = getFieldName('xField') || getFieldName('xAxis');
+    const yField = getFieldName('yField') || getFieldName('yAxis');
+    const nameField = getFieldName('nameField') || getFieldName('name') || getFieldName('category');
+    const valueField = getFieldName('valueField') || getFieldName('value');
     
     const getParam = (key: string) => {
       const param = parameters[key];
@@ -512,15 +512,35 @@ export default function DynamicChart({
     };
 
     // Helper pour récupérer une valeur du dataset
-    // Les données API utilisent les noms de paramètres (xField, yField) comme clés
-    // Le binding (bucket, categoryId) est un fallback pour les anciennes données
+    // Les données API utilisent les noms de paramètres (xAxis, yAxis) ou (xField, yField) comme clés
+    // Essaie plusieurs conventions de nommage pour compatibilité
     const getValue = (item: any, field: string) => {
       return item[field] ?? item[field.toLowerCase()] ?? null;
     };
     
-    // Helper spécialisé pour les champs mappés (essaie le paramètre puis le binding)
+    // Helper spécialisé pour les champs mappés
+    // Ordre de priorité: xAxis/yAxis (nouveau format) > xField/yField (ancien) > binding
     const getFieldValue = (item: any, paramName: string, bindingName: string) => {
-      return getValue(item, paramName) ?? getValue(item, bindingName) ?? null;
+      // Nouveau format: xAxis, yAxis, category, value
+      const axisMapping: Record<string, string> = {
+        'xField': 'xAxis',
+        'yField': 'yAxis',
+        'nameField': 'category',
+        'valueField': 'value'
+      };
+      const newKey = axisMapping[paramName];
+      if (newKey && item[newKey] !== undefined) {
+        return item[newKey];
+      }
+      // Ancien format: xField, yField, etc.
+      if (item[paramName] !== undefined) {
+        return item[paramName];
+      }
+      // Binding direct (bucket, date, categoryId, etc.)
+      if (bindingName && item[bindingName] !== undefined) {
+        return item[bindingName];
+      }
+      return null;
     };
 
     const baseOptions: any = {
